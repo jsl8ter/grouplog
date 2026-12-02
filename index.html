@@ -178,7 +178,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </section>
 
 <section id="v-log" hidden>
-  <div class="row" style="justify-content:space-between"><h2>Saved groups</h2><div class="row"><button id="csv">Export CSV</button><button id="bak">Back up</button><span class="btn pick">Restore<input id="rest" type="file" accept=".json,application/json" aria-label="Restore backup"></span></div></div>
+  <div class="row" style="justify-content:space-between"><h2>Saved groups</h2><div class="row"><button id="csv">Export CSV</button><button id="bak">Back up</button><button id="train">Training photos</button><span class="btn pick">Restore<input id="rest" type="file" accept=".json,application/json" aria-label="Restore backup"></span></div></div>
   <p class="status" id="csvMsg"></p>
   <div class="list" id="logList"></div>
 </section>
@@ -317,6 +317,15 @@ async function share(name,text,type){const f=new File([text],name,{type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return true}
 
+/* photos + corrected marks (and what auto-detect first picked), for tuning the arrow finder */
+$('#train').onclick=async()=>{const m=$('#csvMsg'),gs=S.groups.filter(g=>g.hasPhoto&&g.marks&&g.marks.arrows&&g.marks.arrows.length);if(!idb||!gs.length){m.textContent='No saved groups with photos yet.';return}
+  m.textContent='Packing '+gs.length+' photo'+(gs.length===1?'':'s')+'…';const items=[];
+  for(const g of gs){let ph=null;try{ph=await tx('photos','readonly',st=>st.get(g.id))}catch{}if(!ph)continue;
+    const url=typeof ph==='string'?ph:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(ph)});if(!url)continue;
+    items.push({id:g.id,ts:g.ts,target:g.target,faceW:g.faceW,faceH:g.faceH,dist:g.dist,shotCount:g.shotCount||null,arrow:g.arrowName||'',marks:g.marks,photo:url})}
+  const ok=await share('grouplog-training-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'grouplog-train',v:1,items}),'application/json');
+  m.textContent=ok?'Exported '+items.length+' photo'+(items.length===1?'':'s')+' with your marks. Send the file to Claude to tune auto-detect.':''};
+
 /* ---------- geometry ---------- */
 function homog(src,dst){const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-x*u,-y*u]);b.push(u);A.push([0,0,0,x,y,1,-x*v,-y*v]);b.push(v)}
   for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
@@ -403,7 +412,8 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   for(const b of blobs(2,1)){const dia=Math.max(b.bw,b.bh)/ppi;if(b.a>=Math.pow(0.3*ppi,2)&&dia<6&&b.a/(b.bw*b.bh)>0.35)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'sticker'})}
   for(const b of blobs(3,1).concat(redFace?[]:blobs(6,1))){const dia=Math.max(b.bw,b.bh)/ppi,asp=b.bw/b.bh;if(dia>1.3&&dia<5&&asp>0.6&&asp<1.7&&b.a/(b.bw*b.bh)>0.4)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'pip'})}
   /* arrows: bright orange nock/vane clusters */
-  const grow=Math.max(1,Math.round(0.07*ppi));let ob0=(redFace?blobs(1,grow):blobs(8,grow).concat(blobs(6,grow))).filter(b=>b.strong+b.wh>=3&&b.a>=Math.max(5,Math.pow(0.2*ppi,2))).filter(b=>{if(b.wh>0.6*b.a||!redFace){const fill=b.a/(b.bw*b.bh),span=Math.max(b.bw,b.bh)/ppi;if((span>0.8&&fill>0.55)||span>3)return false}/* a sticker's blended rim looks orange: hollow ring with green in the middle */
+  const grow=Math.max(1,Math.round(0.07*ppi));const wantW=given&&given.colors&&given.colors.some(c=>Math.min(...c)>200),wv=redFace&&(wantW||false)?blobs(3,grow).filter(b=>{const span=Math.max(b.bw,b.bh)/ppi,fill=b.a/(b.bw*b.bh);return span>=0.35&&span<2.2&&fill<0.5&&b.a<Math.pow(0.9*ppi,2)}).map(b=>(b.strong=b.a,b.wv=1,b)):[];
+  let ob0=(redFace?blobs(1,grow).concat(wv):blobs(8,grow).concat(blobs(6,grow))).filter(b=>b.strong+b.wh>=3&&b.a>=Math.max(5,Math.pow(0.2*ppi,2))).filter(b=>{if(b.wh>0.6*b.a||!redFace){const fill=b.a/(b.bw*b.bh),span=Math.max(b.bw,b.bh)/ppi;if((span>0.8&&fill>0.55)||span>3)return false}/* a sticker's blended rim looks orange: hollow ring with green in the middle */
     if(!redFace)return true;if(b.a/(b.bw*b.bh)<0.3&&K[Math.round(b.cy)*rw+Math.round(b.cx)]===2)return false;if(Math.max(b.bw,b.bh)>0.9*ppi)return true;
     let gN=0,tN=0;const rr=Math.max(2,Math.round(0.12*ppi));for(let i=0;i<b.px.length;i+=2){for(const[dx,dy]of[[rr,0],[-rr,0],[0,rr],[0,-rr]]){const xx=b.px[i]+dx,yy=b.px[i+1]+dy;if(xx<0||yy<0||xx>=rw||yy>=rh)continue;const v=K[yy*rw+xx];if(v===1||v===5)continue;tN++;if(v===2)gN++}}return!(tN&&gN/tN>0.3)});
   const mgD=redFace?0.6:1.0,mgS=redFace?1.6:2.6;const ob=[];for(const b of ob0.sort((u,v)=>v.a-u.a)){const t=ob.find(o=>Math.hypot(o.cx-b.cx,o.cy-b.cy)<mgD*ppi&&Math.max(o.bw,o.bh)+Math.max(b.bw,b.bh)<mgS*ppi);
@@ -437,17 +447,26 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
     if(!kept.some(e=>segDist(q.ex,q.ey,e)<0.3*ppi||Math.hypot(q.ex-e.ex,q.ey-e.ey)<0.6*ppi))kept.push(q)}
   for(const e of kept)tips.push({x:e.ex,y:e.ey,shaft:true,score:60+Math.min(e.len/ppi,8)*5+colSc(ob[e.bi])});
   const areas=ob.map(b=>b.a).sort((a,b)=>a-b),one=Math.max(0.16*ppi*ppi,ob.length>=3?areas[areas.length>>1]:0);
-  ob.forEach((b,bi)=>{if(kept.some(e=>e.bi===bi||segDist(b.cx,b.cy,e)<0.7*ppi))return; /* this is the fletching of a traced shaft */
-    const span=Math.max(b.bw,b.bh)/ppi;let k=redFace?Math.round(b.a/(1.25*one)):Math.round(span/2.2);if(span<1.6)k=1;k=Math.max(1,Math.min(5,k));
-    const bs=Math.min(b.a/(ppi*ppi),1.5)*30+colSc(b);if(k===1){tips.push({x:b.cx,y:b.cy,shaft:false,score:bs});return}
+  const free=[];ob.forEach((b,bi)=>{if(kept.some(e=>e.bi===bi||segDist(b.cx,b.cy,e)<0.7*ppi))return; /* this is the fletching of a traced shaft */
+    const span=Math.max(b.bw,b.bh)/ppi;let k=redFace?Math.round(b.a/(1.25*one)):Math.round(span/2.2);if(span<1.6)k=1;k=Math.max(1,Math.min(5,k));free.push({b,k})});
+  const N=given&&given.n|0;
+  if(N&&free.length){let have=kept.length+free.reduce((a,f)=>a+f.k,0);while(have<N){/* fewer marks than arrows shot: the biggest cluster per mark likely holds touching arrows */
+      let bf=null,bv=-1;for(const f of free){const v=f.b.a/f.k;if(v>bv&&f.k<6&&f.b.px.length/2>=4*(f.k+1)){bv=v;bf=f}}if(!bf)break;bf.k++;have++}}
+  for(const {b,k} of free){
+    const bs=Math.min(b.a/(ppi*ppi),1.5)*30+colSc(b);if(k===1){tips.push({x:b.cx,y:b.cy,shaft:false,score:bs});continue}
     /* touching arrows seen end-on: split the cluster with k-means */
     const P=b.px,np=P.length/2;let C=[[P[0],P[1]]];while(C.length<k){let bi2=0,bd=-1;for(let i=0;i<np;i++){let dm=1e9;for(const q of C)dm=Math.min(dm,(P[2*i]-q[0])**2+(P[2*i+1]-q[1])**2);if(dm>bd){bd=dm;bi2=i}}C.push([P[2*bi2],P[2*bi2+1]])}
     for(let it=0;it<12;it++){const S2=C.map(()=>[0,0,0]);for(let i=0;i<np;i++){let bj=0,bd=1e18;for(let j=0;j<k;j++){const dd=(P[2*i]-C[j][0])**2+(P[2*i+1]-C[j][1])**2;if(dd<bd){bd=dd;bj=j}}S2[bj][0]+=P[2*i];S2[bj][1]+=P[2*i+1];S2[bj][2]++}
       C=C.map((q,j)=>S2[j][2]?[S2[j][0]/S2[j][2],S2[j][1]/S2[j][2]]:q)}
-    for(const q of C)tips.push({x:q[0],y:q[1],shaft:false,score:bs/k+10})});
+    for(const q of C)tips.push({x:q[0],y:q[1],shaft:false,score:bs/k+10})}
   out.arrows=tips.sort((a,b)=>b.score-a.score).map(t=>({x:t.x+rx0,y:t.y+ry0,shaft:t.shaft,score:+t.score.toFixed(1)}));
   /* drop duplicate marks closer than a shaft width */
   out.arrows=out.arrows.filter((a,i)=>!out.arrows.slice(0,i).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<0.12*ppi));
+  if(N&&out.arrows.length>N){/* count known: keep the N marks that best form one group (stray arrows from other spots are dropped) */
+    const A=out.arrows.slice(0,12),n=A.length;let best=null,bv=-1e18;const idx=[];
+    const rec=(st)=>{if(idx.length===N){let gx=0,gy=0,sc=0;for(const i of idx){gx+=A[i].x;gy+=A[i].y;sc+=A[i].score}gx/=N;gy/=N;let mr=0;for(const i of idx)mr+=Math.hypot(A[i].x-gx,A[i].y-gy);mr/=N*ppi;
+        const v=sc/N-12*mr;if(v>bv){bv=v;best=idx.slice()}return}for(let i=st;i<=n-(N-idx.length);i++){idx.push(i);rec(i+1);idx.pop()}};rec(0);
+    const keep=new Set(best);out.arrows=A.filter((a,i)=>keep.has(i)).concat(A.filter((a,i)=>!keep.has(i)),out.arrows.slice(12))}
   if(out.arrows.length&&out.cands.length){const gx=out.arrows.reduce((q,a)=>q+a.x,0)/out.arrows.length,gy=out.arrows.reduce((q,a)=>q+a.y,0)/out.arrows.length;
     let bc=null,bd=1e18;for(const q of out.cands){const dd=Math.hypot(q.x-gx,q.y-gy);if(dd<bd){bd=dd;bc=q}}out.aim=[bc.x,bc.y]}
   return out}
@@ -513,14 +532,17 @@ function buildColors(){const a=S.arrows.find(x=>x.id===$('#f-arrow').value);if(!
 let SHOT=0,padT=0;
 function pickArrows(){const a=cur.autoAll||[];return(SHOT>0?a.slice(0,SHOT):a).map(q=>[q.x,q.y])}
 function shotUI(){$('#shotN').textContent=SHOT||'—';const m=cur.arrows.length;$('#shotNote').textContent=SHOT&&cur.work&&cur.Hf&&m!==SHOT?(m<SHOT?(SHOT-m)+' not marked yet':(m-SHOT)+' extra mark'+(m-SHOT>1?'s':'')):''}
-function setShot(n){SHOT=Math.max(0,Math.min(24,n|0));try{localStorage.setItem('grouplog-shot',String(SHOT))}catch{}if(cur.work&&cur.autoMode){cur.arrows=pickArrows();cur.sel=null;selUI()}update()}
+function setShot(n){SHOT=Math.max(0,Math.min(24,n|0));try{localStorage.setItem('grouplog-shot',String(SHOT))}catch{}if(cur.work&&cur.autoMode){cur.arrows=pickArrows();cur.sel=null;selUI();clearTimeout(cur.reT);cur.reT=setTimeout(redetect,450)}update()}
+/* the count changes which marks are likely: re-run the finder with it, keeping the face as found */
+function redetect(){if(!cur.work||!cur.autoMode||cur.corners.length!==4)return;try{const r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},cur.lastHand?{corners:cur.corners,red:canDetect()}:{}));
+  if(r.corners&&r.arrows){cur.autoAll=r.arrows;cur.arrows=pickArrows();cur.sel=null;selUI();update()}}catch(e){}}
 try{SHOT=+localStorage.getItem('grouplog-shot')||0}catch{}
 document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,now=Date.now();
   if(k==='c')setShot(0);else if(k==='b')setShot(Math.floor(SHOT/10));else{const dg=+k,join=now-padT<1500&&SHOT>0&&SHOT*10+dg<=24;if(join)setShot(SHOT*10+dg);else if(dg>0)setShot(dg)}padT=now});
 function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const four=cur.corners.length===4;if(!canDetect()&&!four){setMode('corners');$('#hint').textContent='Tap the 4 corners of the face. Arrows are found automatically after that.';return}
-  const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors()},byHand?{corners:cur.corners,red:canDetect()}:{}))}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
+  const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},byHand?{corners:cur.corners,red:canDetect()}:{}))}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
   if(!r.corners){$('#hint').textContent='Couldn’t find the red block in this photo. Mark it by hand: tap the 4 corners of the face.';return}
-  if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.autoAll=r.arrows;cur.autoMode=true;cur.arrows=pickArrows();if(r.aim&&!(byHand&&cur.aim))cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
+  cur.lastHand=byHand;if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.autoAll=r.arrows;cur.autoMode=true;cur.arrows=pickArrows();if(r.aim&&!(byHand&&cur.aim))cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
   const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
   $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
 function resetZoom(){Z=1;applyZ()}
@@ -678,7 +700,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
     shotCount:SHOT||null,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
     thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
-    marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
+    marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
   const m=$('#saveMsg');$('#save').disabled=true;m.textContent='Saving…';
   try{doc.id=E?E.id:'g'+ts+'-'+Math.random().toString(36).slice(2,6);
     if(idb&&cur.work&&(cur.photoDirty||!E)){const pc=Math.max(cur.W,cur.H)>2400?toCanvas(cur.work,0,0,cur.W,cur.H,2400):cur.work,blob=await new Promise(r=>pc.toBlob(r,'image/jpeg',.86));
