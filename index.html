@@ -55,7 +55,7 @@ button:disabled{opacity:.45;cursor:default}
 .wxbox{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}.wxbox summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.wxh{font:700 20px 'Barlow Condensed',Barlow,sans-serif}
 .stat{border-left:4px solid var(--yel);padding:2px 0 2px 10px}
 .stat .num{font-size:30px}.stat small{display:block;color:var(--mut);font-size:14px}
-#rc{width:100%;max-width:420px;aspect-ratio:1;display:block;border-radius:10px;margin:0 auto;background:var(--bg)}
+#rc{width:auto;max-width:100%;height:auto;max-height:420px;display:block;border-radius:10px;margin:0 auto;background:var(--bg)}
 .list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .gcard{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
 .gcard img{width:110px;height:110px;border-radius:8px;object-fit:cover}
@@ -85,6 +85,7 @@ input[type=datetime-local],input[type=date]{-webkit-appearance:none;appearance:n
 input::-webkit-date-and-time-value{text-align:left;margin:0}
 select{text-overflow:ellipsis}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:50;pointer-events:none}
+.chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
@@ -127,8 +128,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
           <label class="full">Date &amp; time<input id="f-ts" type="datetime-local"></label>
           <label>Distance (yd)<input id="f-dist" type="number" inputmode="decimal" min="1" value="20"></label>
           <label>Target<select id="f-tgt"></select></label>
-          <label id="f-cw-l" hidden>Face width (in)<input id="f-cw" type="number" inputmode="decimal" value="16"></label>
-          <label>Face (pips)<select id="f-face"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <label id="f-face-l">Face (pips)<select id="f-face"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
           <label>Bow<select id="f-bow"></select></label>
           <label>Arrow build<select id="f-arrow"></select></label>
           <label>Position<select id="f-pos"><option>Standing</option><option>Kneeling</option><option>Seated</option><option>Elevated / stand</option><option>Uphill</option><option>Downhill</option></select></label>
@@ -206,6 +206,18 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
         <div class="row"><button class="pri">Save arrow</button><button type="reset">Clear</button></div>
       </form>
       <div id="aList" style="margin-top:14px"></div></div>
+    <div class="card" id="tcard"><h2>Targets</h2>
+      <form id="tf" class="grid">
+        <label class="full">Pick a known target<select id="t-cat"></select></label>
+        <label class="full">Name<input name="name" required placeholder="e.g. Big High Roller"></label>
+        <label>Face width (in)<input name="w" type="number" step="0.1" min="4" inputmode="decimal" required></label>
+        <label>Face height (in)<input name="h" type="number" step="0.1" min="4" inputmode="decimal" required></label>
+        <label class="chk"><input type="checkbox" name="red"> Red foam: auto-detect</label>
+        <label class="chk"><input type="checkbox" name="pips"> Dice-style pips</label>
+        <div class="row full"><button class="pri">Save target</button><button type="reset">Clear</button></div>
+      </form>
+      <p class="note">Sizes are the maker’s published dimensions. Foam and bag faces have rounded edges and can bulge, so it’s worth measuring yours edge to edge with a tape: every inch the app reports is scaled from this size.</p>
+      <div id="tList" style="margin-top:6px"></div></div>
     <div class="card"><h2>Bows</h2>
       <form id="bf" class="grid">
         <label>Name<input name="name" required placeholder="e.g. Hoyt RX-8"></label>
@@ -220,9 +232,33 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <script>
 {
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TGT=[{id:'bhr',name:'Big High Roller',old:'Morrell Big High Roller (16″ face)',w:16},{id:'hr',name:'High Roller',old:'Morrell High Roller (13″ face)',w:13},{id:'custom',name:'Other square face',w:0}];
+/* known targets: front shooting face, inches, from the makers' published dimensions */
+const CAT=[
+ {id:'bhr',brand:'Morrell',name:'Big High Roller',w:16,h:16,red:1,pips:1,old:'Morrell Big High Roller (16″ face)'},
+ {id:'hr',brand:'Morrell',name:'High Roller',w:13,h:13,red:1,pips:1,old:'Morrell High Roller (13″ face)'},
+ {id:'yjs3',brand:'Morrell',name:'Yellow Jacket Supreme 3',w:23,h:25},
+ {id:'r181',brand:'Rinehart',name:'18-1',w:15,h:15},
+ {id:'rbxl',brand:'Rinehart',name:'RhinoBlock XL',w:18,h:18},
+ {id:'bc18',brand:'BLOCK',name:'Classic 18',w:18,h:18},
+ {id:'bc20',brand:'BLOCK',name:'Classic 20',w:20,h:20},
+ {id:'bc22',brand:'BLOCK',name:'Classic 22',w:22,h:22},
+ {id:'bb20',brand:'BLOCK',name:'Black 20',w:20,h:20},
+ {id:'bx20',brand:'BLOCK',name:'Black Crossbow 20',w:20,h:20},
+ {id:'b6x6',brand:'BLOCK',name:'6x6',w:18,h:18},
+ {id:'bi20',brand:'BLOCK',name:'Infinity 20',w:20,h:20},
+ {id:'bi22',brand:'BLOCK',name:'Infinity 22',w:22,h:22},
+ {id:'h20',brand:'Hurricane',name:'H20 bag',w:20,h:20},
+ {id:'h25',brand:'Hurricane',name:'H25 bag',w:23,h:25},
+ {id:'h28',brand:'Hurricane',name:'H28 bag',w:28,h:28},
+ {id:'dmrev',brand:'Delta McKenzie',name:'Speedbag Revolver',w:13,h:13},
+ {id:'dm20',brand:'Delta McKenzie',name:'Speedbag 20',w:20,h:20},
+ {id:'dm24',brand:'Delta McKenzie',name:'Speedbag 24',w:24,h:24},
+ {id:'dm28',brand:'Delta McKenzie',name:'Speedbag 28',w:28,h:28}];
+const catT=id=>{const c=CAT.find(c=>c.id===id);return c?{id:c.id,name:(c.brand==='Morrell'&&c.pips?'':c.brand+' ')+c.name,w:c.w,h:c.h,red:!!c.red,pips:!!c.pips}:null};
+let tempT=null; /* target of a group being edited that is no longer in the list */
+const curT=()=>{const v=$('#f-tgt').value;return S.targets.find(t=>t.id===v)||(tempT&&tempT.id===v?tempT:null)||S.targets[0]||catT('bhr')};
 const COL=['#cf2a31','#2459a8','#d99a00','#2a9d8f','#7b4fb5','#555'];
-const S={bows:[],arrows:[],groups:[]};
+const S={bows:[],arrows:[],targets:[],groups:[]};
 const cur={work:null,px:null,src:null,off:null,srcFace:0,sel:null,editId:null,editRec:null,photoDirty:false,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
 
 /* ---------- storage: IndexedDB on this device ---------- */
@@ -230,11 +266,11 @@ let idb=null,storeNote='';
 const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('grouplog',2);r.onupgradeneeded=()=>{const d=r.result,n=d.objectStoreNames;if(!n.contains('groups'))d.createObjectStore('groups',{keyPath:'id'});if(!n.contains('kv'))d.createObjectStore('kv');if(!n.contains('photos'))d.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))});
 const tx=(store,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(store,mode),rq=fn(t.objectStore(store));t.oncomplete=()=>res(rq&&rq.result);t.onerror=t.onabort=()=>rej(t.error||new Error('storage'))});
 async function initStore(){
-  try{idb=await idbOpen();S.groups=((await tx('groups','readonly',s=>s.getAll()))||[]).sort((a,b)=>b.ts-a.ts);const g=(await tx('kv','readonly',s=>s.get('gear')))||{};S.bows=g.bows||[];S.arrows=g.arrows||[];
+  try{idb=await idbOpen();S.groups=((await tx('groups','readonly',s=>s.getAll()))||[]).sort((a,b)=>b.ts-a.ts);const g=(await tx('kv','readonly',s=>s.get('gear')))||{};S.bows=g.bows||[];S.arrows=g.arrows||[];S.targets=g.targets&&g.targets.length?g.targets:[catT('bhr')];
     try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch{}}
   catch{idb=null;storeNote='This browser is blocking storage (private browsing?). Groups will be lost when you close the page.'}
   renderAll()}
-async function saveGear(){if(idb){try{await tx('kv','readwrite',s=>s.put({bows:S.bows,arrows:S.arrows},'gear'))}catch{alertMsg('Couldn’t save gear on this device.');return}}renderAll()}
+async function saveGear(){if(idb){try{await tx('kv','readwrite',s=>s.put({bows:S.bows,arrows:S.arrows,targets:S.targets},'gear'))}catch{alertMsg('Couldn’t save gear on this device.');return}}renderAll()}
 function alertMsg(m){storeNote=m;$('#status').textContent=m}
 async function share(name,text,type){const f=new File([text],name,{type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
@@ -258,7 +294,7 @@ const poi=(x,y)=>`${f1(Math.abs(x))}″ ${x>=0?'R':'L'}, ${f1(Math.abs(y))}″ $
 
 /* ---------- auto-detect ---------- */
 /* On-phone target detector. Pure function: RGBA pixels in, marks out. No libraries. */
-function detectTarget(d,W,H,faceIn){
+function detectTarget(d,W,H,faceIn,aspect){aspect=aspect||1;
   const out={corners:null,aim:null,arrows:[],cands:[],note:''};
   /* ---- 1. find the red block on a reduced grid ---- */
   const s=Math.max(1,Math.round(Math.max(W,H)/900)),w=Math.floor(W/s),h=Math.floor(H/s),m=new Uint8Array(w*h);
@@ -280,7 +316,7 @@ function detectTarget(d,W,H,faceIn){
   const pct=(a,q)=>{const b=a.slice().sort((u,v)=>u-v);return b[Math.min(b.length-1,Math.max(0,Math.round(q*(b.length-1))))]};
   const xL=pct(xl,0.1),xR=pct(xr,0.9)+1,yBot=pct(yb,0.85)+1,yTop=pct(ytA,0.5),wf=xR-xL,rho=(yBot-yTop)/wf;
   /* camera above the block shows a sliver of the top face: total height = w*(cos t + sin t) */
-  const th=Math.min(Math.PI/4,Math.max(0,Math.asin(Math.min(1,rho/Math.SQRT2))-Math.PI/4)),fh=rho<1?Math.max(yBot-yTop,0.8*wf):wf*Math.cos(th);
+  const th=Math.min(Math.PI/4,Math.max(0,Math.asin(Math.min(1,rho/Math.SQRT2))-Math.PI/4)),fh=Math.abs(aspect-1)>0.03?Math.min(yBot-yTop,wf*aspect):rho<1?Math.max(yBot-yTop,0.8*wf):wf*Math.cos(th);
   const S=p=>[p[0]*s,p[1]*s];
   out.corners=[S([xL,yBot-fh]),S([xR,yBot-fh]),S([xR,yBot]),S([xL,yBot])];out.tilt=th*180/Math.PI;
   const ppi=wf*s/(faceIn||16);out.ppi=ppi;if(ppi<9)out.note='far';
@@ -356,7 +392,7 @@ function detectTarget(d,W,H,faceIn){
 
 /* ---------- shoot view ---------- */
 const cv=$('#cv'),cx=cv.getContext('2d'),rc=$('#rc'),rx=rc.getContext('2d'),lp=$('#loupe'),lx=lp.getContext('2d');
-const faceW=()=>{const t=TGT.find(t=>t.id===$('#f-tgt').value)||TGT[0];return t.w||+$('#f-cw').value||16};
+const faceW=()=>curT().w,faceH=()=>curT().h||curT().w,canDetect=()=>!!curT().red;
 async function decode(f){
   if(typeof f==='string'){return await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=()=>rej(new Error('decode'));img.src=f})}
   if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch{}}
@@ -374,7 +410,7 @@ async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo�
   if(cur.src&&cur.src.img&&cur.src.img.close&&cur.src.img!==img)cur.src.img.close();
   const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};
   let crop=null,srcFace=0;
-  try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW());
+  try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=canDetect()?detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW(),faceH()/faceW()):{};
     if(r.corners){const xs=r.corners.map(p=>p[0]*k),ys=r.corners.map(p=>p[1]*k),fw=Math.max(...xs)-Math.min(...xs),m=0.3*fw;srcFace=fw;
       const x0=Math.max(0,Math.min(...xs)-m),y0=Math.max(0,Math.min(...ys)-m),x1=Math.min(iw,Math.max(...xs)+m),y1=Math.min(ih,Math.max(...ys)+m);if(x1-x0>40&&y1-y0>40)crop=[x0,y0,x1-x0,y1-y0]}}catch{}
   if(!crop)crop=[0,0,iw,ih];
@@ -408,7 +444,7 @@ function zoomTo(q,pad,minW){if(!q.length||!cur.work)return;const xs=q.map(p=>p[0
   const mw=minW||0;if(x1-x0<mw){const c=(x0+x1)/2;x0=c-mw/2;x1=c+mw/2}if(y1-y0<mw){const c=(y0+y1)/2;y0=c-mw/2;y1=c+mw/2}
   const s=Math.min((VW-2*pad)/(x1-x0||1),(VH-2*pad)/(y1-y0||1));Z=Math.min(16,Math.max(1,s/B()));const s2=SC();TX=VW/2-(x0+x1)/2*s2;TY=VH/2-(y0+y1)/2*s2;applyZ()}
 function faceSpan(){if(cur.corners.length===4){const xs=cur.corners.map(p=>p[0]);return Math.max(...xs)-Math.min(...xs)}return cur.W/3}
-function autoDetect(manual){if(!cur.work)return;let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW())}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
+function autoDetect(manual){if(!cur.work)return;if(!canDetect()){setMode('corners');$('#hint').textContent='Auto-detect only works on red foam targets so far. Tap the 4 corners of the face you shot.';return}let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW())}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
   if(!r.corners){$('#hint').textContent='Couldn’t find the red block in this photo. Mark it by hand: tap the 4 corners of the face.';return}
   if(manual)snap();cur.corners=r.corners;cur.cands=r.cands;cur.arrows=r.arrows.map(a=>[a.x,a.y]);cur.aim=r.aim;cur.sel=null;setMode(r.aim?'arrows':'aim');update();zoomTo(r.corners,6);
   const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
@@ -472,19 +508,20 @@ function paint(){if(!cur.work)return;const d=devicePixelRatio||1,s=SC(),u=1/s;cx
     cx.strokeStyle='#000';cx.lineWidth=4*u;cx.beginPath();cx.arc(q[0],q[1],8*u,0,7);cx.stroke();cx.strokeStyle='#1ec8ff';cx.lineWidth=2*u;cx.beginPath();cx.arc(q[0],q[1],8*u,0,7);cx.stroke();
     cx.fillStyle='#1ec8ff';cx.beginPath();cx.arc(q[0],q[1],1.4*u,0,7);cx.fill();
     cx.font=`700 ${14*u}px Barlow,sans-serif`;cx.lineWidth=3*u;cx.strokeStyle='#000';cx.strokeText(i+1,q[0]+10*u,q[1]-9*u);cx.fillStyle='#fff';cx.fillText(i+1,q[0]+10*u,q[1]-9*u)})}
-function solve(){cur.Hf=cur.Hi=null;if(cur.corners.length!==4)return;const w=faceW(),c=orderCorners(cur.corners);
-  try{cur.Hf=homog([[0,0],[w,0],[w,w],[0,w]],c);cur.Hi=inv(cur.Hf);if(!cur.Hi.every(isFinite))cur.Hf=cur.Hi=null}catch{cur.Hf=cur.Hi=null}}
-function warp(){const R=420,w=faceW(),img=rx.createImageData(R,R),src=cur.px.data,W=cur.W,H=cur.H;
-  for(let v=0;v<R;v++)for(let u=0;u<R;u++){const[x,y]=ap(cur.Hf,(u+.5)*w/R,(v+.5)*w/R),xi=x|0,yi=y|0,o=(v*R+u)*4;
+function solve(){cur.Hf=cur.Hi=null;if(cur.corners.length!==4)return;const w=faceW(),h=faceH(),c=orderCorners(cur.corners);
+  try{cur.Hf=homog([[0,0],[w,0],[w,h],[0,h]],c);cur.Hi=inv(cur.Hf);if(!cur.Hi.every(isFinite))cur.Hf=cur.Hi=null}catch{cur.Hf=cur.Hi=null}}
+function rcSize(){const w=faceW(),h=faceH(),m=Math.max(w,h),RW=Math.round(420*w/m),RH=Math.round(420*h/m);if(rc.width!==RW||rc.height!==RH){rc.width=RW;rc.height=RH}return[RW,RH]}
+function warp(){const[RW,RH]=rcSize(),w=faceW(),img=rx.createImageData(RW,RH),src=cur.px.data,W=cur.W,H=cur.H;
+  for(let v=0;v<RH;v++)for(let u=0;u<RW;u++){const[x,y]=ap(cur.Hf,(u+.5)*w/RW,(v+.5)*w/RW),xi=x|0,yi=y|0,o=(v*RW+u)*4;
     if(xi>=0&&yi>=0&&xi<W&&yi<H){const s=(yi*W+xi)*4;img.data[o]=src[s];img.data[o+1]=src[s+1];img.data[o+2]=src[s+2]}img.data[o+3]=255}
-  const c=document.createElement('canvas');c.width=c.height=R;c.getContext('2d').putImageData(img,0,0);cur.warp=c}
+  const c=document.createElement('canvas');c.width=RW;c.height=RH;c.getContext('2d').putImageData(img,0,0);cur.warp=c}
 function shotsRel(){if(!cur.work&&cur.editRec)return{aim:cur.editRec.aim||[0,0],pts:cur.editRec.shots||[]};if(!cur.Hi||!cur.aim)return null;const[ax,ay]=ap(cur.Hi,...cur.aim);return{aim:[ax,ay],pts:cur.arrows.map(q=>{const[x,y]=ap(cur.Hi,...q);return[x-ax,-(y-ay)]})}}
 let lastKey='';
 function update(){$('#cN').textContent=cur.corners.length+'/4';$('#aN').textContent=cur.arrows.length;hint();draw();solve();
-  const key=JSON.stringify([cur.corners,faceW()]);if(cur.Hf&&key!==lastKey){warp();lastKey=key}if(!cur.Hf)cur.warp=null;drawRect();live()}
-function drawRect(){const R=420,w=faceW(),k=R/w;rx.clearRect(0,0,R,R);
-  if(!cur.work&&cur.editRec){if(cur.legacyImg&&cur.legacyImg.complete)rx.drawImage(cur.legacyImg,0,0,R,R);return}
-  if(!cur.warp){rx.fillStyle=getComputedStyle(document.body).color;rx.font='16px Barlow,sans-serif';rx.textAlign='center';rx.globalAlpha=.6;rx.fillText(cur.work?'Mark the 4 face corners to straighten the photo':'Your straightened target appears here',R/2,R/2);rx.globalAlpha=1;rx.textAlign='start';return}
+  const key=JSON.stringify([cur.corners,faceW(),faceH()]);if(cur.Hf&&key!==lastKey){warp();lastKey=key}if(!cur.Hf)cur.warp=null;drawRect();live()}
+function drawRect(){const[RW,RH]=rcSize(),R=Math.min(RW,RH),w=faceW(),k=RW/w;rx.clearRect(0,0,RW,RH);
+  if(!cur.work&&cur.editRec){if(cur.legacyImg&&cur.legacyImg.complete)rx.drawImage(cur.legacyImg,0,0,RW,RH);return}
+  if(!cur.warp){rx.fillStyle=getComputedStyle(document.body).color;rx.font='16px Barlow,sans-serif';rx.textAlign='center';rx.globalAlpha=.6;rx.fillText(cur.work?'Mark the 4 face corners to straighten the photo':'Your straightened target appears here',RW/2,RH/2);rx.globalAlpha=1;rx.textAlign='start';return}
   rx.drawImage(cur.warp,0,0);const s=shotsRel();if(!s)return;const[ax,ay]=s.aim;const X=x=>(ax+x)*k,Y=y=>(ay-y)*k;
   rx.strokeStyle='#ffc62e';rx.lineWidth=2;rx.beginPath();rx.moveTo(X(-1),Y(0));rx.lineTo(X(1),Y(0));rx.moveTo(X(0),Y(-1));rx.lineTo(X(0),Y(1));rx.stroke();
   const g=gstats(s.pts);if(g){rx.setLineDash([5,4]);rx.strokeStyle='#fff';rx.beginPath();rx.arc(X(g.cx),Y(g.cy),Math.max(g.mr*k,2),0,7);rx.stroke();rx.setLineDash([]);
@@ -494,11 +531,14 @@ function tile(v,l){return`<div class="stat"><div class="num">${v}</div><small>${
 function live(){const s=shotsRel(),g=s&&gstats(s.pts),d=+$('#f-dist').value;$('#save').disabled=!(g&&g.n>=1);
   $('#live').innerHTML=g?tile(g.n,'arrows')+tile(f1(g.es)+'″','group size (extreme spread) · '+f1(moa(g.es,d))+' MOA')+tile(f1(g.mr)+'″','mean radius · '+f1(moa(g.mr,d))+' MOA')+tile(f1(g.off)+'″','group center from aim · '+poi(g.cx,g.cy)):
   `<p class="status">${!cur.work?(cur.editId?'Loading…':'Add a photo to start.'):!cur.Hf?'Mark the four corners of the face.':!cur.aim?'Mark your aim point.':'Mark the arrows.'}</p>`}
-['#f-dist','#f-tgt','#f-cw'].forEach(s=>$(s).addEventListener('input',()=>{$('#f-cw-l').hidden=$('#f-tgt').value!=='custom';lastKey='';update()}));
+$('#f-dist').addEventListener('input',()=>update());
+let prevT='';$('#f-tgt').addEventListener('focus',()=>{prevT=$('#f-tgt').value});
+$('#f-tgt').addEventListener('change',()=>{if($('#f-tgt').value==='__add'){$('#f-tgt').value=prevT||(S.targets[0]||{}).id||'';location.hash='#gear';setTimeout(()=>{$('#tcard').scrollIntoView({behavior:'smooth'});$('#t-cat').focus()},120);return}
+  prevT=$('#f-tgt').value;$('#f-face-l').hidden=!curT().pips;lastKey='';update();if(cur.work&&!cur.corners.length&&canDetect())autoDetect(false)});
 
 const toLocal=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
 $('#f-ts').value=toLocal(new Date());
-const KEEP=['f-dist','f-tgt','f-cw','f-face','f-bow','f-arrow','f-pos','f-facing'];
+const KEEP=['f-dist','f-tgt','f-face','f-bow','f-arrow','f-pos','f-facing'];
 function remember(){try{localStorage.setItem('grouplog-last',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,$('#'+k).value]))))}catch{}}
 let lastVals={};try{lastVals=JSON.parse(localStorage.getItem('grouplog-last')||'{}')}catch{}
 
@@ -551,12 +591,12 @@ async function findPlace(){const q=$('#place').value.trim();if(!q)return;wxMsg('
   catch{wxMsg('Couldn’t look that up (no connection?).')}}
 $('#placeGo').onclick=findPlace;$('#place').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
 
-$('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;const t=TGT.find(t=>t.id===$('#f-tgt').value)||TGT[0];
+$('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;const t=curT();
   const bow=S.bows.find(b=>b.id===$('#f-bow').value),arr=S.arrows.find(a=>a.id===$('#f-arrow').value),E=cur.editRec;
   const num=id=>{const v=$(id).value;return v===''?null:+v};
   const ts=new Date($('#f-ts').value||Date.now()).getTime();
   const R3=v=>+(+v).toFixed(1),RP=p=>[R3(p[0]),R3(p[1])];
-  const doc={ts,dist:num('#f-dist'),tgtId:t.id,target:t.id==='custom'?'Custom '+faceW()+'″':t.name,faceW:faceW(),face:+$('#f-face').value,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
+  const doc={ts,dist:num('#f-dist'),tgtId:t.id,target:t.name,faceW:t.w,faceH:t.h||t.w,face:t.pips?+$('#f-face').value:null,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
     pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
     aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
@@ -571,11 +611,29 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
     cur.photoDirty=false;m.textContent='Saved. Ready for the next group.';cur.arrows=[];cur.hist=[];cur.sel=null;selUI();$('#f-notes').value='';$('#f-ts').value=toLocal(new Date());WX.auto=true;update();renderAll();fetchWx(false)}
   catch(e){m.textContent='Not saved: this device’s storage refused it'+(e&&e.name==='QuotaExceededError'?' (storage is full).':'.');$('#save').disabled=false}};
 
+/* ---------- targets ---------- */
+function fillTargets(sel){const el=$('#f-tgt'),v=sel||el.value||lastVals['f-tgt'],list=S.targets.slice();if(tempT&&!list.some(t=>t.id===tempT.id))list.push(tempT);
+  el.innerHTML=list.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option value="__add">+ Add a target…</option>';
+  el.value=list.some(t=>t.id===v)?v:(list[0]||{}).id||'';$('#f-face-l').hidden=!curT().pips}
+const brands=[...new Set(CAT.map(c=>c.brand))];
+$('#t-cat').innerHTML='<option value="">Choose to fill in the size…</option>'+brands.map(b=>`<optgroup label="${esc(b)}">`+CAT.filter(c=>c.brand===b).map(c=>`<option value="${c.id}">${esc(c.name)} (${c.w}″ × ${c.h}″)</option>`).join('')+'</optgroup>').join('')+'<option value="other">Not listed: I’ll enter the size</option>';
+$('#t-cat').onchange=()=>{const f=$('#tf'),v=$('#t-cat').value,c=catT(v);if(c){f.elements.name.value=c.name;f.elements.w.value=c.w;f.elements.h.value=c.h;f.elements.red.checked=c.red;f.elements.pips.checked=c.pips}else if(v==='other'){f.elements.name.value='';f.elements.w.value='';f.elements.h.value='';f.elements.red.checked=false;f.elements.pips.checked=false;f.elements.name.focus()}};
+$('#tf').onsubmit=e=>{e.preventDefault();const f=e.target,E=f.elements,w=+E.w.value,h=+E.h.value;if(!(w>=4&&h>=4))return;
+  const id=f.dataset.edit||(catT($('#t-cat').value)&&!S.targets.some(t=>t.id===$('#t-cat').value)?$('#t-cat').value:'t'+Date.now().toString(36));
+  const o={id,name:E.name.value.trim()||'Target',w,h,red:E.red.checked,pips:E.pips.checked},i=S.targets.findIndex(t=>t.id===id);if(i>=0)S.targets[i]=o;else S.targets.push(o);
+  f.reset();delete f.dataset.edit;saveGear()};
+$('#tf').onreset=()=>{delete $('#tf').dataset.edit};
+function targetList(){const el=$('#tList'),a=S.targets;
+  el.innerHTML=a.length?a.map(t=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(t.name)}</b><div class="status">${esc(t.w)}″ × ${esc(t.h)}″ face${t.red?' · auto-detect':''}${t.pips?' · pips':''}</div></div><div class="row"><button data-te="${esc(t.id)}">Edit</button><button data-td="${esc(t.id)}">Delete</button></div></div>`).join(''):'<p class="status">No targets yet. Pick one above.</p>';
+  el.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>{const t=a.find(x=>x.id===b.dataset.te),f=$('#tf');f.elements.name.value=t.name;f.elements.w.value=t.w;f.elements.h.value=t.h;f.elements.red.checked=!!t.red;f.elements.pips.checked=!!t.pips;f.dataset.edit=t.id;$('#t-cat').value='';f.scrollIntoView({behavior:'smooth'})});
+  el.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S.targets=a.filter(x=>x.id!==b.dataset.td);saveGear()}else{b.dataset.c=1;b.textContent='Tap to confirm'}})}
+
 /* ---------- edit a saved group ---------- */
 function setSel(id,v){const el=$(id);v=v==null?'':String(v);if(v&&![...el.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.value=o.text=v;el.appendChild(o)}el.value=v}
 async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;clearPhoto();cur.editId=id;cur.editRec=g;cur.legacyImg=null;
   $('#editBar').hidden=false;$('#editL').textContent='Editing group from '+new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});$('#markTitle').textContent='Edit group';$('#save').textContent='Save changes';$('#saveMsg').textContent='';
-  $('#f-ts').value=toLocal(new Date(g.ts));setV('#f-dist',g.dist);const tg=g.tgtId||(TGT.find(t=>t.name===g.target||t.old===g.target)||{id:'custom'}).id;$('#f-tgt').value=tg;$('#f-cw-l').hidden=tg!=='custom';if(tg==='custom')setV('#f-cw',g.faceW);
+  $('#f-ts').value=toLocal(new Date(g.ts));setV('#f-dist',g.dist);const oldC=CAT.find(c=>c.old===g.target||c.id===g.tgtId),tg=g.tgtId&&g.tgtId!=='custom'?g.tgtId:oldC?oldC.id:'custom-'+g.id;
+  tempT=S.targets.some(t=>t.id===tg)?null:Object.assign(catT(tg)||{id:tg,name:g.target||'Old target',red:false,pips:false},{w:g.faceW||16,h:g.faceH||g.faceW||16});fillTargets(tg);$('#f-face-l').hidden=!curT().pips;
   setSel('#f-face',g.face);
   for(const[k,idk,nk]of[['#f-bow','bowId','bowName'],['#f-arrow','arrowId','arrowName']]){const el=$(k);if(g[idk]&&![...el.options].some(o=>o.value===g[idk])){const o=document.createElement('option');o.value=g[idk];o.text=(g[nk]||'Deleted item')+' (deleted)';el.appendChild(o)}el.value=g[idk]||''}
   setSel('#f-pos',g.pos);setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
@@ -588,7 +646,7 @@ async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;cl
       setMode('arrows');update();if(cur.corners.length===4)zoomTo(cur.corners,6);$('#hint').textContent='Adjust the marks or details, then tap Save changes.';return}catch{}}
   if(typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')){const im=new Image();im.onload=()=>drawRect();im.src=g.thumb;cur.legacyImg=im}
   $('#hint').textContent='This group’s photo wasn’t stored (saved with an older version or restored from a backup). You can edit its details, or add a new photo of the same target to re-mark it.';update()}
-function exitEdit(){cur.editId=null;cur.editRec=null;cur.legacyImg=null;$('#editBar').hidden=true;$('#markTitle').textContent='Mark the group';$('#save').textContent='Save group';clearPhoto();
+function exitEdit(){cur.editId=null;cur.editRec=null;tempT=null;fillTargets();cur.legacyImg=null;$('#editBar').hidden=true;$('#markTitle').textContent='Mark the group';$('#save').textContent='Save group';clearPhoto();
   $('#f-notes').value='';$('#f-ts').value=toLocal(new Date());$('#saveMsg').textContent='';WX.auto=true;fetchWx(false);hintEmpty()}
 function hintEmpty(){$('#hint').textContent='Shoot your group, leave the arrows in, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.'}
 $('#editX').onclick=()=>{exitEdit();location.hash='#log'};
@@ -608,7 +666,7 @@ const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'�
 function renderLog(){const el=$('#logList');if(!S.groups.length){el.innerHTML='<p class="status">No groups saved yet. Shoot one on the New group tab.</p>';return}
   el.innerHTML=S.groups.map(g=>{const s=gstats(g.shots||[]);const thumb=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')?`<img alt="Straightened target" loading="lazy" decoding="async" src="${esc(g.thumb)}">`:'<div></div>';
     return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</b>
-    <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${esc(g.dist)} yd · face ${esc(g.face)} · ${esc(g.pos)}</div>
+    <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${esc(g.dist)} yd · ${esc(g.target||'')}${g.face?' (face '+esc(g.face)+')':''} · ${esc(g.pos)}</div>
     ${s?`<div style="margin-top:4px"><span class="tag">${s.n} arrows</span><span class="tag">ES ${f1(s.es)}″</span><span class="tag">MR ${f1(s.mr)}″</span><span class="tag">POI ${esc(poi(s.cx,s.cy))}</span></div>`:''}
     <div class="meta" style="margin-top:4px">${joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[windLabel(g.wdir),''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']])}${g.notes?'<br>'+esc(g.notes):''}</div>
     <div class="row" style="margin-top:6px"><button data-edit="${esc(g.id)}">Edit</button><button data-del="${esc(g.id)}">Delete</button></div></div></div>`}).join('');
@@ -620,12 +678,12 @@ $('#csv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['date','bow','arrow','distance_yd','target','face','position','temp_F','wind_mph','gust_mph','wind_from_compass','shooting_toward','wind_on_shot','humidity_pct','pressure_inHg','sky','weather_source','lat','lon','arrows','extreme_spread_in','mean_radius_in','poi_x_in','poi_y_in','shots_x;y','notes']].concat(S.groups.map(g=>{const s=gstats(g.shots||[])||{};
     return[new Date(g.ts).toISOString(),g.bowName,g.arrowName,g.dist,g.target,g.face,g.pos,g.temp,g.wind,g.gust,g.wcomp,g.facing,windLabel(g.wdir),g.hum,g.pres,g.sky,g.wxSrc,g.lat,g.lon,s.n,s.es!=null?s.es.toFixed(2):'',s.mr!=null?s.mr.toFixed(2):'',s.cx!=null?s.cx.toFixed(2):'',s.cy!=null?s.cy.toFixed(2):'',(g.shots||[]).map(p=>p.join(';')).join(' '),g.notes]}));
   if(await share('archery-groups-'+stamp()+'.csv',rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv'))$('#csvMsg').textContent='Exported '+S.groups.length+' groups.'};
-$('#bak').onclick=async()=>{if(await share('archery-group-log-backup-'+stamp()+'.json',JSON.stringify({app:'grouplog',v:1,bows:S.bows,arrows:S.arrows,groups:S.groups}),'application/json')){try{localStorage.setItem('grouplog-bak',String(Date.now()))}catch{}$('#csvMsg').textContent='Backup made: '+S.groups.length+' groups, '+S.arrows.length+' arrow builds, '+S.bows.length+' bows. Keep the file somewhere safe (Files, iCloud, email). Target photos aren’t included, to keep the file small.'}};
+$('#bak').onclick=async()=>{if(await share('archery-group-log-backup-'+stamp()+'.json',JSON.stringify({app:'grouplog',v:1,bows:S.bows,arrows:S.arrows,targets:S.targets,groups:S.groups}),'application/json')){try{localStorage.setItem('grouplog-bak',String(Date.now()))}catch{}$('#csvMsg').textContent='Backup made: '+S.groups.length+' groups, '+S.arrows.length+' arrow builds, '+S.bows.length+' bows. Keep the file somewhere safe (Files, iCloud, email). Target photos aren’t included, to keep the file small.'}};
 $('#rest').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.groups))throw 0;let n=0;
     const ok=g=>g&&typeof g.id==='string'&&isFinite(g.ts)&&Array.isArray(g.shots)&&g.shots.every(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]));
     for(const g of d.groups.filter(ok)){if(!S.groups.some(x=>x.id===g.id)){if(idb)await tx('groups','readwrite',st=>st.put(g));S.groups.push(g);n++}}
-    for(const k of ['bows','arrows'])for(const x of (Array.isArray(d[k])?d[k]:[]))if(x&&typeof x.id==='string'&&typeof x.name==='string'&&!S[k].some(y=>y.id===x.id))S[k].push(x);
+    for(const k of ['bows','arrows','targets'])for(const x of (Array.isArray(d[k])?d[k]:[]))if(x&&typeof x.id==='string'&&typeof x.name==='string'&&!S[k].some(y=>y.id===x.id))S[k].push(x);
     S.groups.sort((a,b)=>b.ts-a.ts);await saveGear();$('#csvMsg').textContent='Restored '+n+' new group'+(n===1?'':'s')+' from the backup.'}
   catch{$('#csvMsg').textContent='That file isn’t a Group Log backup.'}});
 
@@ -775,13 +833,11 @@ $('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','
 
 /* ---------- render + routing ---------- */
 function fillSel(el,arr,none,keep){const v=el.value||keep||'';el.innerHTML=`<option value="">${none}</option>`+arr.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
-function renderAll(){$('#status').textContent=storeNote||(S.groups.length+' group'+(S.groups.length===1?'':'s')+' saved on this device.'+(S.groups.length>=5&&!bakRecent()?' Make a backup from the Log tab.':''));fillSel($('#f-bow'),S.bows,'Set up in Gear',lastVals['f-bow']);fillSel($('#f-arrow'),S.arrows,'Set up in Gear',lastVals['f-arrow']);
+function renderAll(){fillTargets();targetList();$('#status').textContent=storeNote||(S.groups.length+' group'+(S.groups.length===1?'':'s')+' saved on this device.'+(S.groups.length>=5&&!bakRecent()?' Make a backup from the Log tab.':''));fillSel($('#f-bow'),S.bows,'Set up in Gear',lastVals['f-bow']);fillSel($('#f-arrow'),S.arrows,'Set up in Gear',lastVals['f-arrow']);
   gearList($('#aList'),'arrows',$('#af'),x=>joinD([[x.spine,''],[x.len,'″'],[x.point,' gr point'],[x.total,' gr total'],[x.foc,'% FOC'],[x.fletch,''],[x.notes,'']]));
   gearList($('#bList'),'bows',$('#bf'),x=>joinD([[x.dw,' lb'],[x.dl,'″ draw'],[x.notes,'']]));
   const v=curView();if(v==='log')renderLog();else if(v==='stats')renderStats()}
-$('#f-tgt').innerHTML=TGT.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
-for(const k of ['f-dist','f-tgt','f-cw','f-face','f-pos','f-facing'])if(lastVals[k]!=null&&lastVals[k]!=='')$('#'+k).value=lastVals[k];
-$('#f-cw-l').hidden=$('#f-tgt').value!=='custom';
+for(const k of ['f-dist','f-face','f-pos','f-facing'])if(lastVals[k]!=null&&lastVals[k]!=='')$('#'+k).value=lastVals[k];
 const bakRecent=()=>{try{return Date.now()-(+localStorage.getItem('grouplog-bak')||0)<30*864e5}catch{return false}};
 const views=['shoot','log','stats','gear'],curView=()=>{const h=location.hash.slice(1);return views.includes(h)?h:'shoot'};
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'shoot';views.forEach(x=>$('#v-'+x).hidden=x!==v);
