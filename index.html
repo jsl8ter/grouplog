@@ -86,6 +86,7 @@ input::-webkit-date-and-time-value{text-align:left;margin:0}
 select{text-overflow:ellipsis}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:50;pointer-events:none}
 .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
+.found{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.found h4{margin:0 0 6px;font:700 17px 'Barlow Condensed',Barlow,sans-serif}.found p{margin:6px 0}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
@@ -104,6 +105,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <div>
       <div class="card">
         <div class="editbar" id="editBar" hidden><span id="editL"></span><button id="editX" type="button">Cancel edit</button></div>
+        <div class="editbar" id="measBar" hidden><span id="measL" style="flex:1 1 100%"></span><button id="measUse" type="button" hidden>Use this size</button><button id="measX" type="button">Cancel</button></div>
         <div class="row" style="justify-content:space-between">
           <h2 style="margin:0" id="markTitle">Mark the group</h2>
           <div class="row"><span class="btn pri pick">Take photo<input class="fi" type="file" accept="image/*" capture="environment" aria-label="Take photo"></span><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
@@ -113,6 +115,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
           <button data-m="corners" aria-pressed="true">Corners <span id="cN">0/4</span></button>
           <button data-m="aim" aria-pressed="false">Aim point</button>
           <button data-m="arrows" aria-pressed="false">Arrows <span id="aN">0</span></button>
+          <button data-m="ref" aria-pressed="false" hidden>Reference <span id="rN">0/4</span></button>
         </div>
         <div class="row selbar" id="selbar" style="margin-top:8px" hidden><span class="status" id="selL" style="flex:1 0 100%"></span><button data-n="-1,0" aria-label="Nudge left">◀</button><button data-n="0,-1" aria-label="Nudge up">▲</button><button data-n="0,1" aria-label="Nudge down">▼</button><button data-n="1,0" aria-label="Nudge right">▶</button><button id="delm">Delete</button><button id="desel">Done</button></div>
         <div class="row tools" style="margin-top:8px"><button id="zout" aria-label="Zoom out">−</button><span id="zl" class="num" style="min-width:3ch;text-align:center">1×</span><button id="zin" aria-label="Zoom in">+</button><button id="zgrp">Group</button><button id="zfit">Fit</button><button id="crop">Crop</button><button id="undo">Undo</button></div>
@@ -207,6 +210,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
       </form>
       <div id="aList" style="margin-top:14px"></div></div>
     <div class="card" id="tcard"><h2>Targets</h2>
+      <div class="row"><input id="t-q" placeholder="Brand and model, e.g. Block Vault 22" aria-label="Target brand and model" style="flex:1 1 170px" enterkeyhint="search"><button id="t-find" class="pri" type="button">Find my target</button></div>
+      <div id="t-found"></div>
       <form id="tf" class="grid">
         <label class="full">Pick a known target<select id="t-cat"></select></label>
         <label class="full">Name<input name="name" required placeholder="e.g. Big High Roller"></label>
@@ -259,7 +264,7 @@ let tempT=null; /* target of a group being edited that is no longer in the list 
 const curT=()=>{const v=$('#f-tgt').value;return S.targets.find(t=>t.id===v)||(tempT&&tempT.id===v?tempT:null)||S.targets[0]||catT('bhr')};
 const COL=['#cf2a31','#2459a8','#d99a00','#2a9d8f','#7b4fb5','#555'];
 const S={bows:[],arrows:[],targets:[],groups:[]};
-const cur={work:null,px:null,src:null,off:null,srcFace:0,sel:null,editId:null,editRec:null,photoDirty:false,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
+const cur={refCorners:[],measure:null,work:null,px:null,src:null,off:null,srcFace:0,sel:null,editId:null,editRec:null,photoDirty:false,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
 
 /* ---------- storage: IndexedDB on this device ---------- */
 let idb=null,storeNote='';
@@ -294,8 +299,12 @@ const poi=(x,y)=>`${f1(Math.abs(x))}″ ${x>=0?'R':'L'}, ${f1(Math.abs(y))}″ $
 
 /* ---------- auto-detect ---------- */
 /* On-phone target detector. Pure function: RGBA pixels in, marks out. No libraries. */
-function detectTarget(d,W,H,faceIn,aspect){aspect=aspect||1;
-  const out={corners:null,aim:null,arrows:[],cands:[],note:''};
+function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
+  const out={corners:null,aim:null,arrows:[],cands:[],note:''};let ppi,onFoam=()=>true,wf;
+  if(given&&given.corners&&given.corners.length===4){/* corners tapped by hand: any target, any color */
+    const g=given.corners,cx0=g.reduce((a,p)=>a+p[0],0)/4,cy0=g.reduce((a,p)=>a+p[1],0)/4,c=g.slice().sort((a,b)=>Math.atan2(a[1]-cy0,a[0]-cx0)-Math.atan2(b[1]-cy0,b[0]-cx0));
+    const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);out.corners=c;wf=(D(c[0],c[1])+D(c[3],c[2]))/2;ppi=wf/(faceIn||16);out.ppi=ppi;out.manual=true;if(ppi<9)out.note='far'}
+  else{
   /* ---- 1. find the red block on a reduced grid ---- */
   const s=Math.max(1,Math.round(Math.max(W,H)/900)),w=Math.floor(W/s),h=Math.floor(H/s),m=new Uint8Array(w*h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*s*W+x*s)*4,r=d[i],g=d[i+1],b=d[i+2];if(r>30&&r>2.1*g&&r>1.6*b)m[y*w+x]=1}
@@ -314,43 +323,58 @@ function detectTarget(d,W,H,faceIn,aspect){aspect=aspect||1;
   for(let x=Math.round(x0+0.28*bw);x<=Math.round(x1-0.28*bw);x++){let t=-1,b=-1;for(let y=y0;y<=y1;y++)if(lab[y*w+x]===L){if(t<0)t=y;b=y}if(b>=0){xs.push(x);yb.push(b);ytA.push(t)}}
   if(ys.length<6||xs.length<6){out.note='no-target';return out}
   const pct=(a,q)=>{const b=a.slice().sort((u,v)=>u-v);return b[Math.min(b.length-1,Math.max(0,Math.round(q*(b.length-1))))]};
-  const xL=pct(xl,0.1),xR=pct(xr,0.9)+1,yBot=pct(yb,0.85)+1,yTop=pct(ytA,0.5),wf=xR-xL,rho=(yBot-yTop)/wf;
+  const xL=pct(xl,0.1),xR=pct(xr,0.9)+1,yBot=pct(yb,0.85)+1,yTop=pct(ytA,0.5);wf=xR-xL;const rho=(yBot-yTop)/wf;
   /* camera above the block shows a sliver of the top face: total height = w*(cos t + sin t) */
   const th=Math.min(Math.PI/4,Math.max(0,Math.asin(Math.min(1,rho/Math.SQRT2))-Math.PI/4)),fh=Math.abs(aspect-1)>0.03?Math.min(yBot-yTop,wf*aspect):rho<1?Math.max(yBot-yTop,0.8*wf):wf*Math.cos(th);
   const S=p=>[p[0]*s,p[1]*s];
   out.corners=[S([xL,yBot-fh]),S([xR,yBot-fh]),S([xR,yBot]),S([xL,yBot])];out.tilt=th*180/Math.PI;
-  const ppi=wf*s/(faceIn||16);out.ppi=ppi;if(ppi<9)out.note='far';
+  ppi=wf*s/(faceIn||16);out.ppi=ppi;if(ppi<9)out.note='far';
   /* ---- 2. full-resolution pass inside the face ---- */
   const rL=new Int32Array(h).fill(-1),rR=new Int32Array(h).fill(-1);
   for(let y=y0;y<=y1;y++){let a=-1,b2=-1;for(let x=x0;x<=x1;x++)if(lab[y*w+x]===L){if(a<0)a=x;b2=x}rL[y]=a;rR[y]=b2}
-  const mg=Math.max(2,Math.round(0.035*wf)),onFoam=(X,Y)=>{const y=Math.floor(Y/s),x=X/s;if(y<y0+mg||y>y1-mg)return false;const a=Math.max(rL[y],rL[Math.max(y0,y-mg)],rL[Math.min(y1,y+mg)]),b2=Math.min(rR[y],rR[Math.max(y0,y-mg)],rR[Math.min(y1,y+mg)]);return rL[y]>=0&&x>=a+mg&&x<=b2-mg};
+  const mg=Math.max(2,Math.round(0.035*wf));onFoam=(X,Y)=>{const y=Math.floor(Y/s),x=X/s;if(y<y0+mg||y>y1-mg)return false;const a=Math.max(rL[y],rL[Math.max(y0,y-mg)],rL[Math.min(y1,y+mg)]),b2=Math.min(rR[y],rR[Math.max(y0,y-mg)],rR[Math.min(y1,y+mg)]);return rL[y]>=0&&x>=a+mg&&x<=b2-mg};
+  }
   const c=out.corners,inQ=(x,y)=>{let ok=onFoam(x,y);if(!ok)return false;for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];if((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])<0){ok=false;break}}return ok};
   const rx0=Math.max(0,Math.floor(Math.min(c[0][0],c[3][0]))),rx1=Math.min(W-1,Math.ceil(Math.max(c[1][0],c[2][0]))),ry0=Math.max(0,Math.floor(Math.min(c[0][1],c[1][1]))),ry1=Math.min(H-1,Math.ceil(Math.max(c[2][1],c[3][1])));
   const rw=rx1-rx0+1,rh=ry1-ry0+1;if(rw<20||rh<20)return out;
-  const K=new Uint8Array(rw*rh); /* 1 orange (nock/vane), 2 green sticker, 3 white pip, 4 dark */
-  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){if(!inQ(x+rx0,y+ry0))continue;const i=((y+ry0)*W+x+rx0)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
-    let k=0;if(r>195&&g>60&&g>0.3*r&&g<0.86*r&&b<0.75*g+8&&r-b>100)k=1;else if(r>160&&g>50&&g>0.3*r&&g<0.9*r&&b<0.8*g+8&&r-b>85)k=5;else if(g>95&&g>1.22*r&&g>1.45*b)k=2;else if(mn>115&&mx-mn<70)k=3;else if(mx<105&&r-g<32&&mx-mn<50)k=4;K[y*rw+x]=k}
-  function blobs(kind,grow){const M=new Uint8Array(rw*rh),is=kind===1?(v=>v===1||v===5):(v=>v===kind);for(let p=0;p<rw*rh;p++)if(is(K[p]))M[p]=1;
+  const K=new Uint8Array(rw*rh); /* 1 bright fletch/nock, 5 weaker, 6 white vane on a dark face, 2 green sticker, 3 white pip, 4 dark shaft */
+  const hue=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;if(!c)return 0;let h=mx===r?((g-b)/c)%6:mx===g?(b-r)/c+2:(r-g)/c+4;h*=60;return h<0?h+360:h},hd=(a,b)=>{const q=Math.abs(a-b)%360;return q>180?360-q:q};
+  /* typical face color: median of a sparse sample inside the face */
+  const smp=[[],[],[]],stp=Math.max(1,Math.floor(Math.sqrt(rw*rh/4000)));for(let y=0;y<rh;y+=stp)for(let x=0;x<rw;x+=stp){if(!inQ(x+rx0,y+ry0))continue;const i=((y+ry0)*W+x+rx0)*4;smp[0].push(d[i]);smp[1].push(d[i+1]);smp[2].push(d[i+2])}
+  const hb=new Float64Array(36);let hn=0;for(let i=0;i<smp[0].length;i++){const r=smp[0][i],g=smp[1][i],b=smp[2][i],sat=Math.max(r,g,b)-Math.min(r,g,b);hn++;if(sat>60)hb[Math.floor(hue(r,g,b)/10)%36]++}
+  const faceHue=new Uint8Array(36);for(let i=0;i<36;i++)if(hn&&hb[i]/hn>0.012){faceHue[i]=1;faceHue[(i+1)%36]=1;faceHue[(i+35)%36]=1}
+  const med=a=>{a.sort((u,v)=>u-v);return a[a.length>>1]||0},fr=med(smp[0]),fg=med(smp[1]),fb=med(smp[2]),fS=Math.max(fr,fg,fb)-Math.min(fr,fg,fb),fH=hue(fr,fg,fb),fL=0.3*fr+0.59*fg+0.11*fb;
+  const redFace=!out.manual||(given&&given.red)||(fS>40&&(fH<22||fH>335)&&fr>70),darkFace=fL<85,lightFace=fL>165&&fS<60,greenFace=fS>35&&fH>75&&fH<170;out.face={r:fr,g:fg,b:fb,kind:redFace?'red':darkFace?'dark':lightFace?'light':'color'};
+  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){if(!inQ(x+rx0,y+ry0))continue;const i=((y+ry0)*W+x+rx0)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn;
+    let k=0;
+    if(redFace){if(r>195&&g>60&&g>0.3*r&&g<0.86*r&&b<0.75*g+8&&r-b>100)k=1;else if(r>160&&g>50&&g>0.3*r&&g<0.9*r&&b<0.8*g+8&&r-b>85)k=5;else if(g>95&&g>1.22*r&&g>1.45*b)k=2;else if(mn>115&&sat<70)k=3;else if(mx<105&&r-g<32&&sat<50)k=4}
+    else{const h=hue(r,g,b),printed=faceHue[Math.floor(h/10)%36],far=(fS<40||hd(h,fH)>24)&&!printed;
+      if(sat>95&&mx>150&&far)k=(g>95&&g>1.22*r&&g>1.45*b)?7:1;else if(sat>70&&mx>120&&(fS<40||hd(h,fH)>30)&&!printed)k=(g>95&&g>1.22*r&&g>1.45*b)?7:5;
+      else if(!greenFace&&g>95&&g>1.22*r&&g>1.45*b)k=2;
+      else if(darkFace&&mn>175&&sat<60)k=6;else if(!lightFace&&!darkFace&&mn>150&&sat<55)k=6;
+      else if(!darkFace&&mx<95&&sat<45&&0.3*r+0.59*g+0.11*b<fL-60)k=4}
+    K[y*rw+x]=k}
+  function blobs(kind,grow){const M=new Uint8Array(rw*rh),is=kind===1?(v=>v===1||v===5||v===6||v===7):kind===8?(v=>v===1||v===5||v===7):kind===2?(v=>v===2||v===7):(v=>v===kind);for(let p=0;p<rw*rh;p++)if(is(K[p]))M[p]=1;
     if(grow>0){const D=new Uint8Array(rw*rh);for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){if(!M[y*rw+x])continue;for(let dy=-grow;dy<=grow;dy++)for(let dx=-grow;dx<=grow;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<rw&&yy<rh)D[yy*rw+xx]=1}}M.set(D)}
     const lb=new Int32Array(rw*rh),stk=new Int32Array(rw*rh),res=[];let q=0;
-    for(let p0=0;p0<rw*rh;p0++){if(!M[p0]||lb[p0])continue;q++;let sp=0,strong=0;stk[sp++]=p0;lb[p0]=q;const px=[];let bx0=rw,bx1=0,by0=rh,by1=0;
-      while(sp){const p=stk[--sp],x=p%rw,y=(p-x)/rw;if(is(K[p])){px.push(x,y);if(K[p]===1)strong++}if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;
+    for(let p0=0;p0<rw*rh;p0++){if(!M[p0]||lb[p0])continue;q++;let sp=0,strong=0,wh=0;stk[sp++]=p0;lb[p0]=q;const px=[];let bx0=rw,bx1=0,by0=rh,by1=0;
+      while(sp){const p=stk[--sp],x=p%rw,y=(p-x)/rw;if(is(K[p])){px.push(x,y);if(K[p]===1||K[p]===7)strong++;else if(K[p]===6)wh++}if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=rw||yy>=rh)continue;const pp=yy*rw+xx;if(M[pp]&&!lb[pp]){lb[pp]=q;stk[sp++]=pp}}}
       const a=px.length/2;if(!a)continue;let sx=0,sy=0;for(let i=0;i<px.length;i+=2){sx+=px[i];sy+=px[i+1]}
-      res.push({a,strong,cx:sx/a,cy:sy/a,px,bw:bx1-bx0+1,bh:by1-by0+1})}
+      res.push({a,strong,wh,cx:sx/a,cy:sy/a,px,bw:bx1-bx0+1,bh:by1-by0+1})}
     return res}
   /* aim candidates: green stickers and the white pip */
   for(const b of blobs(2,1)){const dia=Math.max(b.bw,b.bh)/ppi;if(b.a>=Math.pow(0.3*ppi,2)&&dia<6&&b.a/(b.bw*b.bh)>0.35)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'sticker'})}
-  for(const b of blobs(3,1)){const dia=Math.max(b.bw,b.bh)/ppi,asp=b.bw/b.bh;if(dia>1.3&&dia<5&&asp>0.6&&asp<1.7&&b.a/(b.bw*b.bh)>0.4)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'pip'})}
+  for(const b of blobs(3,1).concat(redFace?[]:blobs(6,1))){const dia=Math.max(b.bw,b.bh)/ppi,asp=b.bw/b.bh;if(dia>1.3&&dia<5&&asp>0.6&&asp<1.7&&b.a/(b.bw*b.bh)>0.4)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'pip'})}
   /* arrows: bright orange nock/vane clusters */
-  const grow=Math.max(1,Math.round(0.07*ppi));let ob0=blobs(1,grow).filter(b=>b.strong>=3&&b.a>=Math.max(5,Math.pow(0.2*ppi,2))).filter(b=>{/* a sticker's blended rim looks orange: hollow ring with green in the middle */
-    if(b.a/(b.bw*b.bh)<0.3&&K[Math.round(b.cy)*rw+Math.round(b.cx)]===2)return false;if(Math.max(b.bw,b.bh)>0.9*ppi)return true;
+  const grow=Math.max(1,Math.round(0.07*ppi));let ob0=(redFace?blobs(1,grow):blobs(8,grow).concat(blobs(6,grow))).filter(b=>b.strong+b.wh>=3&&b.a>=Math.max(5,Math.pow(0.2*ppi,2))).filter(b=>{if(b.wh>0.6*b.a||!redFace){const fill=b.a/(b.bw*b.bh),span=Math.max(b.bw,b.bh)/ppi;if((span>0.8&&fill>0.55)||span>3)return false}/* a sticker's blended rim looks orange: hollow ring with green in the middle */
+    if(!redFace)return true;if(b.a/(b.bw*b.bh)<0.3&&K[Math.round(b.cy)*rw+Math.round(b.cx)]===2)return false;if(Math.max(b.bw,b.bh)>0.9*ppi)return true;
     let gN=0,tN=0;const rr=Math.max(2,Math.round(0.12*ppi));for(let i=0;i<b.px.length;i+=2){for(const[dx,dy]of[[rr,0],[-rr,0],[0,rr],[0,-rr]]){const xx=b.px[i]+dx,yy=b.px[i+1]+dy;if(xx<0||yy<0||xx>=rw||yy>=rh)continue;const v=K[yy*rw+xx];if(v===1||v===5)continue;tN++;if(v===2)gN++}}return!(tN&&gN/tN>0.3)});
-  const ob=[];for(const b of ob0.sort((u,v)=>v.a-u.a)){const t=ob.find(o=>Math.hypot(o.cx-b.cx,o.cy-b.cy)<0.6*ppi&&Math.max(o.bw,o.bh)+Math.max(b.bw,b.bh)<1.6*ppi);
+  const mgD=redFace?0.6:1.0,mgS=redFace?1.6:2.6;const ob=[];for(const b of ob0.sort((u,v)=>v.a-u.a)){const t=ob.find(o=>Math.hypot(o.cx-b.cx,o.cy-b.cy)<mgD*ppi&&Math.max(o.bw,o.bh)+Math.max(b.bw,b.bh)<mgS*ppi);
     if(t){const A=t.a+b.a;t.cx=(t.cx*t.a+b.cx*b.a)/A;t.cy=(t.cy*t.a+b.cy*b.a)/A;t.a=A;t.px=t.px.concat(b.px);t.strong+=b.strong}else ob.push(b)}
   void 0;
   const isK=(x,y,v)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<rw&&y<rh&&K[y*rw+x]===v};
-  const isOr=(x,y)=>isK(x,y,1)||isK(x,y,5);
+  const isOr=(x,y)=>isK(x,y,1)||isK(x,y,5)||isK(x,y,6)||isK(x,y,7);
   const minRun=1.3*ppi,maxRun=16*ppi,gapMax=Math.max(2,0.2*ppi),leadMax=0.6*ppi,side=Math.max(3,0.32*ppi);
   /* a visible shaft is a long, thin, dark line leaving the fletching; its far end is where the arrow enters the foam */
   const shafts=[];
@@ -375,7 +399,7 @@ function detectTarget(d,W,H,faceIn,aspect){aspect=aspect||1;
   for(const e of kept)tips.push({x:e.ex,y:e.ey,shaft:true});
   const areas=ob.map(b=>b.a).sort((a,b)=>a-b),one=Math.max(0.16*ppi*ppi,ob.length>=3?areas[areas.length>>1]:0);
   ob.forEach((b,bi)=>{if(kept.some(e=>e.bi===bi||segDist(b.cx,b.cy,e)<0.7*ppi))return; /* this is the fletching of a traced shaft */
-    const span=Math.max(b.bw,b.bh)/ppi;let k=Math.round(b.a/(1.25*one));if(span<1.6)k=1;k=Math.max(1,Math.min(5,k));
+    const span=Math.max(b.bw,b.bh)/ppi;let k=redFace?Math.round(b.a/(1.25*one)):Math.round(span/2.2);if(span<1.6)k=1;k=Math.max(1,Math.min(5,k));
     if(k===1){tips.push({x:b.cx,y:b.cy,shaft:false});return}
     /* touching arrows seen end-on: split the cluster with k-means */
     const P=b.px,np=P.length/2;let C=[[P[0],P[1]]];while(C.length<k){let bi2=0,bd=-1;for(let i=0;i<np;i++){let dm=1e9;for(const q of C)dm=Math.min(dm,(P[2*i]-q[0])**2+(P[2*i+1]-q[1])**2);if(dm>bd){bd=dm;bi2=i}}C.push([P[2*bi2],P[2*bi2+1]])}
@@ -401,8 +425,8 @@ const MAXA=15e6; /* stay under iPhone's canvas size limit */
 function toCanvas(src,sx,sy,sw,sh,maxSide){let k=Math.min(1,maxSide/Math.max(sw,sh));if(sw*sh*k*k>MAXA)k=Math.sqrt(MAXA/(sw*sh));
   const w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,sx,sy,sw,sh,0,0,w,h);return c}
 function setWork(c,keep){cur.work=c;cur.W=c.width;cur.H=c.height;cur.px=c.getContext('2d').getImageData(0,0,cur.W,cur.H);lastKey='';cur.sel=null;
-  if(!keep)Object.assign(cur,{cands:[],corners:[],aim:null,arrows:[],hist:[]});$('#vp').hidden=false;$('#empty').hidden=true;sizeView();Z=1;applyZ()}
-function clearPhoto(){if(cur.src&&cur.src.img&&cur.src.img.close)cur.src.img.close();Object.assign(cur,{work:null,px:null,src:null,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],hist:[],sel:null,warp:null});
+  if(!keep)Object.assign(cur,{cands:[],corners:[],refCorners:[],aim:null,arrows:[],hist:[]});$('#vp').hidden=false;$('#empty').hidden=true;sizeView();Z=1;applyZ()}
+function clearPhoto(){if(cur.src&&cur.src.img&&cur.src.img.close)cur.src.img.close();Object.assign(cur,{work:null,px:null,src:null,W:0,H:0,cands:[],corners:[],refCorners:[],aim:null,arrows:[],hist:[],sel:null,warp:null});
   $('#vp').hidden=true;$('#empty').hidden=false;update()}
 /* load a photo: find the block on a small copy, then crop the full-resolution photo around it */
 async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo…';
@@ -410,13 +434,14 @@ async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo�
   if(cur.src&&cur.src.img&&cur.src.img.close&&cur.src.img!==img)cur.src.img.close();
   const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};
   let crop=null,srcFace=0;
-  try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=canDetect()?detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW(),faceH()/faceW()):{};
+  if(!cur.measure)try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=canDetect()?detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW(),faceH()/faceW()):{};
     if(r.corners){const xs=r.corners.map(p=>p[0]*k),ys=r.corners.map(p=>p[1]*k),fw=Math.max(...xs)-Math.min(...xs),m=0.3*fw;srcFace=fw;
       const x0=Math.max(0,Math.min(...xs)-m),y0=Math.max(0,Math.min(...ys)-m),x1=Math.min(iw,Math.max(...xs)+m),y1=Math.min(ih,Math.max(...ys)+m);if(x1-x0>40&&y1-y0>40)crop=[x0,y0,x1-x0,y1-y0]}}catch{}
   if(!crop)crop=[0,0,iw,ih];
   const c=toCanvas(img,...crop,3000);cur.off={x:crop[0],y:crop[1],k:c.width/crop[2]};cur.srcFace=srcFace;cur.photoDirty=true;
+  if(cur.measure){setWork(c);setMode('ref');update();return}
   setWork(c);if(f.lastModified&&!cur.editId)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');update();
-  if(!cur.editId){WX.auto=true;fetchWx(false)}$('#hint').textContent='Looking for arrows…';setTimeout(()=>autoDetect(false),40)}
+  if(!cur.editId){WX.auto=true;fetchWx(false)}if(canDetect()){$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),40)}else hint()}
 document.querySelectorAll('.fi').forEach(i=>i.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];loadPhoto(f).finally(()=>{e.target.value=''})}));
 /* crop to what is on screen, re-cut from the full-resolution photo */
 $('#crop').onclick=()=>{if(!cur.work||!cur.src)return;let[x0,y0]=toImg(0,0),[x1,y1]=toImg(VW,VH);
@@ -428,7 +453,7 @@ $('#crop').onclick=()=>{if(!cur.work||!cur.src)return;let[x0,y0]=toImg(0,0),[x1,
   cur.off={x:sx,y:sy,k:nk};cur.photoDirty=true;setWork(c,true);cur.hist=[];update()};
 function setMode(m){const ch=cur.mode!==m;cur.mode=m;if(ch)cur.sel=null;draw();selUI();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hint()}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='corners'?`Tap the 4 corners of the face you shot (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
+function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='ref'?`Tap the 4 corners of the ${cur.measure?cur.measure.ref.name:'reference'} (${cur.refCorners.length}/4).`:cur.mode==='corners'?`Tap the 4 corners of the ${cur.measure?'target ':''}face${cur.measure?'':' you shot'} (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
 /* view: the photo is drawn straight from the full-resolution crop at the current zoom, so it stays sharp */
 const vp=$('#vp');let Z=1,TX=0,TY=0,VW=300,VH=300;const pts=new Map();let drag=null,pinch=null,pinchLock=false,raf=0;
 function sizeView(){if(!cur.work)return;const w=vp.clientWidth||300,maxH=Math.max(260,innerHeight*0.66);VW=w;VH=Math.round(Math.min(maxH,w*cur.H/cur.W));vp.style.height=VH+'px';
@@ -444,25 +469,26 @@ function zoomTo(q,pad,minW){if(!q.length||!cur.work)return;const xs=q.map(p=>p[0
   const mw=minW||0;if(x1-x0<mw){const c=(x0+x1)/2;x0=c-mw/2;x1=c+mw/2}if(y1-y0<mw){const c=(y0+y1)/2;y0=c-mw/2;y1=c+mw/2}
   const s=Math.min((VW-2*pad)/(x1-x0||1),(VH-2*pad)/(y1-y0||1));Z=Math.min(16,Math.max(1,s/B()));const s2=SC();TX=VW/2-(x0+x1)/2*s2;TY=VH/2-(y0+y1)/2*s2;applyZ()}
 function faceSpan(){if(cur.corners.length===4){const xs=cur.corners.map(p=>p[0]);return Math.max(...xs)-Math.min(...xs)}return cur.W/3}
-function autoDetect(manual){if(!cur.work)return;if(!canDetect()){setMode('corners');$('#hint').textContent='Auto-detect only works on red foam targets so far. Tap the 4 corners of the face you shot.';return}let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW())}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
+function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const four=cur.corners.length===4;if(!canDetect()&&!four){setMode('corners');$('#hint').textContent='Tap the 4 corners of the face. Arrows are found automatically after that.';return}
+  const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),byHand?{corners:cur.corners,red:canDetect()}:undefined)}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
   if(!r.corners){$('#hint').textContent='Couldn’t find the red block in this photo. Mark it by hand: tap the 4 corners of the face.';return}
-  if(manual)snap();cur.corners=r.corners;cur.cands=r.cands;cur.arrows=r.arrows.map(a=>[a.x,a.y]);cur.aim=r.aim;cur.sel=null;setMode(r.aim?'arrows':'aim');update();zoomTo(r.corners,6);
+  if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.arrows=r.arrows.map(a=>[a.x,a.y]);if(r.aim&&!(byHand&&cur.aim))cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
   const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
-  $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows')+'. Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
+  $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
 function resetZoom(){Z=1;applyZ()}
 function zoomGroup(){const q=[...cur.arrows,...(cur.aim?[cur.aim]:[])];if(!q.length){const[w,h]=[VW,VH];zoomAt(Z*2,w/2,h/2);return}zoomTo(q,40,faceSpan()*0.25)}
 $('#zin').onclick=()=>zoomAt(Z*1.6,VW/2,VH/2);$('#zout').onclick=()=>zoomAt(Z/1.6,VW/2,VH/2);
-$('#zfit').onclick=resetZoom;$('#auto').onclick=()=>autoDetect(true);$('#zgrp').onclick=zoomGroup;
+$('#zfit').onclick=resetZoom;$('#auto').onclick=()=>autoDetect(true,cur.corners.length===4&&!canDetect());$('#zgrp').onclick=zoomGroup;
 vp.addEventListener('wheel',e=>{if(!cur.work)return;e.preventDefault();zoomAt(Z*(e.deltaY<0?1.15:1/1.15),...vpPt(e))},{passive:false});
 new ResizeObserver(()=>{if(cur.work){sizeView();applyZ()}}).observe(document.querySelector('#photo'));
 const HIT=26,hitR=()=>HIT/SC();
 function nearest(p){let best=null,bd=hitR();const chk=(k,i,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best={k,i}}};
-  cur.corners.forEach((q,i)=>chk('corners',i,q));if(cur.aim)chk('aim',0,cur.aim);cur.arrows.forEach((q,i)=>chk('arrows',i,q));return best}
+  cur.corners.forEach((q,i)=>chk('corners',i,q));cur.refCorners.forEach((q,i)=>chk('refCorners',i,q));if(cur.aim)chk('aim',0,cur.aim);cur.arrows.forEach((q,i)=>chk('arrows',i,q));return best}
 const getM=h=>h.k==='aim'?cur.aim:cur[h.k][h.i],setM=(h,p)=>{if(h.k==='aim')cur.aim=p;else cur[h.k][h.i]=p};
-const snap=()=>{cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows]));if(cur.hist.length>80)cur.hist.shift()};
-function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
+const snap=()=>{cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows,cur.refCorners]));if(cur.hist.length>80)cur.hist.shift()};
+function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):h.k==='refCorners'?'Reference corner '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
 $('#desel').onclick=()=>{cur.sel=null;selUI();draw()};
-function endDrag(){if(drag&&drag.snapped){const h=cur.hist.pop();if(h)[cur.corners,cur.aim,cur.arrows]=JSON.parse(h)}drag=null;lp.style.display='none';update()}
+function endDrag(){if(drag&&drag.snapped){const h=cur.hist.pop();if(h)[cur.corners,cur.aim,cur.arrows,cur.refCorners=[]]=JSON.parse(h)}drag=null;lp.style.display='none';update()}
 vp.addEventListener('pointerdown',e=>{if(!cur.work)return;e.preventDefault();vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,vpPt(e));
   if(pts.size===2){if(drag)endDrag();const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:Z,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],tx:TX,ty:TY};pinchLock=true;return}
   if(pts.size>2||pinchLock)return;const p=ptr(e),hit=nearest(p);drag={hit,p0:p,s0:vpPt(e),t0:[TX,TY],orig:hit?getM(hit).slice():null,moved:false,snapped:false};
@@ -478,7 +504,8 @@ function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.si
   if(!moved&&!hit){
     if(cur.sel){cur.sel=null}
     else if(cur.mode==='arrows'){snap();cur.arrows.push(p);cur.sel={k:'arrows',i:cur.arrows.length-1}}
-    else if(cur.mode==='corners'){if(cur.corners.length<4){snap();cur.corners.push(p);if(cur.corners.length===4)setMode(cur.aim?'arrows':'aim')}}
+    else if(cur.mode==='ref'){if(cur.refCorners.length<4){snap();cur.refCorners.push(p);if(cur.refCorners.length===4&&cur.corners.length<4)setMode('corners')}}
+    else if(cur.mode==='corners'){if(cur.corners.length<4){snap();cur.corners.push(p);if(cur.corners.length===4&&!cur.measure){setMode(cur.aim?'arrows':'aim');if(!cur.arrows.length){$('#hint').textContent='Looking for arrows…';setTimeout(()=>autoDetect(false,true),30)}}else if(cur.corners.length===4&&cur.refCorners.length<4)setMode('ref')}}
     else if(cur.mode==='aim'){snap();let sn=null,sd=1e9;for(const c of cur.cands){const dd=Math.hypot(c.x-p[0],c.y-p[1]);if(dd<Math.max(c.r*1.3,hitR())&&dd<sd){sd=dd;sn=[c.x,c.y]}}cur.aim=sn||p;setMode('arrows')}}
   selUI();update()}
 vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)pinchLock=false;if(drag)endDrag()});
@@ -494,14 +521,16 @@ function loupe(p,sp){const d=devicePixelRatio||1,L=130;if(lp.width!==L*d){lp.wid
   lx.drawImage(cur.work,p[0]-half,p[1]-half,2*half,2*half,0,0,lp.width,lp.height);const c=lp.width/2;
   lx.strokeStyle='#000';lx.lineWidth=3*d;lx.beginPath();lx.moveTo(c,c-24*d);lx.lineTo(c,c-6*d);lx.moveTo(c,c+6*d);lx.lineTo(c,c+24*d);lx.moveTo(c-24*d,c);lx.lineTo(c-6*d,c);lx.moveTo(c+6*d,c);lx.lineTo(c+24*d,c);lx.stroke();
   lx.strokeStyle='#ffc62e';lx.lineWidth=1.5*d;lx.stroke()}
-$('#undo').onclick=()=>{const h=cur.hist.pop();if(!h)return;[cur.corners,cur.aim,cur.arrows]=JSON.parse(h);cur.sel=null;selUI();update()};
-$('#clr').onclick=()=>{if(!cur.work)return;snap();cur.cands=[];cur.corners=[];cur.aim=null;cur.arrows=[];cur.sel=null;selUI();setMode('corners');update()};
+$('#undo').onclick=()=>{const h=cur.hist.pop();if(!h)return;[cur.corners,cur.aim,cur.arrows,cur.refCorners=[]]=JSON.parse(h);cur.sel=null;selUI();update()};
+$('#clr').onclick=()=>{if(!cur.work)return;snap();cur.cands=[];cur.corners=[];cur.refCorners=[];cur.aim=null;cur.arrows=[];cur.sel=null;selUI();setMode('corners');update()};
 function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
 function paint(){if(!cur.work)return;const d=devicePixelRatio||1,s=SC(),u=1/s;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#000';cx.fillRect(0,0,cv.width,cv.height);
   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.setTransform(d*s,0,0,d*s,d*TX,d*TY);cx.drawImage(cur.work,0,0);
   const sel=cur.sel,isSel=(k,i)=>sel&&sel.k===k&&sel.i===i;cx.lineJoin='round';
   if(cur.corners.length){const c=cur.corners.length===4?orderCorners(cur.corners):cur.corners;cx.strokeStyle='#ffc62e';cx.lineWidth=2*u;cx.beginPath();c.forEach((q,i)=>i?cx.lineTo(...q):cx.moveTo(...q));if(c.length===4)cx.closePath();cx.stroke();
     cur.corners.forEach((q,i)=>{cx.fillStyle='#ffc62e';cx.strokeStyle=isSel('corners',i)?'#fff':'#000';cx.lineWidth=(isSel('corners',i)?3:1.5)*u;cx.fillRect(q[0]-5*u,q[1]-5*u,10*u,10*u);cx.strokeRect(q[0]-5*u,q[1]-5*u,10*u,10*u)})}
+  if(cur.refCorners.length){const c=cur.refCorners.length===4?orderCorners(cur.refCorners):cur.refCorners;cx.setLineDash([6*u,4*u]);cx.strokeStyle='#fff';cx.lineWidth=2*u;cx.beginPath();c.forEach((q,i)=>i?cx.lineTo(...q):cx.moveTo(...q));if(c.length===4)cx.closePath();cx.stroke();cx.setLineDash([]);
+    cur.refCorners.forEach((q,i)=>{cx.fillStyle='#fff';cx.strokeStyle=isSel('refCorners',i)?'#ffc62e':'#000';cx.lineWidth=(isSel('refCorners',i)?3:1.5)*u;cx.beginPath();cx.arc(q[0],q[1],5*u,0,7);cx.fill();cx.stroke()})}
   if(cur.mode==='aim')for(const c of cur.cands){cx.strokeStyle='#fff';cx.lineWidth=2*u;cx.beginPath();cx.arc(c.x,c.y,Math.max(c.r,10*u),0,7);cx.stroke()}
   if(cur.aim){const[a,b]=cur.aim;for(const[col,lw]of[['#000',4.5],[isSel('aim',0)?'#fff':'#ffc62e',2.2]]){cx.strokeStyle=col;cx.lineWidth=lw*u;cx.beginPath();cx.arc(a,b,8*u,0,7);cx.moveTo(a-15*u,b);cx.lineTo(a-3*u,b);cx.moveTo(a+3*u,b);cx.lineTo(a+15*u,b);cx.moveTo(a,b-15*u);cx.lineTo(a,b-3*u);cx.moveTo(a,b+3*u);cx.lineTo(a,b+15*u);cx.stroke()}}
   cur.arrows.forEach((q,i)=>{const on=isSel('arrows',i);if(on){cx.strokeStyle='#ffc62e';cx.lineWidth=3*u;cx.beginPath();cx.arc(q[0],q[1],15*u,0,7);cx.stroke()}
@@ -517,7 +546,7 @@ function warp(){const[RW,RH]=rcSize(),w=faceW(),img=rx.createImageData(RW,RH),sr
   const c=document.createElement('canvas');c.width=RW;c.height=RH;c.getContext('2d').putImageData(img,0,0);cur.warp=c}
 function shotsRel(){if(!cur.work&&cur.editRec)return{aim:cur.editRec.aim||[0,0],pts:cur.editRec.shots||[]};if(!cur.Hi||!cur.aim)return null;const[ax,ay]=ap(cur.Hi,...cur.aim);return{aim:[ax,ay],pts:cur.arrows.map(q=>{const[x,y]=ap(cur.Hi,...q);return[x-ax,-(y-ay)]})}}
 let lastKey='';
-function update(){$('#cN').textContent=cur.corners.length+'/4';$('#aN').textContent=cur.arrows.length;hint();draw();solve();
+function update(){$('#cN').textContent=cur.corners.length+'/4';$('#rN').textContent=cur.refCorners.length+'/4';measUI();$('#aN').textContent=cur.arrows.length;hint();draw();solve();
   const key=JSON.stringify([cur.corners,faceW(),faceH()]);if(cur.Hf&&key!==lastKey){warp();lastKey=key}if(!cur.Hf)cur.warp=null;drawRect();live()}
 function drawRect(){const[RW,RH]=rcSize(),R=Math.min(RW,RH),w=faceW(),k=RW/w;rx.clearRect(0,0,RW,RH);
   if(!cur.work&&cur.editRec){if(cur.legacyImg&&cur.legacyImg.complete)rx.drawImage(cur.legacyImg,0,0,RW,RH);return}
@@ -627,6 +656,32 @@ function targetList(){const el=$('#tList'),a=S.targets;
   el.innerHTML=a.length?a.map(t=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(t.name)}</b><div class="status">${esc(t.w)}″ × ${esc(t.h)}″ face${t.red?' · auto-detect':''}${t.pips?' · pips':''}</div></div><div class="row"><button data-te="${esc(t.id)}">Edit</button><button data-td="${esc(t.id)}">Delete</button></div></div>`).join(''):'<p class="status">No targets yet. Pick one above.</p>';
   el.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>{const t=a.find(x=>x.id===b.dataset.te),f=$('#tf');f.elements.name.value=t.name;f.elements.w.value=t.w;f.elements.h.value=t.h;f.elements.red.checked=!!t.red;f.elements.pips.checked=!!t.pips;f.dataset.edit=t.id;$('#t-cat').value='';f.scrollIntoView({behavior:'smooth'})});
   el.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S.targets=a.filter(x=>x.id!==b.dataset.td);saveGear()}else{b.dataset.c=1;b.textContent='Tap to confirm'}})}
+
+/* ---------- find my target / measure a face from a photo ---------- */
+const REFS={letter:{name:'sheet of letter paper',w:8.5,h:11},a4:{name:'sheet of A4 paper',w:8.27,h:11.69},card:{name:'credit card',w:3.37,h:2.125},bill:{name:'dollar bill',w:6.14,h:2.61}};
+function measureFace(){const m=cur.measure;if(!m||cur.refCorners.length<4||cur.corners.length<4)return null;const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const rc=orderCorners(cur.refCorners),horiz=(D(rc[0],rc[1])+D(rc[3],rc[2]))/2,vert=(D(rc[0],rc[3])+D(rc[1],rc[2]))/2,lo=Math.min(m.ref.w,m.ref.h),hi=Math.max(m.ref.w,m.ref.h),[rw,rh]=horiz>=vert?[hi,lo]:[lo,hi];
+  try{const Hm=homog(rc,[[0,0],[rw,0],[rw,rh],[0,rh]]),f=orderCorners(cur.corners).map(p=>ap(Hm,...p)),w=(D(f[0],f[1])+D(f[3],f[2]))/2,h=(D(f[0],f[3])+D(f[1],f[2]))/2;return isFinite(w)&&isFinite(h)&&w>1&&h>1?[w,h]:null}catch{return null}}
+function measUI(){const m=cur.measure,bar=$('#measBar');if(!m){bar.hidden=true;return}bar.hidden=false;const r=measureFace();
+  $('#measL').textContent=r?`Face measures ${r[0].toFixed(1)}″ wide × ${r[1].toFixed(1)}″ tall.`:!cur.work?`Measuring a target: hold a ${m.ref.name} flat against the face, then take or choose a photo from straight in front.`:`Tap the 4 corners of the ${m.ref.name} (${cur.refCorners.length}/4), then the 4 corners of the face (${cur.corners.length}/4).`;$('#measUse').hidden=!r}
+function startMeasure(key){if(cur.editId)exitEdit();clearPhoto();cur.measure={ref:REFS[key]||REFS.letter,name:$('#t-q').value.trim()};
+  document.querySelectorAll('.seg [data-m=aim],.seg [data-m=arrows]').forEach(b=>b.hidden=true);$('.seg [data-m=ref]').hidden=false;$('#markTitle').textContent='Measure a target';setMode('ref');
+  location.hash='#shoot';scrollTo(0,0);$('#hint').textContent='Zoom in to tap corners precisely. Paper gives the most accurate result; keep it flat on the face.';update()}
+function exitMeasure(){cur.measure=null;document.querySelectorAll('.seg [data-m=aim],.seg [data-m=arrows]').forEach(b=>b.hidden=false);$('.seg [data-m=ref]').hidden=true;$('#markTitle').textContent='Mark the group';clearPhoto();setMode('corners');hintEmpty();measUI()}
+$('#measX').onclick=()=>{exitMeasure();location.hash='#gear'};
+$('#measUse').onclick=()=>{const r=measureFace(),m=cur.measure;if(!r)return;const f=$('#tf');if(m.name)f.elements.name.value=m.name;f.elements.w.value=r[0].toFixed(1);f.elements.h.value=r[1].toFixed(1);
+  exitMeasure();location.hash='#gear';$('#t-found').innerHTML='<p class="verdict">Measured <b>'+esc(r[0].toFixed(1))+'″ × '+esc(r[1].toFixed(1))+'″</b>. Check the name below, then tap <b>Save target</b>.</p>';setTimeout(()=>f.scrollIntoView({behavior:'smooth'}),120)};
+function findTarget(){const q=$('#t-q').value.trim(),out=$('#t-found');if(!q){$('#t-q').focus();return}
+  const words=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+  const hits=CAT.map(c=>{const t=(c.brand+' '+c.name).toLowerCase(),sc=words.filter(w=>t.includes(w)).length;return{c,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,5);
+  const web='https://www.google.com/search?q='+encodeURIComponent(q+' archery target dimensions');
+  out.innerHTML=`<div class="found">${hits.length?(hits[0].sc===words.length?'<h4>In the built-in list</h4>':'<h4>Not in the built-in list. Closest matches:</h4>')+hits.map(h=>`<div class="row" style="justify-content:space-between;margin:6px 0"><span>${esc(h.c.brand)} ${esc(h.c.name)} <span class="status">${h.c.w}″ × ${h.c.h}″</span></span><button type="button" data-use="${h.c.id}">Use</button></div>`).join(''):'<p class="status" style="margin-top:0">“'+esc(q)+'” isn’t in the built-in list.</p>'}
+    <h4 style="margin-top:12px">Look it up online</h4><p><a href="${esc(web)}" target="_blank" rel="noopener">Search the web for its dimensions ›</a></p><p class="note">Listings usually say width × height × depth; the first two numbers are the shooting face. Type them into the form below.</p>
+    <h4 style="margin-top:12px">Or measure it from a photo</h4><p class="note">Most accurate, and needs no internet. Hold something of known size flat against the face and take one photo.</p>
+    <div class="row"><select id="t-ref" aria-label="Reference object" style="flex:1 1 170px"><option value="letter">Letter paper (8.5 × 11″)</option><option value="a4">A4 paper</option><option value="bill">Dollar bill</option><option value="card">Credit card</option></select><button type="button" id="t-meas">Measure from a photo</button></div></div>`;
+  out.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{$('#t-cat').value=b.dataset.use;$('#t-cat').onchange();$('#tf').scrollIntoView({behavior:'smooth'})});
+  $('#t-meas').onclick=()=>startMeasure($('#t-ref').value)}
+$('#t-find').onclick=findTarget;$('#t-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findTarget()}});
 
 /* ---------- edit a saved group ---------- */
 function setSel(id,v){const el=$(id);v=v==null?'':String(v);if(v&&![...el.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.value=o.text=v;el.appendChild(o)}el.value=v}
