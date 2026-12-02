@@ -41,11 +41,14 @@ button:disabled{opacity:.45;cursor:default}
 .pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px;min-height:0;padding:0;border:0}
 .pick:focus-within{outline:3px solid var(--yel);outline-offset:2px}
 .photo{position:relative;background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center;min-height:220px}
-#vp{position:relative;overflow:hidden;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.photo canvas#cv{display:block;max-width:100%;max-height:72vh;transform-origin:0 0}
+#vp{position:relative;width:100%;overflow:hidden;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.photo canvas#cv{display:block}
+.editbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--yel);color:#17181b;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:600}
+.editbar button{background:#fff;color:#17181b;border-color:#17181b}
+.selbar button{min-width:44px}
 .zoom button{min-width:44px}
 .photo .empty{color:#ccc;text-align:center;padding:40px 20px}
-#loupe{position:absolute;top:8px;left:8px;width:130px;height:130px;border-radius:50%;border:3px solid var(--yel);display:none;pointer-events:none;background:#000}
+#loupe{position:absolute;top:8px;left:8px;width:130px;height:130px;z-index:2;border-radius:50%;border:3px solid var(--yel);display:none;pointer-events:none;background:#000}
 .hint{font-size:15px;color:var(--mut);margin:8px 0}
 .stat{border-left:4px solid var(--yel);padding:2px 0 2px 10px}
 .stat .num{font-size:30px}.stat small{display:block;color:var(--mut);font-size:14px}
@@ -80,13 +83,15 @@ a{color:var(--blue)}
   <div class="two">
     <div>
       <div class="card">
+        <div class="editbar" id="editBar" hidden><span id="editL"></span><button id="editX" type="button">Cancel edit</button></div>
         <div class="row" style="justify-content:space-between">
-          <h2 style="margin:0">Mark the group</h2>
+          <h2 style="margin:0" id="markTitle">Mark the group</h2>
           <div class="row"><span class="btn pri pick">Take photo<input class="fi" type="file" accept="image/*" capture="environment" aria-label="Take photo"></span><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
         </div>
-        <p class="hint" id="hint">Shoot your group, leave the arrows in the foam, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.</p>
-        <div class="photo" id="photo"><div class="empty" id="empty">No photo yet</div><div id="vp"><canvas id="cv" hidden></canvas></div><canvas id="loupe" width="130" height="130"></canvas></div>
-        <div class="row zoom" style="margin-top:8px"><button id="zout" aria-label="Zoom out">−</button><span id="zl" class="num" style="min-width:3ch;text-align:center">1×</span><button id="zin" aria-label="Zoom in">+</button><button id="zgrp">Zoom to group</button><button id="zfit">Fit</button></div>
+        <div class="photo" id="photo"><div class="empty" id="empty">No photo yet</div><div id="vp" hidden><canvas id="cv"></canvas></div><canvas id="loupe"></canvas></div>
+        <div class="row zoom" style="margin-top:8px"><button id="zout" aria-label="Zoom out">−</button><span id="zl" class="num" style="min-width:3ch;text-align:center">1×</span><button id="zin" aria-label="Zoom in">+</button><button id="zgrp">Zoom to group</button><button id="zfit">Fit</button><button id="crop">Crop to view</button></div>
+        <div class="row selbar" id="selbar" style="margin-top:8px"><span class="status" id="selL" style="flex:1 0 100%">No mark selected</span><button data-n="-1,0" aria-label="Nudge left">◀</button><button data-n="0,-1" aria-label="Nudge up">▲</button><button data-n="0,1" aria-label="Nudge down">▼</button><button data-n="1,0" aria-label="Nudge right">▶</button><button id="delm">Delete mark</button></div>
+        <p class="hint" id="hint" aria-live="polite">Shoot your group, leave the arrows in the foam, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.</p>
         <div class="row" style="margin-top:10px">
           <div class="seg" role="group" aria-label="Marking mode">
             <button data-m="corners" aria-pressed="true">Corners <span id="cN">0/4</span></button>
@@ -95,7 +100,7 @@ a{color:var(--blue)}
           </div>
           <button id="undo">Undo</button><button id="clr">Clear</button><button id="auto">Auto-detect</button>
         </div>
-        <p class="note">Pinch or use + / Zoom to group to inspect. Drag a mark to fine-tune it; drag empty space to pan when zoomed. In Arrows mode, tap right on a mark to remove it. Mark where each shaft enters the foam.</p>
+        <p class="note">Tap a mark to select it, then drag it (it moves with your finger without jumping under it), nudge it with the arrow buttons, or delete it. With nothing selected, tap empty foam to add a mark in the current mode; tap empty space again to deselect. Pinch or use + / Zoom to group to inspect; drag empty space to pan. Mark where each shaft enters the foam.</p>
       </div>
       <div class="card">
         <h3>Shot details</h3>
@@ -118,7 +123,7 @@ a{color:var(--blue)}
           <label>Gusts (mph)<input id="f-gust" class="wx" type="number" inputmode="decimal" min="0"></label>
           <label>Wind from (compass)<select id="f-wcomp" class="wx"></select></label>
           <label>I'm shooting toward<select id="f-facing"></select></label>
-          <label>Wind on the shot<select id="f-wdir" class="wx"><option value="">—</option><option>Left</option><option>Right</option><option>Head</option><option>Tail</option><option>Left quartering</option><option>Right quartering</option><option>Gusty / variable</option></select></label>
+          <label>Wind on the shot<select id="f-wdir" class="wx"><option value="">—</option><option>Left to right</option><option>Right to left</option><option>Headwind</option><option>Tailwind</option><option>Left to right (quartering head)</option><option>Left to right (quartering tail)</option><option>Right to left (quartering head)</option><option>Right to left (quartering tail)</option><option>Gusty / variable</option></select></label>
           <label>Humidity (%)<input id="f-hum" class="wx" type="number" inputmode="decimal" min="0" max="100"></label>
           <label>Pressure (inHg)<input id="f-pres" class="wx" type="number" inputmode="decimal" step="0.01"></label>
           <label>Sky<select id="f-sky" class="wx"><option value="">—</option><option>Clear</option><option>Partly cloudy</option><option>Overcast</option><option>Rain</option><option>Snow</option><option>Indoor</option></select></label>
@@ -193,11 +198,11 @@ const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=
 const TGT=[{id:'bhr',name:'Morrell Big High Roller (16″ face)',w:16},{id:'hr',name:'Morrell High Roller (13″ face)',w:13},{id:'custom',name:'Other square face',w:0}];
 const COL=['#cf2a31','#2459a8','#d99a00','#2a9d8f','#7b4fb5','#555'];
 const S={bows:[],arrows:[],groups:[]};
-const cur={work:null,px:null,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
+const cur={work:null,px:null,src:null,off:null,srcFace:0,sel:null,editId:null,editRec:null,photoDirty:false,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
 
 /* ---------- storage: IndexedDB on this device ---------- */
 let idb=null,storeNote='';
-const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('grouplog',1);r.onupgradeneeded=()=>{r.result.createObjectStore('groups',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))});
+const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('grouplog',2);r.onupgradeneeded=()=>{const d=r.result,n=d.objectStoreNames;if(!n.contains('groups'))d.createObjectStore('groups',{keyPath:'id'});if(!n.contains('kv'))d.createObjectStore('kv');if(!n.contains('photos'))d.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))});
 const tx=(store,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(store,mode),rq=fn(t.objectStore(store));t.oncomplete=()=>res(rq&&rq.result);t.onerror=t.onabort=()=>rej(t.error||new Error('storage'))});
 async function initStore(){
   try{idb=await idbOpen();S.groups=((await tx('groups','readonly',s=>s.getAll()))||[]).sort((a,b)=>b.ts-a.ts);const g=(await tx('kv','readonly',s=>s.get('gear')))||{};S.bows=g.bows||[];S.arrows=g.arrows||[];
@@ -328,85 +333,132 @@ function detectTarget(d,W,H,faceIn){
 const cv=$('#cv'),cx=cv.getContext('2d'),rc=$('#rc'),rx=rc.getContext('2d'),lp=$('#loupe'),lx=lp.getContext('2d');
 const faceW=()=>{const t=TGT.find(t=>t.id===$('#f-tgt').value)||TGT[0];return t.w||+$('#f-cw').value||16};
 async function decode(f){
+  if(typeof f==='string'){return await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=()=>rej(new Error('decode'));img.src=f})}
   if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch{}}
   return await new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{URL.revokeObjectURL(u);res(img)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'))};img.src=u})}
+const MAXA=15e6; /* stay under iPhone's canvas size limit */
+function toCanvas(src,sx,sy,sw,sh,maxSide){let k=Math.min(1,maxSide/Math.max(sw,sh));if(sw*sh*k*k>MAXA)k=Math.sqrt(MAXA/(sw*sh));
+  const w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,sx,sy,sw,sh,0,0,w,h);return c}
+function setWork(c,keep){cur.work=c;cur.W=c.width;cur.H=c.height;cur.px=c.getContext('2d').getImageData(0,0,cur.W,cur.H);lastKey='';cur.sel=null;
+  if(!keep)Object.assign(cur,{cands:[],corners:[],aim:null,arrows:[],hist:[]});$('#vp').hidden=false;$('#empty').hidden=true;sizeView();Z=1;applyZ()}
+function clearPhoto(){if(cur.src&&cur.src.img&&cur.src.img.close)cur.src.img.close();Object.assign(cur,{work:null,px:null,src:null,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],hist:[],sel:null,warp:null});
+  $('#vp').hidden=true;$('#empty').hidden=false;update()}
+/* load a photo: find the block on a small copy, then crop the full-resolution photo around it */
 async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo…';
   let img;try{img=await decode(f)}catch{$('#hint').textContent='That photo couldn’t be opened'+(/heic|heif/i.test(f.type+f.name)?' (HEIC format). On iPhone, set Settings › Camera › Formats to “Most Compatible”, or use Take photo.':'. Try a JPEG or PNG, or use Take photo.');return}
-  const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight,k=Math.min(1,3000/Math.max(iw,ih));
-  const w=Math.round(iw*k),h=Math.round(ih*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);if(img.close)img.close();
-  Object.assign(cur,{work:c,px:c.getContext('2d').getImageData(0,0,w,h),W:w,H:h,cands:[],corners:[],aim:null,arrows:[],hist:[],mode:'corners'});lastKey='';cv.width=w;cv.height=h;cv.hidden=false;$('#empty').hidden=true;
-  if(f.lastModified)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');Z=1;TX=TY=0;requestAnimationFrame(applyZ);update();WX.auto=true;fetchWx(false);$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),60)}
+  if(cur.src&&cur.src.img&&cur.src.img.close&&cur.src.img!==img)cur.src.img.close();
+  const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};
+  let crop=null,srcFace=0;
+  try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW());
+    if(r.corners){const xs=r.corners.map(p=>p[0]*k),ys=r.corners.map(p=>p[1]*k),fw=Math.max(...xs)-Math.min(...xs),m=0.3*fw;srcFace=fw;
+      const x0=Math.max(0,Math.min(...xs)-m),y0=Math.max(0,Math.min(...ys)-m),x1=Math.min(iw,Math.max(...xs)+m),y1=Math.min(ih,Math.max(...ys)+m);if(x1-x0>40&&y1-y0>40)crop=[x0,y0,x1-x0,y1-y0]}}catch{}
+  if(!crop)crop=[0,0,iw,ih];
+  const c=toCanvas(img,...crop,3000);cur.off={x:crop[0],y:crop[1],k:c.width/crop[2]};cur.srcFace=srcFace;cur.photoDirty=true;
+  setWork(c);if(f.lastModified&&!cur.editId)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');update();
+  if(!cur.editId){WX.auto=true;fetchWx(false)}$('#hint').textContent='Looking for arrows…';setTimeout(()=>autoDetect(false),40)}
 document.querySelectorAll('.fi').forEach(i=>i.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];loadPhoto(f).finally(()=>{e.target.value=''})}));
-function setMode(m){const ch=cur.mode!==m;cur.mode=m;if(ch&&cur.work)setTimeout(draw,0);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hint()}
+/* crop to what is on screen, re-cut from the full-resolution photo */
+$('#crop').onclick=()=>{if(!cur.work||!cur.src)return;let[x0,y0]=toImg(0,0),[x1,y1]=toImg(VW,VH);
+  if(cur.corners.length){const m=0.06*faceSpan();for(const q of cur.corners){x0=Math.min(x0,q[0]-m);y0=Math.min(y0,q[1]-m);x1=Math.max(x1,q[0]+m);y1=Math.max(y1,q[1]+m)}}
+  x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(cur.W,x1);y1=Math.min(cur.H,y1);
+  if(x1-x0<20||y1-y0<20)return;const o=cur.off,sx=o.x+x0/o.k,sy=o.y+y0/o.k,sw=(x1-x0)/o.k,sh=(y1-y0)/o.k,c=toCanvas(cur.src.img,sx,sy,sw,sh,3000),nk=c.width/sw;
+  const T=p=>[((o.x+p[0]/o.k)-sx)*nk,((o.y+p[1]/o.k)-sy)*nk];
+  cur.corners=cur.corners.map(T);cur.arrows=cur.arrows.map(T);if(cur.aim)cur.aim=T(cur.aim);cur.cands=cur.cands.map(q=>{const[x,y]=T([q.x,q.y]);return Object.assign({},q,{x,y,r:q.r/o.k*nk})});
+  cur.off={x:sx,y:sy,k:nk};cur.photoDirty=true;setWork(c,true);cur.hist=[];update()};
+function setMode(m){const ch=cur.mode!==m;cur.mode=m;if(ch)cur.sel=null;draw();selUI();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hint()}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='corners'?`Tap the 4 corners of the face you shot (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
-const ptr=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cur.W/r.width,(e.clientY-r.top)*cur.H/r.height]};
-/* zoom + pan: one finger on a mark drags it, one finger on empty space pans (when zoomed), two fingers pinch */
-const vp=$('#vp');let Z=1,TX=0,TY=0;const pts=new Map();let drag=null,pinch=null,pinchLock=false;
-function baseSize(){return[cv.offsetWidth,cv.offsetHeight]}
-function applyZ(){const[bw,bh]=baseSize();Z=Math.min(10,Math.max(1,Z));TX=Math.min(0,Math.max(bw-bw*Z,TX));TY=Math.min(0,Math.max(bh-bh*Z,TY));
-  cv.style.transform=`translate(${TX}px,${TY}px) scale(${Z})`;$('#zl').textContent=Z<1.05?'1×':Z.toFixed(1)+'×';draw()}
-function zoomAt(nz,mx,my){const cx0=(mx-TX)/Z,cy0=(my-TY)/Z;Z=Math.min(10,Math.max(1,nz));TX=mx-cx0*Z;TY=my-cy0*Z;applyZ()}
+/* view: the photo is drawn straight from the full-resolution crop at the current zoom, so it stays sharp */
+const vp=$('#vp');let Z=1,TX=0,TY=0,VW=300,VH=300;const pts=new Map();let drag=null,pinch=null,pinchLock=false,raf=0;
+function sizeView(){if(!cur.work)return;const w=vp.clientWidth||300,maxH=Math.max(260,innerHeight*0.66);VW=w;VH=Math.round(Math.min(maxH,w*cur.H/cur.W));vp.style.height=VH+'px';
+  const d=devicePixelRatio||1;cv.width=Math.round(VW*d);cv.height=Math.round(VH*d);cv.style.width=VW+'px';cv.style.height=VH+'px'}
+const B=()=>Math.min(VW/cur.W,VH/cur.H),SC=()=>B()*Z;
 const vpPt=e=>{const r=vp.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-function zoomTo(q,pad){if(!q.length)return;const[bw,bh]=baseSize(),k=bw/cur.W,xs=q.map(p=>p[0]*k),ys=q.map(p=>p[1]*k),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  Z=Math.max(1,Math.min(bw/(x1-x0+2*pad),bh/(y1-y0+2*pad),10));TX=bw/2-(x0+x1)/2*Z;TY=bh/2-(y0+y1)/2*Z;applyZ()}
+const toImg=(x,y)=>{const s=SC();return[(x-TX)/s,(y-TY)/s]};
+const ptr=e=>toImg(...vpPt(e));
+function applyZ(){if(!cur.work)return;Z=Math.min(16,Math.max(1,Z));const s=SC(),cw=cur.W*s,ch=cur.H*s;
+  TX=cw<=VW?(VW-cw)/2:Math.min(0,Math.max(VW-cw,TX));TY=ch<=VH?(VH-ch)/2:Math.min(0,Math.max(VH-ch,TY));$('#zl').textContent=Z<1.05?'1×':Z.toFixed(1)+'×';draw()}
+function zoomAt(nz,mx,my){const[ix,iy]=toImg(mx,my);Z=Math.min(16,Math.max(1,nz));const s=SC();TX=mx-ix*s;TY=my-iy*s;applyZ()}
+function zoomTo(q,pad,minW){if(!q.length||!cur.work)return;const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const mw=minW||0;if(x1-x0<mw){const c=(x0+x1)/2;x0=c-mw/2;x1=c+mw/2}if(y1-y0<mw){const c=(y0+y1)/2;y0=c-mw/2;y1=c+mw/2}
+  const s=Math.min((VW-2*pad)/(x1-x0||1),(VH-2*pad)/(y1-y0||1));Z=Math.min(16,Math.max(1,s/B()));const s2=SC();TX=VW/2-(x0+x1)/2*s2;TY=VH/2-(y0+y1)/2*s2;applyZ()}
+function faceSpan(){if(cur.corners.length===4){const xs=cur.corners.map(p=>p[0]);return Math.max(...xs)-Math.min(...xs)}return cur.W/3}
 function autoDetect(manual){if(!cur.work)return;let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW())}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
   if(!r.corners){$('#hint').textContent='Couldn’t find the red block in this photo. Mark it by hand: tap the 4 corners of the face.';return}
-  if(manual)snap();cur.corners=r.corners;cur.cands=r.cands;cur.arrows=r.arrows.map(a=>[a.x,a.y]);cur.aim=r.aim;setMode(r.aim?'arrows':'aim');update();zoomTo(r.corners,6);
-  const n=cur.arrows.length,far=r.note==='far';
-  $('#hint').textContent=(far?'The target is small in this photo, so marks are rough. Next time zoom in or stand closer. ':'')+'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows')+'. Check each mark: drag to fix, tap a mark to remove it, tap to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
-function resetZoom(){Z=1;TX=TY=0;applyZ()}
-function zoomGroup(){const q=[...cur.arrows,...(cur.aim?[cur.aim]:[])];if(!q.length){zoomAt(Z*2,...baseSize().map(v=>v/2));return}
-  const[bw,bh]=baseSize(),k=bw/cur.W,xs=q.map(p=>p[0]*k),ys=q.map(p=>p[1]*k),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const pad=40;Z=Math.min(bw/(x1-x0+2*pad),bh/(y1-y0+2*pad),6);TX=bw/2-(x0+x1)/2*Z;TY=bh/2-(y0+y1)/2*Z;applyZ()}
-$('#zin').onclick=()=>{const[bw,bh]=baseSize();zoomAt(Z*1.6,bw/2,bh/2)};$('#zout').onclick=()=>{const[bw,bh]=baseSize();zoomAt(Z/1.6,bw/2,bh/2)};
+  if(manual)snap();cur.corners=r.corners;cur.cands=r.cands;cur.arrows=r.arrows.map(a=>[a.x,a.y]);cur.aim=r.aim;cur.sel=null;setMode(r.aim?'arrows':'aim');update();zoomTo(r.corners,6);
+  const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
+  $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows')+'. Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
+function resetZoom(){Z=1;applyZ()}
+function zoomGroup(){const q=[...cur.arrows,...(cur.aim?[cur.aim]:[])];if(!q.length){const[w,h]=[VW,VH];zoomAt(Z*2,w/2,h/2);return}zoomTo(q,40,faceSpan()*0.25)}
+$('#zin').onclick=()=>zoomAt(Z*1.6,VW/2,VH/2);$('#zout').onclick=()=>zoomAt(Z/1.6,VW/2,VH/2);
 $('#zfit').onclick=resetZoom;$('#auto').onclick=()=>autoDetect(true);$('#zgrp').onclick=zoomGroup;
 vp.addEventListener('wheel',e=>{if(!cur.work)return;e.preventDefault();zoomAt(Z*(e.deltaY<0?1.15:1/1.15),...vpPt(e))},{passive:false});
-new ResizeObserver(()=>{if(cur.work)applyZ()}).observe(vp);
-const hitR=()=>0.03*Math.max(cur.W,cur.H)/Math.max(1,Z*0.8);
+new ResizeObserver(()=>{if(cur.work){sizeView();applyZ()}}).observe(document.querySelector('#photo'));
+const HIT=26,hitR=()=>HIT/SC();
 function nearest(p){let best=null,bd=hitR();const chk=(k,i,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best={k,i}}};
   cur.corners.forEach((q,i)=>chk('corners',i,q));if(cur.aim)chk('aim',0,cur.aim);cur.arrows.forEach((q,i)=>chk('arrows',i,q));return best}
-const snap=()=>{cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows]));if(cur.hist.length>60)cur.hist.shift()};
+const getM=h=>h.k==='aim'?cur.aim:cur[h.k][h.i],setM=(h,p)=>{if(h.k==='aim')cur.aim=p;else cur[h.k][h.i]=p};
+const snap=()=>{cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows]));if(cur.hist.length>80)cur.hist.shift()};
+function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selL').textContent=ok?(h.k==='aim'?'Aim point selected':h.k==='corners'?'Corner '+(h.i+1)+' selected':'Arrow '+(h.i+1)+' selected'):'No mark selected';
+  document.querySelectorAll('#selbar button').forEach(b=>b.disabled=!ok)}
 function endDrag(){if(drag&&drag.snapped){const h=cur.hist.pop();if(h)[cur.corners,cur.aim,cur.arrows]=JSON.parse(h)}drag=null;lp.style.display='none';update()}
 vp.addEventListener('pointerdown',e=>{if(!cur.work)return;e.preventDefault();vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,vpPt(e));
   if(pts.size===2){if(drag)endDrag();const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:Z,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],tx:TX,ty:TY};pinchLock=true;return}
-  if(pts.size>2||pinchLock)return;const p=ptr(e);drag={hit:nearest(p),p0:p,s0:vpPt(e),t0:[TX,TY],moved:false,snapped:false,pan:false};if(drag.hit)loupe(p)});
+  if(pts.size>2||pinchLock)return;const p=ptr(e),hit=nearest(p);drag={hit,p0:p,s0:vpPt(e),t0:[TX,TY],orig:hit?getM(hit).slice():null,moved:false,snapped:false};
+  if(hit){cur.sel=hit;selUI();draw()}});
 vp.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,vpPt(e));
   if(pinch&&pts.size>=2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-    const nz=Math.min(10,Math.max(1,pinch.z*d/pinch.d)),c0=[(pinch.m[0]-pinch.tx)/pinch.z,(pinch.m[1]-pinch.ty)/pinch.z];Z=nz;TX=m[0]-c0[0]*Z;TY=m[1]-c0[1]*Z;applyZ();return}
-  if(!drag)return;const s=vpPt(e),p=ptr(e);if(Math.hypot(s[0]-drag.s0[0],s[1]-drag.s0[1])>6)drag.moved=true;
-  if(drag.hit&&drag.moved){if(!drag.snapped){snap();drag.snapped=true}const{k,i}=drag.hit;if(k==='aim')cur.aim=p;else cur[k][i]=p;draw();loupe(p)}
-  else if(!drag.hit&&drag.moved&&Z>1){drag.pan=true;TX=drag.t0[0]+s[0]-drag.s0[0];TY=drag.t0[1]+s[1]-drag.s0[1];applyZ()}});
+    const ix=(pinch.m[0]-pinch.tx)/(B()*pinch.z),iy=(pinch.m[1]-pinch.ty)/(B()*pinch.z);Z=Math.min(16,Math.max(1,pinch.z*d/pinch.d));const s=SC();TX=m[0]-ix*s;TY=m[1]-iy*s;applyZ();return}
+  if(!drag)return;const sp=vpPt(e);if(Math.hypot(sp[0]-drag.s0[0],sp[1]-drag.s0[1])>6)drag.moved=true;if(!drag.moved)return;
+  if(drag.hit){if(!drag.snapped){snap();drag.snapped=true}const s=SC(),np=[drag.orig[0]+(sp[0]-drag.s0[0])/s,drag.orig[1]+(sp[1]-drag.s0[1])/s];setM(drag.hit,np);draw();loupe(np,sp)}
+  else if(Z>1){TX=drag.t0[0]+sp[0]-drag.s0[0];TY=drag.t0[1]+sp[1]-drag.s0[1];applyZ()}});
 function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pinchLock){if(!pts.size)pinchLock=false;return}
   if(!drag)return;const p=ptr(e),{hit,moved}=drag;drag=null;lp.style.display='none';
-  if(!moved){if(hit&&hit.k==='arrows'&&cur.mode==='arrows'&&Math.hypot(p[0]-cur.arrows[hit.i][0],p[1]-cur.arrows[hit.i][1])<0.5*hitR()){snap();cur.arrows.splice(hit.i,1)}
-    else if(cur.mode==='arrows'){snap();cur.arrows.push(p)}
-    else if(!hit||hit.k!==cur.mode){snap();if(cur.mode==='corners'){if(cur.corners.length<4)cur.corners.push(p);if(cur.corners.length===4)setMode(cur.aim?'arrows':'aim')}
-      else if(cur.mode==='aim'){let sn=null,sd=1e9;for(const c of cur.cands){const dd=Math.hypot(c.x-p[0],c.y-p[1]);if(dd<Math.max(c.r*1.3,hitR())&&dd<sd){sd=dd;sn=[c.x,c.y]}}cur.aim=sn||p;setMode('arrows')}}}
-  update()}
+  if(!moved&&!hit){
+    if(cur.sel){cur.sel=null}
+    else if(cur.mode==='arrows'){snap();cur.arrows.push(p);cur.sel={k:'arrows',i:cur.arrows.length-1}}
+    else if(cur.mode==='corners'){if(cur.corners.length<4){snap();cur.corners.push(p);if(cur.corners.length===4)setMode(cur.aim?'arrows':'aim')}}
+    else if(cur.mode==='aim'){snap();let sn=null,sd=1e9;for(const c of cur.cands){const dd=Math.hypot(c.x-p[0],c.y-p[1]);if(dd<Math.max(c.r*1.3,hitR())&&dd<sd){sd=dd;sn=[c.x,c.y]}}cur.aim=sn||p;setMode('arrows')}}
+  selUI();update()}
 vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)pinchLock=false;if(drag)endDrag()});
-function loupe(p){const s=0.05*Math.max(cur.W,cur.H)/Z;lp.style.display='block';lx.fillStyle='#000';lx.fillRect(0,0,130,130);lx.drawImage(cur.work,p[0]-s,p[1]-s,2*s,2*s,0,0,130,130);
-  lx.strokeStyle='#ffc62e';lx.lineWidth=1.5;lx.beginPath();lx.moveTo(65,40);lx.lineTo(65,90);lx.moveTo(40,65);lx.lineTo(90,65);lx.stroke()}
-$('#undo').onclick=()=>{const h=cur.hist.pop();if(!h)return;[cur.corners,cur.aim,cur.arrows]=JSON.parse(h);update()};
-$('#clr').onclick=()=>{if(!cur.work)return;snap();cur.cands=[];cur.corners=[];cur.aim=null;cur.arrows=[];setMode('corners');update()};
-function draw(){if(!cur.work)return;cx.drawImage(cur.work,0,0);const u=Math.max(cur.W,cur.H)/230/Z;cx.lineWidth=2*u;
-  if(cur.corners.length){const c=cur.corners.length===4?orderCorners(cur.corners):cur.corners;cx.strokeStyle='#ffc62e';cx.beginPath();c.forEach((q,i)=>i?cx.lineTo(...q):cx.moveTo(...q));if(c.length===4)cx.closePath();cx.stroke();
-    c.forEach(q=>{cx.fillStyle='#ffc62e';cx.fillRect(q[0]-3*u,q[1]-3*u,6*u,6*u)})}
-  if(cur.mode==='aim')for(const c of cur.cands){cx.strokeStyle='#fff';cx.lineWidth=1.5*u;cx.beginPath();cx.arc(c.x,c.y,Math.max(c.r,4*u),0,7);cx.stroke()}
-  if(cur.aim){const[a,b]=cur.aim;cx.strokeStyle='#ffc62e';cx.lineWidth=2*u;cx.beginPath();cx.arc(a,b,6*u,0,7);cx.moveTo(a-10*u,b);cx.lineTo(a+10*u,b);cx.moveTo(a,b-10*u);cx.lineTo(a,b+10*u);cx.stroke()}
-  cur.arrows.forEach((q,i)=>{cx.strokeStyle='#000';cx.lineWidth=2.6*u;cx.beginPath();cx.arc(q[0],q[1],4*u,0,7);cx.stroke();cx.strokeStyle='#1ec8ff';cx.lineWidth=1.4*u;cx.beginPath();cx.arc(q[0],q[1],4*u,0,7);cx.stroke();cx.fillStyle='#1ec8ff';cx.beginPath();cx.arc(q[0],q[1],0.8*u,0,7);cx.fill();
-    cx.fillStyle='#fff';cx.font=`700 ${9*u}px Barlow,sans-serif`;cx.fillText(i+1,q[0]+5*u,q[1]-5*u)})}
+function nudge(dx,dy){const h=cur.sel;if(!h||!getM(h))return;snap();const s=SC(),q=getM(h);setM(h,[q[0]+dx/s,q[1]+dy/s]);update()}
+document.querySelectorAll('#selbar [data-n]').forEach(b=>b.onclick=()=>{const[dx,dy]=b.dataset.n.split(',').map(Number);nudge(dx,dy)});
+function delMark(){const h=cur.sel;if(!h||!getM(h))return;snap();if(h.k==='aim')cur.aim=null;else cur[h.k].splice(h.i,1);cur.sel=null;selUI();update()}
+$('#delm').onclick=delMark;
+addEventListener('keydown',e=>{if(!cur.sel||$('#v-shoot').hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;
+  const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();nudge(...m)}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delMark()}});
+function loupe(p,sp){const d=devicePixelRatio||1,L=130;if(lp.width!==L*d){lp.width=lp.height=L*d}lp.style.display='block';
+  const right=sp[0]<VW/2;lp.style.left=right?'auto':'8px';lp.style.right=right?'8px':'auto';
+  const half=Math.max(5,L/2/(SC()*3));lx.setTransform(1,0,0,1,0,0);lx.fillStyle='#000';lx.fillRect(0,0,lp.width,lp.height);lx.imageSmoothingQuality='high';
+  lx.drawImage(cur.work,p[0]-half,p[1]-half,2*half,2*half,0,0,lp.width,lp.height);const c=lp.width/2;
+  lx.strokeStyle='#000';lx.lineWidth=3*d;lx.beginPath();lx.moveTo(c,c-24*d);lx.lineTo(c,c-6*d);lx.moveTo(c,c+6*d);lx.lineTo(c,c+24*d);lx.moveTo(c-24*d,c);lx.lineTo(c-6*d,c);lx.moveTo(c+6*d,c);lx.lineTo(c+24*d,c);lx.stroke();
+  lx.strokeStyle='#ffc62e';lx.lineWidth=1.5*d;lx.stroke()}
+$('#undo').onclick=()=>{const h=cur.hist.pop();if(!h)return;[cur.corners,cur.aim,cur.arrows]=JSON.parse(h);cur.sel=null;selUI();update()};
+$('#clr').onclick=()=>{if(!cur.work)return;snap();cur.cands=[];cur.corners=[];cur.aim=null;cur.arrows=[];cur.sel=null;selUI();setMode('corners');update()};
+function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
+function paint(){if(!cur.work)return;const d=devicePixelRatio||1,s=SC(),u=1/s;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#000';cx.fillRect(0,0,cv.width,cv.height);
+  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.setTransform(d*s,0,0,d*s,d*TX,d*TY);cx.drawImage(cur.work,0,0);
+  const sel=cur.sel,isSel=(k,i)=>sel&&sel.k===k&&sel.i===i;cx.lineJoin='round';
+  if(cur.corners.length){const c=cur.corners.length===4?orderCorners(cur.corners):cur.corners;cx.strokeStyle='#ffc62e';cx.lineWidth=2*u;cx.beginPath();c.forEach((q,i)=>i?cx.lineTo(...q):cx.moveTo(...q));if(c.length===4)cx.closePath();cx.stroke();
+    cur.corners.forEach((q,i)=>{cx.fillStyle='#ffc62e';cx.strokeStyle=isSel('corners',i)?'#fff':'#000';cx.lineWidth=(isSel('corners',i)?3:1.5)*u;cx.fillRect(q[0]-5*u,q[1]-5*u,10*u,10*u);cx.strokeRect(q[0]-5*u,q[1]-5*u,10*u,10*u)})}
+  if(cur.mode==='aim')for(const c of cur.cands){cx.strokeStyle='#fff';cx.lineWidth=2*u;cx.beginPath();cx.arc(c.x,c.y,Math.max(c.r,10*u),0,7);cx.stroke()}
+  if(cur.aim){const[a,b]=cur.aim;for(const[col,lw]of[['#000',4.5],[isSel('aim',0)?'#fff':'#ffc62e',2.2]]){cx.strokeStyle=col;cx.lineWidth=lw*u;cx.beginPath();cx.arc(a,b,8*u,0,7);cx.moveTo(a-15*u,b);cx.lineTo(a-3*u,b);cx.moveTo(a+3*u,b);cx.lineTo(a+15*u,b);cx.moveTo(a,b-15*u);cx.lineTo(a,b-3*u);cx.moveTo(a,b+3*u);cx.lineTo(a,b+15*u);cx.stroke()}}
+  cur.arrows.forEach((q,i)=>{const on=isSel('arrows',i);if(on){cx.strokeStyle='#ffc62e';cx.lineWidth=3*u;cx.beginPath();cx.arc(q[0],q[1],15*u,0,7);cx.stroke()}
+    cx.strokeStyle='#000';cx.lineWidth=4*u;cx.beginPath();cx.arc(q[0],q[1],8*u,0,7);cx.stroke();cx.strokeStyle='#1ec8ff';cx.lineWidth=2*u;cx.beginPath();cx.arc(q[0],q[1],8*u,0,7);cx.stroke();
+    cx.fillStyle='#1ec8ff';cx.beginPath();cx.arc(q[0],q[1],1.4*u,0,7);cx.fill();
+    cx.font=`700 ${14*u}px Barlow,sans-serif`;cx.lineWidth=3*u;cx.strokeStyle='#000';cx.strokeText(i+1,q[0]+10*u,q[1]-9*u);cx.fillStyle='#fff';cx.fillText(i+1,q[0]+10*u,q[1]-9*u)})}
 function solve(){cur.Hf=cur.Hi=null;if(cur.corners.length!==4)return;const w=faceW(),c=orderCorners(cur.corners);
   try{cur.Hf=homog([[0,0],[w,0],[w,w],[0,w]],c);cur.Hi=inv(cur.Hf);if(!cur.Hi.every(isFinite))cur.Hf=cur.Hi=null}catch{cur.Hf=cur.Hi=null}}
 function warp(){const R=420,w=faceW(),img=rx.createImageData(R,R),src=cur.px.data,W=cur.W,H=cur.H;
   for(let v=0;v<R;v++)for(let u=0;u<R;u++){const[x,y]=ap(cur.Hf,(u+.5)*w/R,(v+.5)*w/R),xi=x|0,yi=y|0,o=(v*R+u)*4;
     if(xi>=0&&yi>=0&&xi<W&&yi<H){const s=(yi*W+xi)*4;img.data[o]=src[s];img.data[o+1]=src[s+1];img.data[o+2]=src[s+2]}img.data[o+3]=255}
   const c=document.createElement('canvas');c.width=c.height=R;c.getContext('2d').putImageData(img,0,0);cur.warp=c}
-function shotsRel(){if(!cur.Hi||!cur.aim)return null;const[ax,ay]=ap(cur.Hi,...cur.aim);return{aim:[ax,ay],pts:cur.arrows.map(q=>{const[x,y]=ap(cur.Hi,...q);return[x-ax,-(y-ay)]})}}
+function shotsRel(){if(!cur.work&&cur.editRec)return{aim:cur.editRec.aim||[0,0],pts:cur.editRec.shots||[]};if(!cur.Hi||!cur.aim)return null;const[ax,ay]=ap(cur.Hi,...cur.aim);return{aim:[ax,ay],pts:cur.arrows.map(q=>{const[x,y]=ap(cur.Hi,...q);return[x-ax,-(y-ay)]})}}
 let lastKey='';
 function update(){$('#cN').textContent=cur.corners.length+'/4';$('#aN').textContent=cur.arrows.length;hint();draw();solve();
   const key=JSON.stringify([cur.corners,faceW()]);if(cur.Hf&&key!==lastKey){warp();lastKey=key}if(!cur.Hf)cur.warp=null;drawRect();live()}
 function drawRect(){const R=420,w=faceW(),k=R/w;rx.clearRect(0,0,R,R);
+  if(!cur.work&&cur.editRec){if(cur.legacyImg&&cur.legacyImg.complete)rx.drawImage(cur.legacyImg,0,0,R,R);return}
   if(!cur.warp){rx.fillStyle=getComputedStyle(document.body).color;rx.font='16px Barlow,sans-serif';rx.textAlign='center';rx.globalAlpha=.6;rx.fillText(cur.work?'Mark the 4 face corners to straighten the photo':'Your straightened target appears here',R/2,R/2);rx.globalAlpha=1;rx.textAlign='start';return}
   rx.drawImage(cur.warp,0,0);const s=shotsRel();if(!s)return;const[ax,ay]=s.aim;const X=x=>(ax+x)*k,Y=y=>(ay-y)*k;
   rx.strokeStyle='#ffc62e';rx.lineWidth=2;rx.beginPath();rx.moveTo(X(-1),Y(0));rx.lineTo(X(1),Y(0));rx.moveTo(X(0),Y(-1));rx.lineTo(X(0),Y(1));rx.stroke();
@@ -416,7 +468,7 @@ function drawRect(){const R=420,w=faceW(),k=R/w;rx.clearRect(0,0,R,R);
 function tile(v,l){return`<div class="stat"><div class="num">${v}</div><small>${l}</small></div>`}
 function live(){const s=shotsRel(),g=s&&gstats(s.pts),d=+$('#f-dist').value;$('#save').disabled=!(g&&g.n>=1);
   $('#live').innerHTML=g?tile(g.n,'arrows')+tile(f1(g.es)+'″','group size (extreme spread) · '+f1(moa(g.es,d))+' MOA')+tile(f1(g.mr)+'″','mean radius · '+f1(moa(g.mr,d))+' MOA')+tile(f1(g.off)+'″','group center from aim · '+poi(g.cx,g.cy)):
-  `<p class="status">${!cur.work?'Add a photo to start.':!cur.Hf?'Mark the four corners of the face.':!cur.aim?'Mark your aim point.':'Mark the arrows.'}</p>`}
+  `<p class="status">${!cur.work?(cur.editId?'Loading…':'Add a photo to start.'):!cur.Hf?'Mark the four corners of the face.':!cur.aim?'Mark your aim point.':'Mark the arrows.'}</p>`}
 ['#f-dist','#f-tgt','#f-cw'].forEach(s=>$(s).addEventListener('input',()=>{$('#f-cw-l').hidden=$('#f-tgt').value!=='custom';lastKey='';update()}));
 
 const toLocal=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
@@ -434,7 +486,9 @@ const wxMsg=t=>{$('#wxMsg').textContent=t};
 const setV=(id,v)=>{$(id).value=v==null||!isFinite(v)?'':v};
 function relWind(){const c=PTS.indexOf($('#f-wcomp').value),f=PTS.indexOf($('#f-facing').value),w=+$('#f-wind').value;
   if(c<0||f<0||!(w>=1)){if(WX.src==='open-meteo')$('#f-wdir').value='';return}
-  const r=((c-f)*22.5+360)%360;$('#f-wdir').value=r<22.5||r>=337.5?'Head':r<67.5?'Right quartering':r<112.5?'Right':r<157.5?'Right quartering':r<202.5?'Tail':r<247.5?'Left quartering':r<292.5?'Left':'Left quartering'}
+  const r=((c-f)*22.5+360)%360;$('#f-wdir').value=r<22.5||r>=337.5?'Headwind':r<67.5?'Right to left (quartering head)':r<112.5?'Right to left':r<157.5?'Right to left (quartering tail)':r<202.5?'Tailwind':r<247.5?'Left to right (quartering tail)':r<292.5?'Left to right':'Left to right (quartering head)'}
+const WOLD={Left:'Left to right',Right:'Right to left',Head:'Headwind',Tail:'Tailwind','Left quartering':'Left to right (quartering)','Right quartering':'Right to left (quartering)'};
+const windLabel=v=>v?(WOLD[v]||v):'';
 function setLoc(lat,lon,name){WX.loc={lat:+lat.toFixed(3),lon:+lon.toFixed(3),name};try{localStorage.setItem('grouplog-loc',JSON.stringify(WX.loc))}catch{}fetchWx(true)}
 async function wxCall(host,path,ts){const d=t=>new Date(t).toISOString().slice(0,10);
   const u=`https://${host}/v1/${path}?latitude=${WX.loc.lat}&longitude=${WX.loc.lon}&start_date=${d(ts-864e5)}&end_date=${d(ts+864e5)}&hourly=temperature_2m,relative_humidity_2m,surface_pressure,cloud_cover,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime&timezone=GMT`;
@@ -452,7 +506,7 @@ async function fetchWx(force){if(!WX.loc){wxMsg('Set your location once and weat
   const r1=v=>v==null?null:Math.round(v);setV('#f-temp',r1(w.temp));setV('#f-wind',r1(w.wind));setV('#f-gust',r1(w.gust));setV('#f-hum',r1(w.hum));setV('#f-pres',w.pres==null?null:+(w.pres*0.02953).toFixed(2));
   $('#f-wcomp').value=w.dir==null?'':PTS[Math.round(w.dir/22.5)%16];
   $('#f-sky').value=w.snow>0?'Snow':w.rain>0?'Rain':w.cloud==null?'':w.cloud<20?'Clear':w.cloud<70?'Partly cloudy':'Overcast';
-  WX.auto=true;WX.src='open-meteo';relWind();
+  WX.auto=true;WX.fetched=true;WX.src='open-meteo';relWind();
   wxMsg('Weather for '+where+' at '+new Date(w.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.'+($('#f-facing').value?'':' Pick the direction you’re shooting toward to get left/right wind.'))}
 document.querySelectorAll('.wx').forEach(el=>el.addEventListener('input',()=>{WX.auto=false;WX.src='manual';if(el.id==='f-wcomp'||el.id==='f-wind')relWind();wxMsg('Edited by hand. Tap Refresh weather to pull it again.')}));
 $('#f-facing').addEventListener('input',relWind);
@@ -467,16 +521,46 @@ async function findPlace(){const q=$('#place').value.trim();if(!q)return;wxMsg('
 $('#placeGo').onclick=findPlace;$('#place').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
 
 $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;const t=TGT.find(t=>t.id===$('#f-tgt').value)||TGT[0];
-  const bow=S.bows.find(b=>b.id===$('#f-bow').value),arr=S.arrows.find(a=>a.id===$('#f-arrow').value);
+  const bow=S.bows.find(b=>b.id===$('#f-bow').value),arr=S.arrows.find(a=>a.id===$('#f-arrow').value),E=cur.editRec;
   const num=id=>{const v=$(id).value;return v===''?null:+v};
   const ts=new Date($('#f-ts').value||Date.now()).getTime();
-  const doc={ts,dist:num('#f-dist'),target:t.id==='custom'?'Custom '+faceW()+'″':t.name,faceW:faceW(),face:+$('#f-face').value,bowId:bow?bow.id:'',bowName:bow?bow.name:'',arrowId:arr?arr.id:'',arrowName:arr?arr.name:'',
-    pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,lat:WX.loc?WX.loc.lat:null,lon:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
-    aim:s.aim.map(v=>+v.toFixed(3)),shots:s.pts.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3)]),thumb:rc.toDataURL('image/jpeg',.72)};
+  const R3=v=>+(+v).toFixed(1),RP=p=>[R3(p[0]),R3(p[1])];
+  const doc={ts,dist:num('#f-dist'),tgtId:t.id,target:t.id==='custom'?'Custom '+faceW()+'″':t.name,faceW:faceW(),face:+$('#f-face').value,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
+    pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,
+    lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
+    aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
+    thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
+    marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
   const m=$('#saveMsg');$('#save').disabled=true;m.textContent='Saving…';
-  try{doc.id='g'+ts+'-'+Math.random().toString(36).slice(2,6);if(idb)await tx('groups','readwrite',st=>st.put(doc));S.groups.unshift(doc);S.groups.sort((a,b)=>b.ts-a.ts);
-    remember();m.textContent='Saved. Ready for the next group.';cur.arrows=[];cur.hist=[];$('#f-notes').value='';$('#f-ts').value=toLocal(new Date());WX.auto=true;update();renderAll();fetchWx(false)}
+  try{doc.id=E?E.id:'g'+ts+'-'+Math.random().toString(36).slice(2,6);
+    if(idb&&cur.work&&(cur.photoDirty||!E)){const blob=await new Promise(r=>cur.work.toBlob(r,'image/jpeg',.9));
+      try{await tx('photos','readwrite',st=>st.put(blob,doc.id))}catch{await tx('photos','readwrite',st=>st.put(cur.work.toDataURL('image/jpeg',.85),doc.id))}}
+    if(idb)await tx('groups','readwrite',st=>st.put(doc));S.groups=S.groups.filter(x=>x.id!==doc.id);S.groups.push(doc);S.groups.sort((a,b)=>b.ts-a.ts);remember();
+    if(E){exitEdit();renderAll();location.hash='#log';$('#csvMsg').textContent='Group updated.';return}
+    cur.photoDirty=false;m.textContent='Saved. Ready for the next group.';cur.arrows=[];cur.hist=[];cur.sel=null;selUI();$('#f-notes').value='';$('#f-ts').value=toLocal(new Date());WX.auto=true;update();renderAll();fetchWx(false)}
   catch(e){m.textContent='Not saved: this device’s storage refused it'+(e&&e.name==='QuotaExceededError'?' (storage is full).':'.');$('#save').disabled=false}};
+
+/* ---------- edit a saved group ---------- */
+function setSel(id,v){const el=$(id);v=v==null?'':String(v);if(v&&![...el.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.value=o.text=v;el.appendChild(o)}el.value=v}
+async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;clearPhoto();cur.editId=id;cur.editRec=g;cur.legacyImg=null;
+  $('#editBar').hidden=false;$('#editL').textContent='Editing group from '+new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});$('#markTitle').textContent='Edit group';$('#save').textContent='Save changes';$('#saveMsg').textContent='';
+  $('#f-ts').value=toLocal(new Date(g.ts));setV('#f-dist',g.dist);const tg=g.tgtId||(TGT.find(t=>t.name===g.target)||{id:'custom'}).id;$('#f-tgt').value=tg;$('#f-cw-l').hidden=tg!=='custom';if(tg==='custom')setV('#f-cw',g.faceW);
+  setSel('#f-face',g.face);
+  for(const[k,idk,nk]of[['#f-bow','bowId','bowName'],['#f-arrow','arrowId','arrowName']]){const el=$(k);if(g[idk]&&![...el.options].some(o=>o.value===g[idk])){const o=document.createElement('option');o.value=g[idk];o.text=(g[nk]||'Deleted item')+' (deleted)';el.appendChild(o)}el.value=g[idk]||''}
+  setSel('#f-pos',g.pos);setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
+  setV('#f-hum',g.hum);setV('#f-pres',g.pres);setSel('#f-sky',g.sky);$('#f-notes').value=g.notes||'';WX.auto=false;WX.fetched=false;WX.src=g.wxSrc||'';wxMsg('Weather as saved with this group. Tap Refresh weather to pull it again for this time.');
+  location.hash='#shoot';scrollTo(0,0);
+  let ph=null;if(idb&&g.hasPhoto)try{ph=await tx('photos','readonly',st=>st.get(id))}catch{}
+  if(cur.editId!==id)return;
+  if(ph){try{const img=await decode(ph),iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};const c=toCanvas(img,0,0,iw,ih,3000);cur.off={x:0,y:0,k:c.width/iw};cur.srcFace=0;setWork(c);cur.photoDirty=false;
+      const mk=g.marks;if(mk){const k=cur.W/(mk.W||cur.W),S2=p=>[p[0]*k,p[1]*k];cur.corners=(mk.corners||[]).map(S2);cur.aim=mk.aim?S2(mk.aim):null;cur.arrows=(mk.arrows||[]).map(S2)}
+      setMode('arrows');update();if(cur.corners.length===4)zoomTo(cur.corners,6);$('#hint').textContent='Adjust the marks or details, then tap Save changes.';return}catch{}}
+  if(typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')){const im=new Image();im.onload=()=>drawRect();im.src=g.thumb;cur.legacyImg=im}
+  $('#hint').textContent='This group’s photo wasn’t stored (saved with an older version or restored from a backup). You can edit its details, or add a new photo of the same target to re-mark it.';update()}
+function exitEdit(){cur.editId=null;cur.editRec=null;cur.legacyImg=null;$('#editBar').hidden=true;$('#markTitle').textContent='Mark the group';$('#save').textContent='Save group';clearPhoto();
+  $('#f-notes').value='';$('#f-ts').value=toLocal(new Date());$('#saveMsg').textContent='';WX.auto=true;fetchWx(false);hintEmpty()}
+function hintEmpty(){$('#hint').textContent='Shoot your group, leave the arrows in, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.'}
+$('#editX').onclick=()=>{exitEdit();location.hash='#log'};
 
 /* ---------- gear ---------- */
 function gearForm(form,key,fields){form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form),o={id:form.dataset.edit||('i'+Date.now().toString(36))};fields.forEach(f=>o[f]=String(fd.get(f)||'').trim());
@@ -495,16 +579,17 @@ function renderLog(){const el=$('#logList');if(!S.groups.length){el.innerHTML='<
     return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</b>
     <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${esc(g.dist)} yd · face ${esc(g.face)} · ${esc(g.pos)}</div>
     ${s?`<div style="margin-top:4px"><span class="tag">${s.n} arrows</span><span class="tag">ES ${f1(s.es)}″</span><span class="tag">MR ${f1(s.mr)}″</span><span class="tag">POI ${esc(poi(s.cx,s.cy))}</span></div>`:''}
-    <div class="meta" style="margin-top:4px">${joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[g.wdir,''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']])}${g.notes?'<br>'+esc(g.notes):''}</div>
-    <button style="margin-top:6px" data-del="${esc(g.id)}">Delete</button></div></div>`}).join('');
+    <div class="meta" style="margin-top:4px">${joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[windLabel(g.wdir),''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']])}${g.notes?'<br>'+esc(g.notes):''}</div>
+    <div class="row" style="margin-top:6px"><button data-edit="${esc(g.id)}">Edit</button><button data-del="${esc(g.id)}">Delete</button></div></div></div>`}).join('');
+  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editGroup(b.dataset.edit));
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap to confirm';return}
-    try{if(idb)await tx('groups','readwrite',st=>st.delete(b.dataset.del));S.groups=S.groups.filter(g=>g.id!==b.dataset.del);renderAll()}catch{alertMsg('Couldn’t delete that group.')}})}
+    try{if(idb){await tx('groups','readwrite',st=>st.delete(b.dataset.del));try{await tx('photos','readwrite',st=>st.delete(b.dataset.del))}catch{}}if(cur.editId===b.dataset.del)exitEdit();S.groups=S.groups.filter(g=>g.id!==b.dataset.del);renderAll()}catch{alertMsg('Couldn’t delete that group.')}})}
 const stamp=()=>toLocal(new Date()).slice(0,10);
 $('#csv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['date','bow','arrow','distance_yd','target','face','position','temp_F','wind_mph','gust_mph','wind_from_compass','shooting_toward','wind_on_shot','humidity_pct','pressure_inHg','sky','weather_source','lat','lon','arrows','extreme_spread_in','mean_radius_in','poi_x_in','poi_y_in','shots_x;y','notes']].concat(S.groups.map(g=>{const s=gstats(g.shots||[])||{};
-    return[new Date(g.ts).toISOString(),g.bowName,g.arrowName,g.dist,g.target,g.face,g.pos,g.temp,g.wind,g.gust,g.wcomp,g.facing,g.wdir,g.hum,g.pres,g.sky,g.wxSrc,g.lat,g.lon,s.n,s.es!=null?s.es.toFixed(2):'',s.mr!=null?s.mr.toFixed(2):'',s.cx!=null?s.cx.toFixed(2):'',s.cy!=null?s.cy.toFixed(2):'',(g.shots||[]).map(p=>p.join(';')).join(' '),g.notes]}));
+    return[new Date(g.ts).toISOString(),g.bowName,g.arrowName,g.dist,g.target,g.face,g.pos,g.temp,g.wind,g.gust,g.wcomp,g.facing,windLabel(g.wdir),g.hum,g.pres,g.sky,g.wxSrc,g.lat,g.lon,s.n,s.es!=null?s.es.toFixed(2):'',s.mr!=null?s.mr.toFixed(2):'',s.cx!=null?s.cx.toFixed(2):'',s.cy!=null?s.cy.toFixed(2):'',(g.shots||[]).map(p=>p.join(';')).join(' '),g.notes]}));
   if(await share('archery-groups-'+stamp()+'.csv',rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv'))$('#csvMsg').textContent='Exported '+S.groups.length+' groups.'};
-$('#bak').onclick=async()=>{if(await share('archery-group-log-backup-'+stamp()+'.json',JSON.stringify({app:'grouplog',v:1,bows:S.bows,arrows:S.arrows,groups:S.groups}),'application/json')){try{localStorage.setItem('grouplog-bak',String(Date.now()))}catch{}$('#csvMsg').textContent='Backup made: '+S.groups.length+' groups, '+S.arrows.length+' arrow builds, '+S.bows.length+' bows. Keep the file somewhere safe (Files, iCloud, email).'}};
+$('#bak').onclick=async()=>{if(await share('archery-group-log-backup-'+stamp()+'.json',JSON.stringify({app:'grouplog',v:1,bows:S.bows,arrows:S.arrows,groups:S.groups}),'application/json')){try{localStorage.setItem('grouplog-bak',String(Date.now()))}catch{}$('#csvMsg').textContent='Backup made: '+S.groups.length+' groups, '+S.arrows.length+' arrow builds, '+S.bows.length+' bows. Keep the file somewhere safe (Files, iCloud, email). Target photos aren’t included, to keep the file small.'}};
 $('#rest').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.groups))throw 0;let n=0;
     const ok=g=>g&&typeof g.id==='string'&&isFinite(g.ts)&&Array.isArray(g.shots)&&g.shots.every(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]));
@@ -577,7 +662,7 @@ const views=['shoot','log','stats','gear'];
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'shoot';views.forEach(x=>$('#v-'+x).hidden=x!==v);
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='stats')renderStats()}
-addEventListener('hashchange',route);route();renderAll();update();initStore();fetchWx(false);
+addEventListener('hashchange',route);route();renderAll();update();selUI();initStore();fetchWx(false);
 }
 </script>
 </body></html>
