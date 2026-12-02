@@ -68,6 +68,18 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .status{font-size:14px;color:var(--mut)}
 .note{font-size:14px;color:var(--mut);margin-top:8px}
 a{color:var(--blue)}
+.verdict{font-size:17px;line-height:1.45;margin:4px 0 12px}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:10px 0}
+.hname{grid-column:1/-1;font-weight:600;font-size:15px}.hname i,.dotk{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.htrack{position:relative;height:18px;background:var(--bg);border-radius:9px;overflow:hidden}.hfill{height:100%;border-radius:9px;opacity:.85}
+.herr{position:absolute;top:5px;height:8px;background:var(--ink);opacity:.45;border-radius:4px}
+.hval{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:20px;text-align:right;white-space:nowrap}.hval small{display:block;font:400 12px Barlow,sans-serif;color:var(--mut)}
+td small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
+.wstrip{display:grid;gap:10px;margin:8px 0 12px}.wrow{display:grid;grid-template-columns:minmax(0,1fr) 4.6em;gap:2px 10px;align-items:center}.wl{grid-column:1/-1}
+.wl{font-size:14px;line-height:1.2}.wl small{color:var(--mut);font-size:12px;margin-left:6px}.wv{text-align:right;font-weight:600;white-space:nowrap;font-size:15px}
+.wtrack{position:relative;height:22px;background:var(--bg);border-radius:11px}.wmid{position:absolute;left:50%;top:3px;bottom:3px;width:2px;background:var(--line)}
+.wdot{position:absolute;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
+.sight td,.sight th{padding:8px 4px}.sight td:first-child{white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
@@ -157,19 +169,24 @@ a{color:var(--blue)}
 <section id="v-stats" hidden>
   <h2>Accuracy</h2>
   <div class="card"><div class="grid">
-    <label>Bow<select id="s-bow"></select></label><label>Arrow build<select id="s-arrow"></select></label>
-    <label>Distance<select id="s-dist"></select></label><label>Position<select id="s-pos"></select></label>
-  </div></div>
+    <label>Distance<select id="s-dist"></select></label><label>Bow<select id="s-bow"></select></label>
+    <label>Arrow build<select id="s-arrow"></select></label><label>Position<select id="s-pos"></select></label>
+  </div><p class="note" id="unitNote"></p></div>
   <div class="grid" id="tiles" style="margin-bottom:16px"></div>
+  <div class="card"><h3>Head to head</h3>
+    <div class="grid"><label>Compare<select id="h-kind"><option value="arrow">Arrow builds</option><option value="bow">Bows</option></select></label><label>A<select id="h-a"></select></label><label>B<select id="h-b"></select></label></div>
+    <div id="h-out" style="margin-top:12px"></div></div>
   <div class="two">
-    <div class="card"><h3>Every arrow, relative to aim</h3><div class="sq" id="ovl"></div><div class="legend" id="lg1"></div>
-      <p class="note">Small dots are arrows; crosses are each build's average point of impact. Rings every inch from the aim point.</p></div>
-    <div class="card"><h3>Mean radius by distance</h3><div class="fig" id="mrd"></div><div class="legend" id="lg2"></div>
-      <p class="note">Mean radius is the average distance of each arrow from its own group's center, pooled across groups. Bars show ± one standard error.</p></div>
+    <div class="card"><h3>Every arrow, relative to aim</h3><div class="sq" id="ovl"></div><div class="legend" id="lg1"></div><p class="note" id="ovlNote"></p></div>
+    <div class="card"><h3>Progress over time</h3><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
+      <p class="note">Each dot is one group’s mean radius in MOA, so different distances compare fairly. The line is the trend; lower is tighter.</p></div>
   </div>
-  <div class="card"><h3>By arrow build and distance</h3><div class="scroll"><table class="stack" id="tbl"></table></div>
-    <p class="note">MOA = inches ÷ (1.047 × yards ÷ 100), so groups at different distances compare fairly. Fewer than ~15 arrows in a row is too little to separate two builds with confidence.</p></div>
-  <div class="card"><h3>By wind</h3><div class="scroll"><table class="stack" id="tblw"></table></div></div>
+  <div class="card"><h3>Sight check</h3><p class="note" id="sightNote" style="margin-top:0"></p><div class="scroll"><table id="sight" class="sight"></table></div>
+    <p class="note">Follow the arrow: if arrows hit low, move the pin down; if they hit right, move the sight right. Suggestions appear only when the miss is bigger than half an inch and clearly more than random scatter.</p></div>
+  <div class="card"><h3>Wind drift</h3><div id="windOut"></div></div>
+  <div class="card"><h3>Arrow builds by distance</h3><div class="fig" id="mrd" style="min-height:230px"></div><div class="legend" id="lg2"></div>
+    <div class="scroll" style="margin-top:12px"><table id="tbl"></table></div>
+    <p class="note">Mean radius: the average distance of each arrow from its own group’s center, pooled across groups (± one standard error). Best build at each distance in bold. MOA = inches ÷ (1.047 × yards ÷ 100).</p></div>
 </section>
 
 <section id="v-gear" hidden>
@@ -608,54 +625,148 @@ $('#rest').addEventListener('change',async e=>{const f=e.target.files&&e.target.
   catch{$('#csvMsg').textContent='That file isn’t a Group Log backup.'}});
 
 /* ---------- stats ---------- */
-function opts(el,vals,label){const v=el.value;el.innerHTML=`<option value="">All ${label}</option>`+vals.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
-function filtered(){const b=$('#s-bow').value,a=$('#s-arrow').value,d=$('#s-dist').value,p=$('#s-pos').value;
-  return S.groups.filter(g=>(!b||g.bowId===b)&&(!a||g.arrowId===a)&&(!d||String(g.dist)===d)&&(!p||g.pos===p)&&(g.shots||[]).length)}
-function pool(gs){const r=[];let es=0,ne=0,sx=0,sy=0,n=0;gs.forEach(g=>{const s=gstats(g.shots);if(s.n>=2){r.push(...s.r);es+=s.es;ne++}g.shots.forEach(p=>{sx+=p[0];sy+=p[1];n++})});
-  const m=r.length?r.reduce((a,b)=>a+b,0)/r.length:NaN,sd=r.length>1?Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1)):NaN;
-  return{groups:gs.length,n,mr:m,se:sd/Math.sqrt(r.length),es:ne?es/ne:NaN,px:n?sx/n:NaN,py:n?sy/n:NaN}}
+function opts(el,vals,label){const v=el.value;el.innerHTML=(label?`<option value="">All ${label}</option>`:'')+vals.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v;return v}
+let SU={moa:false},distChosen=false;
+const k2m=yd=>yd>0?100/(1.047*yd):NaN;            /* inches -> MOA at a distance */
+const fac=g=>SU.moa?k2m(+g.dist):1;
+const UN=()=>SU.moa?' MOA':'″';
+const fu=v=>isFinite(v)?(SU.moa?v.toFixed(2)+' MOA':f1(v)+'″'):'—';
+const poiU=(x,y)=>`${f1(Math.abs(x))}${UN()} ${x>=0?'right':'left'}, ${f1(Math.abs(y))}${UN()} ${y>=0?'high':'low'}`;
+const okG=g=>(g.shots||[]).length>0;
+function base(skip){const b=$('#s-bow').value,a=$('#s-arrow').value,p=$('#s-pos').value;
+  return S.groups.filter(g=>okG(g)&&(skip==='bow'||!b||g.bowId===b)&&(skip==='arrow'||!a||g.arrowId===a)&&(!p||g.pos===p))}
+const atDist=gs=>{const d=$('#s-dist').value;return d==='all'?gs:gs.filter(g=>String(g.dist)===d)};
+function pool(gs,forceInch){const r=[],cxs=[],cys=[];let es=0,ne=0,n=0;
+  gs.forEach(g=>{const k=forceInch?1:fac(g),s=gstats(g.shots);n+=s.n;cxs.push(s.cx*k);cys.push(s.cy*k);if(s.n>=2){r.push(...s.r.map(v=>v*k));es+=s.es*k;ne++}});
+  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,sd=a=>{if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+  const m=mean(r),s=sd(r);
+  return{groups:gs.length,n,r,mr:m,sd:s,se:s/Math.sqrt(r.length),es:ne?es/ne:NaN,px:mean(cxs),py:mean(cys),sex:sd(cxs)/Math.sqrt(cxs.length),sey:sd(cys)/Math.sqrt(cys.length)}}
 const arrowColor=id=>{const i=S.arrows.findIndex(a=>a.id===id);return COL[(i<0?S.arrows.length:i)%COL.length]};
+const bowColor=id=>{const i=S.bows.findIndex(a=>a.id===id);return COL[(i<0?S.bows.length:i)%COL.length]};
 const arrowName=g=>g.arrowName||'No arrow set';
-function renderStats(){const keyD=[...new Set(S.groups.map(g=>g.dist))].filter(v=>v!=null).sort((a,b)=>a-b);
-  opts($('#s-bow'),S.bows.map(b=>[b.id,b.name]),'bows');opts($('#s-arrow'),S.arrows.map(a=>[a.id,a.name]),'arrows');opts($('#s-dist'),keyD.map(d=>[String(d),d+' yd']),'distances');opts($('#s-pos'),[...new Set(S.groups.map(g=>g.pos))].map(p=>[p,p]),'positions');
-  const gs=filtered(),P=pool(gs),dAvg=gs.length?gs.reduce((s,g)=>s+(+g.dist||0),0)/gs.length:0;
-  $('#tiles').innerHTML=tile(P.groups,'groups')+tile(P.n,'arrows')+tile(isFinite(P.mr)?f1(P.mr)+'″':'—','pooled mean radius'+(isFinite(P.se)?' ± '+f1(P.se):''))+tile(isFinite(P.es)?f1(P.es)+'″':'—','average group size')+tile(isFinite(P.px)?f1(Math.hypot(P.px,P.py))+'″':'—',isFinite(P.px)?'average POI: '+poi(P.px,P.py):'average POI');
-  /* overlay */
-  let ext=1;gs.forEach(g=>g.shots.forEach(p=>ext=Math.max(ext,Math.abs(p[0]),Math.abs(p[1]))));ext=Math.ceil(ext+.5);const V=400,c=V/2,k=(V/2-14)/ext;
+/* two-sided p-value for Welch's t (Hill's approximation, good enough for a plain-language verdict) */
+function pT(t,df){t=Math.abs(t);if(!isFinite(t)||!isFinite(df)||df<1)return 1;const z=t*(1-1/(4*df))/Math.sqrt(1+t*t/(2*df));
+  const Phi=x=>{const k=1/(1+0.2316419*x),d=0.3989423*Math.exp(-x*x/2);return 1-d*k*(0.3193815+k*(-0.3565638+k*(1.781478+k*(-1.821256+k*1.330274))))};return 2*(1-Phi(z))}
+function renderStats(){
+  const ds=[...new Set(S.groups.filter(okG).map(g=>g.dist))].filter(v=>v!=null).sort((a,b)=>a-b);
+  const cnt={};S.groups.forEach(g=>{if(okG(g))cnt[g.dist]=(cnt[g.dist]||0)+g.shots.length});
+  const dSel=$('#s-dist'),prev=dSel.value;dSel.innerHTML=ds.map(d=>`<option value="${esc(d)}">${esc(d)} yd · ${cnt[d]} arrows</option>`).join('')+'<option value="all">All distances, in MOA</option>';
+  if(distChosen&&[...dSel.options].some(o=>o.value===prev))dSel.value=prev;else{const top=ds.slice().sort((a,b)=>cnt[b]-cnt[a])[0];dSel.value=top!=null?String(top):'all'}
+  opts($('#s-bow'),S.bows.map(b=>[b.id,b.name]),'bows');opts($('#s-arrow'),S.arrows.map(a=>[a.id,a.name]),'arrows');opts($('#s-pos'),[...new Set(S.groups.map(g=>g.pos))].filter(Boolean).map(p=>[p,p]),'positions');
+  const dv=dSel.value;SU.moa=dv==='all';
+  $('#unitNote').textContent=SU.moa?'All distances: sizes are in MOA so near and far groups compare fairly (1 MOA ≈ 1″ at 100 yd, 0.4″ at 40 yd).':'Sizes in inches at '+dv+' yd. Choose “All distances” to compare across ranges in MOA.';
+  const gs=atDist(base()),P=pool(gs);
+  $('#tiles').innerHTML=gs.length?tile(P.groups,'groups')+tile(P.n,'arrows')+tile(fu(P.mr),'mean radius'+(isFinite(P.se)?' ± '+f1(P.se):'')+(!SU.moa&&isFinite(P.mr)?' · '+f1(P.mr*k2m(+dv))+' MOA':''))+tile(fu(P.es),'average group size')+tile(isFinite(P.px)?fu(Math.hypot(P.px,P.py)):'—',isFinite(P.px)?'average impact: '+poiU(P.px,P.py):'average impact')
+    :'<p class="status">No groups match these filters yet.</p>';
+  renderH2H();renderOverlay(gs);drawTrend(gs);renderSight();renderWind(gs);renderBuilds()}
+/* ----- head to head ----- */
+function renderH2H(){const kind=$('#h-kind').value,key=kind==='arrow'?'arrowId':'bowId',nk=kind==='arrow'?'arrowName':'bowName',col=kind==='arrow'?arrowColor:bowColor;
+  const gs=atDist(base(kind)),items={};gs.forEach(g=>{const id=g[key]||'';(items[id]=items[id]||{id,name:g[nk]||(kind==='arrow'?'No arrow set':'No bow set'),gs:[],n:0}).gs.push(g);items[id].n+=g.shots.length});
+  const list=Object.values(items).sort((a,b)=>b.n-a.n),o=$('#h-out'),selA=$('#h-a'),selB=$('#h-b');
+  const fill=(el,def)=>{const v=el.value;el.innerHTML=list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');el.value=list.some(x=>x.id===v)?v:def};
+  fill(selA,list[0]&&list[0].id);fill(selB,list[1]&&list[1].id);if(selA.value===selB.value&&list.length>1)selB.value=list.find(x=>x.id!==selA.value).id;
+  const where=SU.moa?'across all distances':'at '+$('#s-dist').value+' yd';
+  if(list.length<2){o.innerHTML=`<p class="status">To compare, shoot at least two different ${kind==='arrow'?'arrow builds':'bows'} ${esc(where)}. Groups only count if their ${kind==='arrow'?'arrow build':'bow'} is set.</p>`;return}
+  const A=items[selA.value],B=items[selB.value];if(!A||!B||A===B){o.innerHTML='<p class="status">Pick two different ones to compare.</p>';return}
+  const pa=pool(A.gs),pb=pool(B.gs);
+  if(!(pa.r.length>=2&&pb.r.length>=2)){o.innerHTML='<p class="status">Each needs at least one group of two or more arrows.</p>';return}
+  const mx=Math.max(pa.mr+(pa.se||0),pb.mr+(pb.se||0))*1.1;
+  const bar=(x,p)=>`<div class="hbar"><div class="hname"><i style="background:${col(x.id)}"></i>${esc(x.name)}</div><div class="htrack"><div class="hfill" style="width:${(p.mr/mx*100).toFixed(1)}%;background:${col(x.id)}"></div>${isFinite(p.se)?`<div class="herr" style="left:${((p.mr-p.se)/mx*100).toFixed(1)}%;width:${(2*p.se/mx*100).toFixed(1)}%"></div>`:''}</div><div class="hval">${fu(p.mr)}<small>${p.n} arrows · ${p.groups} groups</small></div></div>`;
+  const [w,l,pw,pl]=pa.mr<=pb.mr?[A,B,pa,pb]:[B,A,pb,pa],pct=(1-pw.mr/pl.mr)*100;
+  const va=pa.sd**2/pa.r.length,vb=pb.sd**2/pb.r.length,t=(pa.mr-pb.mr)/Math.sqrt(va+vb),df=(va+vb)**2/((va*va)/(pa.r.length-1)+(vb*vb)/(pb.r.length-1)),p=pT(t,df);
+  const sdp=Math.sqrt((pa.sd**2+pb.sd**2)/2),need=Math.ceil(2*((1.96+0.84)*sdp/Math.abs(pa.mr-pb.mr))**2),more=Math.max(0,need-Math.min(pa.r.length,pb.r.length));
+  const verdict=pct<3?`<b>${esc(A.name)}</b> and <b>${esc(B.name)}</b> group about the same ${esc(where)}.`:`<b>${esc(w.name)}</b> groups <b>${pct.toFixed(0)}% tighter</b> than ${esc(l.name)} ${esc(where)}.`;
+  const conf=pct<3?'':p<0.05?'That’s very likely a real difference, not luck.':p<0.2?`Probably real, but not certain yet. About ${more} more arrows with each would settle it.`:more>400?`They’re so close it would take hundreds more arrows to tell them apart.`:`Too close to call with this many arrows. About ${more} more arrows with each would settle it.`;
+  const dy=pa.py-pb.py,dx=pa.px-pb.px,imp=Math.hypot(dx,dy)>=(SU.moa?0.25:0.3)?`They also hit in different places: <b>${esc(A.name)}</b> lands ${f1(Math.abs(dy))}${UN()} ${dy>=0?'higher':'lower'} and ${f1(Math.abs(dx))}${UN()} ${dx>=0?'right':'left'} of ${esc(B.name)}, so check your sight when switching.`:'Both hit in about the same place.';
+  o.innerHTML=`<p class="verdict">${verdict} ${conf}</p>${bar(A,pa)}${bar(B,pb)}<p class="note">${imp} Bars show mean radius (shorter is tighter); the dark band is the margin of error.</p>`}
+['#h-kind','#h-a','#h-b'].forEach(s=>$(s).addEventListener('change',renderH2H));
+/* ----- arrow plot ----- */
+function renderOverlay(gs){const sc=g=>g.shots.map(p=>[p[0]*fac(g),p[1]*fac(g)]);let ext=1;gs.forEach(g=>sc(g).forEach(p=>ext=Math.max(ext,Math.abs(p[0]),Math.abs(p[1]))));ext=Math.ceil(ext+.3);
+  const step=ext>12?Math.ceil(ext/8):1,V=400,c=V/2,k=(V/2-14)/ext;
   let svg=`<svg viewBox="0 0 ${V} ${V}" role="img" aria-label="All arrows relative to aim point"><rect width="${V}" height="${V}" rx="12" fill="var(--bg)"/>`;
-  for(let r=1;r<=ext;r++)svg+=`<circle cx="${c}" cy="${c}" r="${r*k}" fill="none" stroke="var(--line)"/>`;
+  for(let r=step;r<=ext;r+=step)svg+=`<circle cx="${c}" cy="${c}" r="${r*k}" fill="none" stroke="var(--line)"/>`;
   svg+=`<path d="M${c} 8V${V-8}M8 ${c}H${V-8}" stroke="var(--line)"/><circle cx="${c}" cy="${c}" r="5" fill="#ffc62e" stroke="#000" stroke-width="1"/>`;
   const byA={};gs.forEach(g=>{(byA[g.arrowId]=byA[g.arrowId]||{name:arrowName(g),gs:[]}).gs.push(g)});
-  for(const id in byA){const col=arrowColor(id);byA[id].gs.forEach(g=>g.shots.forEach(p=>svg+=`<circle cx="${c+p[0]*k}" cy="${c-p[1]*k}" r="4" fill="${col}" fill-opacity=".75"/>`))}
-  for(const id in byA){const col=arrowColor(id),q=pool(byA[id].gs),x=c+q.px*k,y=c-q.py*k;svg+=`<path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="${col}" stroke-width="3.5"/>`}
-  svg+=`<text x="${c+k+3}" y="${c-4}" font-size="12" fill="var(--mut)">1″</text></svg>`;$('#ovl').innerHTML=gs.length?svg:'<p class="status">No groups match these filters.</p>';
-  const lg=Object.keys(byA).map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(byA[id].name)}</span>`).join('');$('#lg1').innerHTML=lg;$('#lg2').innerHTML=lg;
-  /* table */
-  const cells={};gs.forEach(g=>{const kk=g.arrowId+'|'+g.dist;(cells[kk]=cells[kk]||{name:arrowName(g),d:g.dist,gs:[]}).gs.push(g)});
-  const rows=Object.values(cells).sort((a,b)=>a.name.localeCompare(b.name)||a.d-b.d);
-  $('#tbl').innerHTML=`<thead><tr><th>Arrow build</th><th class="n">Distance</th><th class="n">Groups</th><th class="n">Arrows</th><th class="n">Avg group</th><th class="n">Mean radius</th><th class="n">MR (MOA)</th><th>Avg POI</th></tr></thead><tbody>`+
-    (rows.length?rows.map(r=>{const q=pool(r.gs);return`<tr><td>${esc(r.name)}</td><td class="n">${esc(r.d)} yd</td><td class="n">${q.groups}</td><td class="n">${q.n}</td><td class="n">${f1(q.es)}″</td><td class="n">${f1(q.mr)}″${isFinite(q.se)?' ± '+f1(q.se):''}</td><td class="n">${f1(moa(q.mr,r.d))}</td><td>${esc(isFinite(q.px)?poi(q.px,q.py):'—')}</td></tr>`}).join(''):'<tr><td colspan="8">No data yet.</td></tr>')+'</tbody>';
-  const wb=[['Calm (0–4 mph)',0,5],['Light (5–9 mph)',5,10],['Moderate (10–14 mph)',10,15],['Strong (15+ mph)',15,1e9]];
-  const wr=wb.map(([l,a,b])=>[l,pool(gs.filter(g=>g.wind!=null&&g.wind>=a&&g.wind<b))]).filter(x=>x[1].groups);const nw=gs.filter(g=>g.wind==null).length;
-  $('#tblw').innerHTML=`<thead><tr><th>Wind</th><th class="n">Groups</th><th class="n">Arrows</th><th class="n">Mean radius</th><th class="n">MR (MOA)</th><th>Avg POI</th></tr></thead><tbody>`+(wr.length?wr.map(([l,q])=>{const dd=gs.length?dAvg:0;return`<tr><td>${l}</td><td class="n">${q.groups}</td><td class="n">${q.n}</td><td class="n">${f1(q.mr)}″</td><td class="n">${f1(moa(q.mr,dd))}</td><td>${esc(isFinite(q.px)?poi(q.px,q.py):'—')}</td></tr>`}).join(''):'<tr><td colspan="6">Log wind speed with your groups to see this.</td></tr>')+'</tbody>'+(nw?`<caption style="caption-side:bottom;text-align:left" class="note">${nw} group(s) without wind logged are left out. MOA here uses the average distance of the filtered groups.</caption>`:'');
-  drawMRD(gs)}
+  for(const id in byA){const col=arrowColor(id);byA[id].gs.forEach(g=>sc(g).forEach(p=>svg+=`<circle cx="${(c+p[0]*k).toFixed(1)}" cy="${(c-p[1]*k).toFixed(1)}" r="4" fill="${col}" fill-opacity=".75"/>`))}
+  for(const id in byA){const col=arrowColor(id),q=pool(byA[id].gs),x=c+q.px*k,y=c-q.py*k;svg+=`<path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="#fff" stroke-width="6"/><path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="${col}" stroke-width="3.5"/>`}
+  svg+=`<text x="${c+step*k+3}" y="${c-4}" font-size="12" fill="var(--mut)">${step}${SU.moa?' MOA':'″'}</text></svg>`;
+  $('#ovl').innerHTML=gs.length?svg:'<p class="status">No groups match these filters.</p>';
+  $('#lg1').innerHTML=Object.keys(byA).map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(byA[id].name)}</span>`).join('');
+  $('#ovlNote').textContent=`Dots are arrows; crosses are each build’s average impact. Rings every ${SU.moa?step+' MOA':step>1?step+' inches':'inch'} from the aim point.`}
+/* ----- progress over time ----- */
+let trendGs=[];const trendEl=$('#trend');
+function drawTrend(gs){trendGs=gs;const pts=gs.map(g=>{const s=gstats(g.shots);return s.n>=2?{t:g.ts,v:s.mr*k2m(+g.dist),id:g.arrowId,name:arrowName(g)}:null}).filter(p=>p&&isFinite(p.v)).sort((a,b)=>a.t-b.t);
+  const out=$('#trendOut');if(pts.length<2){trendEl.innerHTML='';out.textContent='Shoot a few more groups to see a trend.';$('#lg3').innerHTML='';return}
+  const W=trendEl.clientWidth||600,H=trendEl.clientHeight||240,L=44,R=16,T=12,B=30,t0=pts[0].t,t1=pts[pts.length-1].t,span=Math.max(t1-t0,864e5),ymax=Math.max(...pts.map(p=>p.v))*1.12;
+  const X=t=>L+(t-t0)/span*(W-L-R),Y=v=>H-B-v/ymax*(H-T-B);
+  const n=pts.length,mt=pts.reduce((s,p)=>s+(p.t-t0),0)/n,mv=pts.reduce((s,p)=>s+p.v,0)/n;let sxy=0,sxx=0;pts.forEach(p=>{sxy+=(p.t-t0-mt)*(p.v-mv);sxx+=(p.t-t0-mt)**2});
+  const b=sxx?sxy/sxx:0,a=mv-b*mt,v0=a,v1=a+b*(t1-t0);
+  const step=ymax>6?2:ymax>3?1:ymax>1.5?.5:.25;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Group size over time">`;
+  for(let v=0;v<=ymax;v+=step)s+=`<path d="M${L} ${Y(v).toFixed(1)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(2)}</text>`;
+  const fmt=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'});
+  [[t0,'start'],[t1,'end']].concat(W>480?[[t0+span/2,'middle']]:[]).forEach(([t,an])=>s+=`<text x="${X(t).toFixed(1)}" y="${H-10}" text-anchor="${an}" font-size="12" fill="var(--mut)">${fmt(t)}</text>`);
+  s+=`<text x="${L-6}" y="${T+2}" text-anchor="end" font-size="11" fill="var(--mut)">MOA</text>`;
+  pts.forEach(p=>s+=`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4.5" fill="${arrowColor(p.id)}" fill-opacity=".8"/>`);
+  if(n>=4)s+=`<path d="M${X(t0)} ${Y(v0).toFixed(1)}L${X(t1)} ${Y(v1).toFixed(1)}" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  trendEl.innerHTML=s+'</svg>';const ids={};pts.forEach(p=>ids[p.id]=p.name);$('#lg3').innerHTML=Object.keys(ids).map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(ids[id])}</span>`).join('');
+  if(n<4||t1-t0<2*864e5){out.textContent='Not enough history yet for a trend. Keep logging groups over a few sessions.';return}
+  const ch=v0>0?(v1/v0-1)*100:0;out.innerHTML=Math.abs(ch)<5?`Holding steady from ${esc(fmt(t0))} to ${esc(fmt(t1))}.`:`Your groups have <b>${ch<0?'tightened':'opened up'} about ${Math.abs(ch).toFixed(0)}%</b> from ${esc(fmt(t0))} to ${esc(fmt(t1))}.`}
+/* ----- sight check ----- */
+function renderSight(){const gs=base(),builds=new Set(gs.map(g=>g.arrowId)),bows=new Set(gs.map(g=>g.bowId));
+  $('#sightNote').textContent=builds.size>1||bows.size>1?'Showing more than one '+(builds.size>1?'arrow build':'bow')+'. Pick one bow and one arrow build in the filters above for an accurate sight check; different setups can hit at different heights.':'Average impact at each distance, measured from your aim point.';
+  const by={};gs.forEach(g=>{(by[g.dist]=by[g.dist]||[]).push(g)});const dsx=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  const el=$('#sight');if(!dsx.length){el.innerHTML='<tbody><tr><td>No groups yet.</td></tr></tbody>';return}
+  const sig=(m,se)=>Math.abs(m)>0.5&&(!isFinite(se)||Math.abs(m)>2*se)&&isFinite(se);
+  el.innerHTML='<thead><tr><th>Range</th><th>Up / down</th><th>Left / right</th><th>Fix</th></tr></thead><tbody>'+dsx.map(d=>{const p=pool(by[d],true),tips=[];
+    if(sig(p.py,p.sey))tips.push(`Pin ${p.py<0?'down':'up'}`);if(sig(p.px,p.sex))tips.push(`Sight ${p.px<0?'left':'right'}`);
+    const fmt=(m,se,pos,neg)=>isFinite(m)?`${f1(Math.abs(m))}″ ${m>=0?pos:neg}${isFinite(se)?' <small>± '+f1(se)+'</small>':''}`:'—';
+    return`<tr><td>${esc(d)} yd<small>${p.groups} groups</small></td><td>${fmt(p.py,p.sey,'high','low')}</td><td>${fmt(p.px,p.sex,'right','left')}</td><td>${tips.length?'<b>'+tips.join(', ')+'</b>':(p.groups<3?'<span class="status">Need 3+ groups</span>':'Good')}</td></tr>`}).join('')+'</tbody>'}
+/* ----- wind ----- */
+const xSign=w=>!w?null:/^Left to right/.test(w)||w==='Left'||w==='Left quartering'?(/quartering/i.test(w)?0.7:1):/^Right to left/.test(w)||w==='Right'||w==='Right quartering'?(/quartering/i.test(w)?-0.7:-1):/Head|Tail/.test(w)?0:null;
+function renderWind(gs){const el=$('#windOut'),rows=[];
+  const cls=gs.map(g=>{const sg=xSign(g.wdir),w=+g.wind;const calm=g.wind!=null&&w<4;const s=gstats(g.shots);return{g,x:s.cx*fac(g),cross:calm?0:sg==null?null:sg*w,bucket:calm||sg===0?'none':sg>0?'lr':sg<0?'rl':null}});
+  const grp=b=>cls.filter(c=>c.bucket===b),mean=a=>a.reduce((s,c)=>s+c.x,0)/a.length;
+  const B=[['lr','Left-to-right wind'],['none','Calm or head/tail wind'],['rl','Right-to-left wind']].map(([k,l])=>{const a=grp(k);return{k,l,n:a.length,m:a.length?mean(a):NaN}});
+  const shown=B.filter(b=>b.n);
+  if(!shown.length){el.innerHTML='<p class="status">Log wind with your groups (it fills in automatically with a location set) to see how it moves your arrows.</p>';return}
+  const mx=Math.max(1,...shown.map(b=>Math.abs(b.m)))*1.25;
+  let h='<p class="note" style="margin-top:0">Average left/right position of your groups, by wind direction:</p><div class="wstrip">';
+  B.forEach(b=>{h+=`<div class="wrow"><div class="wl">${b.l}<small>${b.n} group${b.n===1?'':'s'}</small></div><div class="wtrack"><span class="wmid"></span>${b.n?`<span class="wdot" style="left:${(50+b.m/mx*50).toFixed(1)}%"></span>`:''}</div><div class="wv">${b.n?f1(Math.abs(b.m))+UN()+' '+(b.m>=0?'R':'L'):'—'}</div></div>`});
+  h+='</div>';
+  const xs=cls.filter(c=>c.cross!=null),withX=xs.filter(c=>c.cross!==0);
+  if(xs.length>=5&&withX.length>=3){const n=xs.length,mx2=xs.reduce((s,c)=>s+c.cross,0)/n,my=xs.reduce((s,c)=>s+c.x,0)/n;let sxy=0,sxx=0;xs.forEach(c=>{sxy+=(c.cross-mx2)*(c.x-my);sxx+=(c.cross-mx2)**2});const slope=sxx?sxy/sxx:0;
+    h+=`<p class="verdict">Each 5 mph of full crosswind moves your groups about <b>${f1(Math.abs(slope*5))}${UN()}</b>${SU.moa?'':' at '+esc($('#s-dist').value)+' yd'}${slope*5<0?' (against the wind?)':' downwind'}.</p>`}
+  else h+='<p class="note">Log a few more groups in a crosswind to estimate drift per mph.</p>';
+  const wb=[['Calm (0–4 mph)',0,4],['Light (4–9 mph)',4,10],['Moderate (10–14 mph)',10,15],['Strong (15+ mph)',15,1e9]];
+  const wr=wb.map(([l,a,b])=>[l,pool(gs.filter(g=>g.wind!=null&&g.wind>=a&&g.wind<b))]).filter(x=>x[1].groups);
+  if(wr.length)h+='<div class="scroll"><table><thead><tr><th>Wind speed</th><th class="n">Groups</th><th class="n">Mean radius</th></tr></thead><tbody>'+wr.map(([l,q])=>`<tr><td>${l}</td><td class="n">${q.groups}</td><td class="n">${fu(q.mr)}</td></tr>`).join('')+'</tbody></table></div>';
+  el.innerHTML=h}
+/* ----- builds by distance ----- */
 let mrdGs=[];const mrd=$('#mrd');
-function drawMRD(gs){mrdGs=gs;const W=mrd.clientWidth||600,H=mrd.clientHeight||300,sm=W<520;
+function renderBuilds(){const gs=base('arrow').filter(g=>!$('#s-arrow').value||g.arrowId===$('#s-arrow').value);drawMRD(gs);
+  const bs={},dsx=[...new Set(gs.map(g=>+g.dist))].filter(isFinite).sort((a,b)=>a-b);gs.forEach(g=>{(bs[g.arrowId]=bs[g.arrowId]||{name:arrowName(g),n:0}).n+=g.shots.length});
+  const ids=Object.keys(bs).sort((a,b)=>bs[b].n-bs[a].n),el=$('#tbl');
+  if(!ids.length){el.innerHTML='';return}
+  el.innerHTML='<thead><tr><th>Distance</th>'+ids.map(id=>`<th class="n"><i class="dotk" style="background:${arrowColor(id)}"></i>${esc(bs[id].name)}</th>`).join('')+'</tr></thead><tbody>'+dsx.map(d=>{
+    const cells=ids.map(id=>{const q=pool(gs.filter(g=>g.arrowId===id&&+g.dist===d),true);return q.r.length?{q,m:q.mr*k2m(d)}:null}),best=Math.min(...cells.filter(Boolean).map(c=>c.m));
+    return`<tr><td>${esc(d)} yd</td>`+cells.map(c=>c?`<td class="n">${c.m===best&&cells.filter(Boolean).length>1?'<b>':''}${f1(c.q.mr)}″${c.m===best&&cells.filter(Boolean).length>1?'</b>':''}<small>${c.m.toFixed(2)} MOA · ${c.q.n}</small></td>`:'<td class="n">—</td>').join('')+'</tr>'}).join('')+'</tbody>';
+  $('#lg2').innerHTML=ids.map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(bs[id].name)}</span>`).join('')}
+function drawMRD(gs){mrdGs=gs;const W=mrd.clientWidth||600,H=mrd.clientHeight||230,sm=W<520;
   const series={};gs.forEach(g=>{(series[g.arrowId]=series[g.arrowId]||{name:arrowName(g),by:{}});(series[g.arrowId].by[g.dist]=series[g.arrowId].by[g.dist]||[]).push(g)});
   const ds=[...new Set(gs.map(g=>+g.dist))].filter(isFinite).sort((a,b)=>a-b);const pts=[];
-  for(const id in series)for(const d in series[id].by){const q=pool(series[id].by[d]);if(isFinite(q.mr))pts.push({id,d:+d,mr:q.mr,se:isFinite(q.se)?q.se:0})}
+  for(const id in series)for(const d in series[id].by){const q=pool(series[id].by[d],true);if(isFinite(q.mr))pts.push({id,d:+d,mr:q.mr,se:isFinite(q.se)?q.se:0})}
   if(!pts.length){mrd.innerHTML='<p class="status">Shoot groups of 2+ arrows to see this chart.</p>';return}
-  const L=40,R=14,T=14,B=34,x0=Math.min(...ds),x1=Math.max(...ds),ymax=Math.max(...pts.map(p=>p.mr+p.se))*1.15||1;
+  const L=44,R=30,T=14,B=30,x0=Math.min(...ds),x1=Math.max(...ds),ymax=Math.max(...pts.map(p=>p.mr+p.se))*1.15||1;
   const X=d=>x1===x0?(L+W-R)/2:L+(d-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-v/ymax*(H-T-B);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mean radius by distance">`;const step=ymax>4?1:ymax>2?.5:.25;
   for(let v=0;v<=ymax;v+=step)s+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(2)}″</text>`;
-  ds.forEach((d,i)=>{if(!sm||i%Math.ceil(ds.length/5)===0||i===ds.length-1)s+=`<text x="${X(d)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mut)">${d} yd</text>`});
+  ds.forEach((d,i)=>{if(!sm||i%Math.ceil(ds.length/5)===0||i===ds.length-1)s+=`<text x="${X(d)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mut)">${d} yd</text>`});
   for(const id in series){const col=arrowColor(id),p=pts.filter(q=>q.id===id).sort((a,b)=>a.d-b.d);
     if(p.length>1)s+=`<path d="${p.map((q,i)=>(i?'L':'M')+X(q.d)+' '+Y(q.mr)).join('')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
     p.forEach(q=>s+=`<path d="M${X(q.d)} ${Y(q.mr+q.se)}V${Y(Math.max(0,q.mr-q.se))}" stroke="${col}" stroke-width="1.5"/><circle cx="${X(q.d)}" cy="${Y(q.mr)}" r="5" fill="${col}"/>`)}
   mrd.innerHTML=s+'</svg>'}
-const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawMRD(mrdGs)});mro.observe(mrd);
-['#s-bow','#s-arrow','#s-dist','#s-pos'].forEach(s=>$(s).onchange=renderStats);
+const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawMRD(mrdGs);drawTrend(trendGs)}});mro.observe(mrd);mro.observe(trendEl);
+$('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
 
 /* ---------- render + routing ---------- */
 function fillSel(el,arr,none,keep){const v=el.value||keep||'';el.innerHTML=`<option value="">${none}</option>`+arr.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
