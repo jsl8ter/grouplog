@@ -80,6 +80,11 @@ td small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
 .wtrack{position:relative;height:22px;background:var(--bg);border-radius:11px}.wmid{position:absolute;left:50%;top:3px;bottom:3px;width:2px;background:var(--line)}
 .wdot{position:absolute;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
 .sight td,.sight th{padding:8px 4px}.sight td:first-child{white-space:nowrap}
+.grid>.full{grid-column:1/-1}
+input[type=datetime-local],input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;text-align:left;height:46px;line-height:24px}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+select{text-overflow:ellipsis}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:50;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
@@ -119,7 +124,7 @@ td small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
       <div class="card">
         <h3>Shot details</h3>
         <div class="grid">
-          <label>Date &amp; time<input id="f-ts" type="datetime-local"></label>
+          <label class="full">Date &amp; time<input id="f-ts" type="datetime-local"></label>
           <label>Distance (yd)<input id="f-dist" type="number" inputmode="decimal" min="1" value="20"></label>
           <label>Target<select id="f-tgt"></select></label>
           <label id="f-cw-l" hidden>Face width (in)<input id="f-cw" type="number" inputmode="decimal" value="16"></label>
@@ -215,7 +220,7 @@ td small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
 <script>
 {
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TGT=[{id:'bhr',name:'Morrell Big High Roller (16″ face)',w:16},{id:'hr',name:'Morrell High Roller (13″ face)',w:13},{id:'custom',name:'Other square face',w:0}];
+const TGT=[{id:'bhr',name:'Big High Roller',old:'Morrell Big High Roller (16″ face)',w:16},{id:'hr',name:'High Roller',old:'Morrell High Roller (13″ face)',w:13},{id:'custom',name:'Other square face',w:0}];
 const COL=['#cf2a31','#2459a8','#d99a00','#2a9d8f','#7b4fb5','#555'];
 const S={bows:[],arrows:[],groups:[]};
 const cur={work:null,px:null,src:null,off:null,srcFace:0,sel:null,editId:null,editRec:null,photoDirty:false,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
@@ -570,7 +575,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
 function setSel(id,v){const el=$(id);v=v==null?'':String(v);if(v&&![...el.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.value=o.text=v;el.appendChild(o)}el.value=v}
 async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;clearPhoto();cur.editId=id;cur.editRec=g;cur.legacyImg=null;
   $('#editBar').hidden=false;$('#editL').textContent='Editing group from '+new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});$('#markTitle').textContent='Edit group';$('#save').textContent='Save changes';$('#saveMsg').textContent='';
-  $('#f-ts').value=toLocal(new Date(g.ts));setV('#f-dist',g.dist);const tg=g.tgtId||(TGT.find(t=>t.name===g.target)||{id:'custom'}).id;$('#f-tgt').value=tg;$('#f-cw-l').hidden=tg!=='custom';if(tg==='custom')setV('#f-cw',g.faceW);
+  $('#f-ts').value=toLocal(new Date(g.ts));setV('#f-dist',g.dist);const tg=g.tgtId||(TGT.find(t=>t.name===g.target||t.old===g.target)||{id:'custom'}).id;$('#f-tgt').value=tg;$('#f-cw-l').hidden=tg!=='custom';if(tg==='custom')setV('#f-cw',g.faceW);
   setSel('#f-face',g.face);
   for(const[k,idk,nk]of[['#f-bow','bowId','bowName'],['#f-arrow','arrowId','arrowName']]){const el=$(k);if(g[idk]&&![...el.options].some(o=>o.value===g[idk])){const o=document.createElement('option');o.value=g[idk];o.text=(g[nk]||'Deleted item')+' (deleted)';el.appendChild(o)}el.value=g[idk]||''}
   setSel('#f-pos',g.pos);setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
@@ -770,7 +775,7 @@ $('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','
 
 /* ---------- render + routing ---------- */
 function fillSel(el,arr,none,keep){const v=el.value||keep||'';el.innerHTML=`<option value="">${none}</option>`+arr.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
-function renderAll(){$('#status').textContent=storeNote||(S.groups.length+' group'+(S.groups.length===1?'':'s')+' saved on this device.'+(S.groups.length>=5&&!bakRecent()?' Make a backup from the Log tab.':''));fillSel($('#f-bow'),S.bows,'— add bows in Gear —',lastVals['f-bow']);fillSel($('#f-arrow'),S.arrows,'— add arrows in Gear —',lastVals['f-arrow']);
+function renderAll(){$('#status').textContent=storeNote||(S.groups.length+' group'+(S.groups.length===1?'':'s')+' saved on this device.'+(S.groups.length>=5&&!bakRecent()?' Make a backup from the Log tab.':''));fillSel($('#f-bow'),S.bows,'Set up in Gear',lastVals['f-bow']);fillSel($('#f-arrow'),S.arrows,'Set up in Gear',lastVals['f-arrow']);
   gearList($('#aList'),'arrows',$('#af'),x=>joinD([[x.spine,''],[x.len,'″'],[x.point,' gr point'],[x.total,' gr total'],[x.foc,'% FOC'],[x.fletch,''],[x.notes,'']]));
   gearList($('#bList'),'bows',$('#bf'),x=>joinD([[x.dw,' lb'],[x.dl,'″ draw'],[x.notes,'']]));
   const v=curView();if(v==='log')renderLog();else if(v==='stats')renderStats()}
