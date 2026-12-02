@@ -12,7 +12,7 @@
    PICTURE: the photo being marked, then the straightened face with the group drawn on it.
    COLOUR and TYPE: red foam header band, white card ground, yellow aim marks; Barlow Condensed numbers, Barlow text.
    LAYOUT: one column on phones; photo beside results above 900px; tabs in the red band. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#131417);--card:light-dark(#fff,#1c1e22);--ink:light-dark(#17181b,#ecebe7);--mut:light-dark(#5b5e64,#a3a6ac);--line:light-dark(#dedbd4,#33363c);--red:#cf2a31;--redd:light-dark(#b01f26,#e2454b);--yel:#ffc62e;--blue:light-dark(#2459a8,#6ea0ec)}
+:root{--c-orange:#ff7a14;--c-white:#f2f2f2;--c-yellow:#f5d726;--c-green:#3cc85a;--c-chartreuse:#b9ee28;--c-pink:#ff3caa;--c-red:#e02630;--c-blue:#2a6ee6;--c-purple:#9640c8;--c-black:#202020;color-scheme:light dark;--bg:light-dark(#f4f3f0,#131417);--card:light-dark(#fff,#1c1e22);--ink:light-dark(#17181b,#ecebe7);--mut:light-dark(#5b5e64,#a3a6ac);--line:light-dark(#dedbd4,#33363c);--red:#cf2a31;--redd:light-dark(#b01f26,#e2454b);--yel:#ffc62e;--blue:light-dark(#2459a8,#6ea0ec)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;background:var(--red)}
@@ -87,6 +87,13 @@ select{text-overflow:ellipsis}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:50;pointer-events:none}
 .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
 .found{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.found h4{margin:0 0 6px;font:700 17px 'Barlow Condensed',Barlow,sans-serif}.found p{margin:6px 0}
+.shotpad{margin:4px 0 16px}.padhead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;font-weight:600;color:var(--mut)}.padhead b{font-size:34px;color:var(--ink);min-width:1.5ch}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:330px}.pad button{min-height:50px;font:600 22px 'Barlow Condensed',Barlow,sans-serif;border-radius:12px}.pad button[data-k=c],.pad button[data-k=b]{font:600 16px Barlow,sans-serif;color:var(--mut)}
+.pad button:active{background:var(--ink);color:var(--bg)}
+.grid .slot{grid-column:1/-1}.slot .sl{display:flex;gap:6px;align-items:center}.slot select{flex:1 1 auto}.slot input{flex:0 0 5.2em;width:5.2em}.slot em{font-style:normal;color:var(--mut);font-size:13px;flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{min-height:36px;padding:4px 10px;font-size:14px;border-radius:18px;display:inline-flex;align-items:center;gap:6px;text-transform:capitalize}.chip i{width:14px;height:14px;border-radius:50%;border:1px solid #888}.chip[aria-pressed=true]{border-color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;background:var(--bg);border-radius:12px;padding:10px}.calc .stat{border-left-color:var(--red)}
+.ptype{margin:10px 0 2px;font:700 15px Barlow,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:0}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
@@ -127,6 +134,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
       </div>
       <div class="card">
         <h3>Shot details</h3>
+        <div class="shotpad"><div class="padhead"><span>Arrows shot</span><b id="shotN" class="num">—</b><span class="status" id="shotNote"></span></div>
+          <div class="pad" role="group" aria-label="Arrows shot"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="c">Clear</button><button type="button" data-k="0">0</button><button type="button" data-k="b" aria-label="Delete last digit">⌫</button></div></div>
         <div class="grid">
           <label class="full">Date &amp; time<input id="f-ts" type="datetime-local"></label>
           <label>Distance (yd)<input id="f-dist" type="number" inputmode="decimal" min="1" value="20"></label>
@@ -201,14 +210,41 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   <div class="two">
     <div class="card"><h2>Arrow builds</h2>
       <form id="af" class="grid">
-        <label>Name<input name="name" required placeholder="e.g. RIP TKO 300, 125 gr"></label>
-        <label>Shaft / spine<input name="spine"></label><label>Length (in)<input name="len" inputmode="decimal"></label>
-        <label>Point (gr)<input name="point" inputmode="decimal"></label><label>Total weight (gr)<input name="total" inputmode="decimal"></label>
-        <label>FOC (%)<input name="foc" inputmode="decimal"></label><label>Fletching<input name="fletch"></label>
-        <label>Notes<input name="notes"></label>
-        <div class="row"><button class="pri">Save arrow</button><button type="reset">Clear</button></div>
+        <label class="full">Name<input name="name" required placeholder="e.g. RIP TKO 300, 125 gr"></label>
+        <label class="slot">Shaft<span class="sl"><select name="shaftId" data-type="shaft"></select><input name="shaftGr" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Shaft weight"><em>gpi</em></span></label>
+        <label>Cut length, carbon to carbon (in)<input name="len" type="number" step="0.125" min="10" inputmode="decimal"></label>
+        <label class="slot">Insert<span class="sl"><select name="insertId" data-type="insert"></select><input name="insertGr" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Insert weight"><em>gr</em></span></label>
+        <label class="slot">Outsert / half-out<span class="sl"><select name="outsertId" data-type="outsert"></select><input name="outsertGr" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Outsert / half-out weight"><em>gr</em></span></label>
+        <label class="slot">Point / broadhead<span class="sl"><select name="pointId" data-type="point"></select><input name="pointGr" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Point / broadhead weight"><em>gr</em></span></label>
+        <label class="slot">Vanes (each)<span class="sl"><select name="vaneId" data-type="vane"></select><input name="vaneGr" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Vanes (each) weight"><em>gr</em></span><span class="sl" style="margin-top:6px"><select name="vaneN" aria-label="Number of vanes"><option>3</option><option>4</option><option>2</option><option>6</option></select><em>vanes</em></span></label>
+        <label class="slot">Nock<span class="sl"><select name="nockId" data-type="nock"></select><input name="nockGr" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Nock weight"><em>gr</em></span></label>
+        <label class="slot">Wrap<span class="sl"><select name="wrapId" data-type="wrap"></select><input name="wrapGr" type="number" step="0.1" min="0" inputmode="decimal" aria-label="Wrap weight"><em>gr</em></span></label>
+        <label>Other weight (gr)<input name="otherGr" type="number" step="0.1" min="0" inputmode="decimal" placeholder="glue, collars…"></label>
+        <label>Measured weight (gr)<input name="measured" type="number" step="0.1" min="0" inputmode="decimal" placeholder="from your scale"></label>
+        <div class="full"><div class="status">Vane colors</div><div class="chips"><button type="button" class="chip" data-g="vane" data-c="orange" aria-pressed="false"><i style="background:var(--c-orange)"></i>orange</button><button type="button" class="chip" data-g="vane" data-c="white" aria-pressed="false"><i style="background:var(--c-white)"></i>white</button><button type="button" class="chip" data-g="vane" data-c="yellow" aria-pressed="false"><i style="background:var(--c-yellow)"></i>yellow</button><button type="button" class="chip" data-g="vane" data-c="green" aria-pressed="false"><i style="background:var(--c-green)"></i>green</button><button type="button" class="chip" data-g="vane" data-c="chartreuse" aria-pressed="false"><i style="background:var(--c-chartreuse)"></i>chartreuse</button><button type="button" class="chip" data-g="vane" data-c="pink" aria-pressed="false"><i style="background:var(--c-pink)"></i>pink</button><button type="button" class="chip" data-g="vane" data-c="red" aria-pressed="false"><i style="background:var(--c-red)"></i>red</button><button type="button" class="chip" data-g="vane" data-c="blue" aria-pressed="false"><i style="background:var(--c-blue)"></i>blue</button><button type="button" class="chip" data-g="vane" data-c="purple" aria-pressed="false"><i style="background:var(--c-purple)"></i>purple</button><button type="button" class="chip" data-g="vane" data-c="black" aria-pressed="false"><i style="background:var(--c-black)"></i>black</button></div></div>
+        <div class="full"><div class="status">Nock color</div><div class="chips"><button type="button" class="chip" data-g="nock" data-c="orange" aria-pressed="false"><i style="background:var(--c-orange)"></i>orange</button><button type="button" class="chip" data-g="nock" data-c="white" aria-pressed="false"><i style="background:var(--c-white)"></i>white</button><button type="button" class="chip" data-g="nock" data-c="yellow" aria-pressed="false"><i style="background:var(--c-yellow)"></i>yellow</button><button type="button" class="chip" data-g="nock" data-c="green" aria-pressed="false"><i style="background:var(--c-green)"></i>green</button><button type="button" class="chip" data-g="nock" data-c="chartreuse" aria-pressed="false"><i style="background:var(--c-chartreuse)"></i>chartreuse</button><button type="button" class="chip" data-g="nock" data-c="pink" aria-pressed="false"><i style="background:var(--c-pink)"></i>pink</button><button type="button" class="chip" data-g="nock" data-c="red" aria-pressed="false"><i style="background:var(--c-red)"></i>red</button><button type="button" class="chip" data-g="nock" data-c="blue" aria-pressed="false"><i style="background:var(--c-blue)"></i>blue</button><button type="button" class="chip" data-g="nock" data-c="purple" aria-pressed="false"><i style="background:var(--c-purple)"></i>purple</button><button type="button" class="chip" data-g="nock" data-c="black" aria-pressed="false"><i style="background:var(--c-black)"></i>black</button></div><label class="chk" style="margin-top:4px"><input type="checkbox" name="lighted"> Lighted nock</label></div>
+        <div class="full calc" id="aCalc"></div>
+        <label class="full">Notes<input name="notes"></label>
+        <div class="row full"><button class="pri">Save arrow</button><button type="reset">Clear</button></div>
       </form>
       <div id="aList" style="margin-top:14px"></div></div>
+    <div class="card" id="pcard"><h2>Parts</h2>
+      <div class="row"><input id="p-q" placeholder="Search parts, e.g. blazer, axis 300, lighted" aria-label="Search parts" style="flex:1 1 170px" enterkeyhint="search"><button id="p-find" class="pri" type="button">Find part</button></div>
+      <div id="p-found"></div>
+      <details id="pAdd"><summary class="status" style="min-height:44px;display:flex;align-items:center">Add your own part</summary>
+      <form id="pf" class="grid" style="margin-top:6px">
+        <label>Type<select name="type"><option value="shaft">Shaft</option><option value="insert">Insert</option><option value="outsert">Outsert / half-out</option><option value="point">Point / broadhead</option><option value="vane">Vane</option><option value="nock">Nock</option><option value="wrap">Wrap</option><option value="other">Other</option></select></label>
+        <label class="full">Name<input name="name" required placeholder="e.g. Bohning Blazer 2&quot;"></label>
+        <label><span class="pw">Weight (gr)</span><input name="w" type="number" step="0.1" min="0" inputmode="decimal" required></label>
+        <label class="pv">Length (in)<input name="l" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label class="pv">Height (in)<input name="h" type="number" step="0.01" min="0" inputmode="decimal"></label>
+        <label class="ps">Outside diameter (in)<input name="od" type="number" step="0.001" min="0" inputmode="decimal"></label>
+        <label class="pc">Color<select name="color"><option value="">—</option><option>orange</option><option>white</option><option>yellow</option><option>green</option><option>chartreuse</option><option>pink</option><option>red</option><option>blue</option><option>purple</option><option>black</option></select></label>
+        <label class="pn chk"><input type="checkbox" name="lighted"> Lighted nock</label>
+        <label>On hand<input name="qty" type="number" min="0" step="1" inputmode="numeric" placeholder="count"></label>
+        <div class="row full"><button class="pri">Save part</button><button type="reset">Clear</button></div>
+      </form></details>
+      <div id="pList" style="margin-top:6px"></div></div>
     <div class="card" id="tcard"><h2>Targets</h2>
       <div class="row"><input id="t-q" placeholder="Brand and model, e.g. Block Vault 22" aria-label="Target brand and model" style="flex:1 1 170px" enterkeyhint="search"><button id="t-find" class="pri" type="button">Find my target</button></div>
       <div id="t-found"></div>
@@ -263,19 +299,19 @@ const catT=id=>{const c=CAT.find(c=>c.id===id);return c?{id:c.id,name:(c.brand==
 let tempT=null; /* target of a group being edited that is no longer in the list */
 const curT=()=>{const v=$('#f-tgt').value;return S.targets.find(t=>t.id===v)||(tempT&&tempT.id===v?tempT:null)||S.targets[0]||catT('bhr')};
 const COL=['#cf2a31','#2459a8','#d99a00','#2a9d8f','#7b4fb5','#555'];
-const S={bows:[],arrows:[],targets:[],groups:[]};
-const cur={refCorners:[],measure:null,work:null,px:null,src:null,off:null,srcFace:0,sel:null,editId:null,editRec:null,photoDirty:false,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
+const S={bows:[],arrows:[],targets:[],parts:[],groups:[]};
+const cur={autoAll:[],autoMode:false,refCorners:[],measure:null,work:null,px:null,src:null,off:null,srcFace:0,sel:null,editId:null,editRec:null,photoDirty:false,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
 
 /* ---------- storage: IndexedDB on this device ---------- */
 let idb=null,storeNote='';
 const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('grouplog',2);r.onupgradeneeded=()=>{const d=r.result,n=d.objectStoreNames;if(!n.contains('groups'))d.createObjectStore('groups',{keyPath:'id'});if(!n.contains('kv'))d.createObjectStore('kv');if(!n.contains('photos'))d.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))});
 const tx=(store,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(store,mode),rq=fn(t.objectStore(store));t.oncomplete=()=>res(rq&&rq.result);t.onerror=t.onabort=()=>rej(t.error||new Error('storage'))});
 async function initStore(){
-  try{idb=await idbOpen();S.groups=((await tx('groups','readonly',s=>s.getAll()))||[]).sort((a,b)=>b.ts-a.ts);const g=(await tx('kv','readonly',s=>s.get('gear')))||{};S.bows=g.bows||[];S.arrows=g.arrows||[];S.targets=g.targets&&g.targets.length?g.targets:[catT('bhr')];
+  try{idb=await idbOpen();S.groups=((await tx('groups','readonly',s=>s.getAll()))||[]).sort((a,b)=>b.ts-a.ts);const g=(await tx('kv','readonly',s=>s.get('gear')))||{};S.bows=g.bows||[];S.arrows=g.arrows||[];S.targets=g.targets&&g.targets.length?g.targets:[catT('bhr')];S.parts=g.parts||[];
     try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch{}}
   catch{idb=null;storeNote='This browser is blocking storage (private browsing?). Groups will be lost when you close the page.'}
   renderAll()}
-async function saveGear(){if(idb){try{await tx('kv','readwrite',s=>s.put({bows:S.bows,arrows:S.arrows,targets:S.targets},'gear'))}catch{alertMsg('Couldn’t save gear on this device.');return}}renderAll()}
+async function saveGear(){if(idb){try{await tx('kv','readwrite',s=>s.put({bows:S.bows,arrows:S.arrows,targets:S.targets,parts:S.parts},'gear'))}catch{alertMsg('Couldn’t save gear on this device.');return}}renderAll()}
 function alertMsg(m){storeNote=m;$('#status').textContent=m}
 async function share(name,text,type){const f=new File([text],name,{type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
@@ -392,21 +428,24 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   if(shafts.length){/* arrows in one photo are parallel: keep shafts near the dominant direction */
     const bins=new Float64Array(36);for(const q of shafts)bins[Math.floor(q.ang/10)%36]+=q.len;let bb=0;for(let i=1;i<36;i++){if(bins[i]+bins[(i+1)%36]+bins[(i+35)%36]>bins[bb]+bins[(bb+1)%36]+bins[(bb+35)%36])bb=i}
     const dom=bb*10+5;for(let i=shafts.length-1;i>=0;i--){let da=Math.abs(shafts[i].ang-dom)%360;if(da>180)da=360-da;if(da>28)shafts.splice(i,1)}}
+  const colSc=b=>{const cols=given&&given.colors;if(!cols||!cols.length||!b)return 0;let r=0,g=0,bl=0,n=0;const st=Math.max(2,Math.floor(b.px.length/400)*2);
+    for(let i=0;i<b.px.length;i+=st){const o=((b.px[i+1]+ry0)*W+b.px[i]+rx0)*4;r+=d[o];g+=d[o+1];bl+=d[o+2];n++}if(!n)return 0;r/=n;g/=n;bl/=n;
+    const dm=Math.min(...cols.map(c=>Math.hypot(c[0]-r,c[1]-g,c[2]-bl)));return Math.max(-30,40-dm*0.5)};
   const tips=[],kept=[];
   const segDist=(px,py,e)=>{const vx=e.ex-e.sx,vy=e.ey-e.sy,L2=vx*vx+vy*vy||1,t=Math.max(-0.25,Math.min(1,((px-e.sx)*vx+(py-e.sy)*vy)/L2));return Math.hypot(px-(e.sx+t*vx),py-(e.sy+t*vy))};
   for(const q of shafts.slice().sort((u,v)=>v.len-u.len)){/* one mark per shaft: skip ends on or beside a longer shaft already kept */
     if(!kept.some(e=>segDist(q.ex,q.ey,e)<0.3*ppi||Math.hypot(q.ex-e.ex,q.ey-e.ey)<0.6*ppi))kept.push(q)}
-  for(const e of kept)tips.push({x:e.ex,y:e.ey,shaft:true});
+  for(const e of kept)tips.push({x:e.ex,y:e.ey,shaft:true,score:60+Math.min(e.len/ppi,8)*5+colSc(ob[e.bi])});
   const areas=ob.map(b=>b.a).sort((a,b)=>a-b),one=Math.max(0.16*ppi*ppi,ob.length>=3?areas[areas.length>>1]:0);
   ob.forEach((b,bi)=>{if(kept.some(e=>e.bi===bi||segDist(b.cx,b.cy,e)<0.7*ppi))return; /* this is the fletching of a traced shaft */
     const span=Math.max(b.bw,b.bh)/ppi;let k=redFace?Math.round(b.a/(1.25*one)):Math.round(span/2.2);if(span<1.6)k=1;k=Math.max(1,Math.min(5,k));
-    if(k===1){tips.push({x:b.cx,y:b.cy,shaft:false});return}
+    const bs=Math.min(b.a/(ppi*ppi),1.5)*30+colSc(b);if(k===1){tips.push({x:b.cx,y:b.cy,shaft:false,score:bs});return}
     /* touching arrows seen end-on: split the cluster with k-means */
     const P=b.px,np=P.length/2;let C=[[P[0],P[1]]];while(C.length<k){let bi2=0,bd=-1;for(let i=0;i<np;i++){let dm=1e9;for(const q of C)dm=Math.min(dm,(P[2*i]-q[0])**2+(P[2*i+1]-q[1])**2);if(dm>bd){bd=dm;bi2=i}}C.push([P[2*bi2],P[2*bi2+1]])}
     for(let it=0;it<12;it++){const S2=C.map(()=>[0,0,0]);for(let i=0;i<np;i++){let bj=0,bd=1e18;for(let j=0;j<k;j++){const dd=(P[2*i]-C[j][0])**2+(P[2*i+1]-C[j][1])**2;if(dd<bd){bd=dd;bj=j}}S2[bj][0]+=P[2*i];S2[bj][1]+=P[2*i+1];S2[bj][2]++}
       C=C.map((q,j)=>S2[j][2]?[S2[j][0]/S2[j][2],S2[j][1]/S2[j][2]]:q)}
-    for(const q of C)tips.push({x:q[0],y:q[1],shaft:false})});
-  out.arrows=tips.map(t=>({x:t.x+rx0,y:t.y+ry0,shaft:t.shaft}));
+    for(const q of C)tips.push({x:q[0],y:q[1],shaft:false,score:bs/k+10})});
+  out.arrows=tips.sort((a,b)=>b.score-a.score).map(t=>({x:t.x+rx0,y:t.y+ry0,shaft:t.shaft,score:+t.score.toFixed(1)}));
   /* drop duplicate marks closer than a shaft width */
   out.arrows=out.arrows.filter((a,i)=>!out.arrows.slice(0,i).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<0.12*ppi));
   if(out.arrows.length&&out.cands.length){const gx=out.arrows.reduce((q,a)=>q+a.x,0)/out.arrows.length,gy=out.arrows.reduce((q,a)=>q+a.y,0)/out.arrows.length;
@@ -469,10 +508,19 @@ function zoomTo(q,pad,minW){if(!q.length||!cur.work)return;const xs=q.map(p=>p[0
   const mw=minW||0;if(x1-x0<mw){const c=(x0+x1)/2;x0=c-mw/2;x1=c+mw/2}if(y1-y0<mw){const c=(y0+y1)/2;y0=c-mw/2;y1=c+mw/2}
   const s=Math.min((VW-2*pad)/(x1-x0||1),(VH-2*pad)/(y1-y0||1));Z=Math.min(16,Math.max(1,s/B()));const s2=SC();TX=VW/2-(x0+x1)/2*s2;TY=VH/2-(y0+y1)/2*s2;applyZ()}
 function faceSpan(){if(cur.corners.length===4){const xs=cur.corners.map(p=>p[0]);return Math.max(...xs)-Math.min(...xs)}return cur.W/3}
+const CRGB={orange:[255,120,20],white:[240,240,240],yellow:[250,220,40],green:[70,220,80],pink:[255,60,170],red:[230,30,40],blue:[40,110,230],black:[30,30,30],purple:[150,60,200],chartreuse:[190,240,40]};
+function buildColors(){const a=S.arrows.find(x=>x.id===$('#f-arrow').value);if(!a)return[];if(!a.vaneColors&&a.fletch){const t=a.fletch.toLowerCase();return Object.keys(CRGB).filter(c=>t.includes(c)).map(c=>CRGB[c])}return[...new Set([].concat(a.vaneColors||[],a.nockColor?[a.nockColor]:[]))].map(c=>CRGB[c]).filter(Boolean)}
+let SHOT=0,padT=0;
+function pickArrows(){const a=cur.autoAll||[];return(SHOT>0?a.slice(0,SHOT):a).map(q=>[q.x,q.y])}
+function shotUI(){$('#shotN').textContent=SHOT||'—';const m=cur.arrows.length;$('#shotNote').textContent=SHOT&&cur.work&&cur.Hf&&m!==SHOT?(m<SHOT?(SHOT-m)+' not marked yet':(m-SHOT)+' extra mark'+(m-SHOT>1?'s':'')):''}
+function setShot(n){SHOT=Math.max(0,Math.min(24,n|0));try{localStorage.setItem('grouplog-shot',String(SHOT))}catch{}if(cur.work&&cur.autoMode){cur.arrows=pickArrows();cur.sel=null;selUI()}update()}
+try{SHOT=+localStorage.getItem('grouplog-shot')||0}catch{}
+document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,now=Date.now();
+  if(k==='c')setShot(0);else if(k==='b')setShot(Math.floor(SHOT/10));else{const dg=+k,join=now-padT<1500&&SHOT>0&&SHOT*10+dg<=24;if(join)setShot(SHOT*10+dg);else if(dg>0)setShot(dg)}padT=now});
 function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const four=cur.corners.length===4;if(!canDetect()&&!four){setMode('corners');$('#hint').textContent='Tap the 4 corners of the face. Arrows are found automatically after that.';return}
-  const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),byHand?{corners:cur.corners,red:canDetect()}:undefined)}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
+  const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors()},byHand?{corners:cur.corners,red:canDetect()}:{}))}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
   if(!r.corners){$('#hint').textContent='Couldn’t find the red block in this photo. Mark it by hand: tap the 4 corners of the face.';return}
-  if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.arrows=r.arrows.map(a=>[a.x,a.y]);if(r.aim&&!(byHand&&cur.aim))cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
+  if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.autoAll=r.arrows;cur.autoMode=true;cur.arrows=pickArrows();if(r.aim&&!(byHand&&cur.aim))cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
   const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
   $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
 function resetZoom(){Z=1;applyZ()}
@@ -485,7 +533,7 @@ const HIT=26,hitR=()=>HIT/SC();
 function nearest(p){let best=null,bd=hitR();const chk=(k,i,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best={k,i}}};
   cur.corners.forEach((q,i)=>chk('corners',i,q));cur.refCorners.forEach((q,i)=>chk('refCorners',i,q));if(cur.aim)chk('aim',0,cur.aim);cur.arrows.forEach((q,i)=>chk('arrows',i,q));return best}
 const getM=h=>h.k==='aim'?cur.aim:cur[h.k][h.i],setM=(h,p)=>{if(h.k==='aim')cur.aim=p;else cur[h.k][h.i]=p};
-const snap=()=>{cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows,cur.refCorners]));if(cur.hist.length>80)cur.hist.shift()};
+const snap=()=>{cur.autoMode=false;cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows,cur.refCorners]));if(cur.hist.length>80)cur.hist.shift()};
 function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):h.k==='refCorners'?'Reference corner '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
 $('#desel').onclick=()=>{cur.sel=null;selUI();draw()};
 function endDrag(){if(drag&&drag.snapped){const h=cur.hist.pop();if(h)[cur.corners,cur.aim,cur.arrows,cur.refCorners=[]]=JSON.parse(h)}drag=null;lp.style.display='none';update()}
@@ -546,7 +594,7 @@ function warp(){const[RW,RH]=rcSize(),w=faceW(),img=rx.createImageData(RW,RH),sr
   const c=document.createElement('canvas');c.width=RW;c.height=RH;c.getContext('2d').putImageData(img,0,0);cur.warp=c}
 function shotsRel(){if(!cur.work&&cur.editRec)return{aim:cur.editRec.aim||[0,0],pts:cur.editRec.shots||[]};if(!cur.Hi||!cur.aim)return null;const[ax,ay]=ap(cur.Hi,...cur.aim);return{aim:[ax,ay],pts:cur.arrows.map(q=>{const[x,y]=ap(cur.Hi,...q);return[x-ax,-(y-ay)]})}}
 let lastKey='';
-function update(){$('#cN').textContent=cur.corners.length+'/4';$('#rN').textContent=cur.refCorners.length+'/4';measUI();$('#aN').textContent=cur.arrows.length;hint();draw();solve();
+function update(){shotUI();$('#cN').textContent=cur.corners.length+'/4';$('#rN').textContent=cur.refCorners.length+'/4';measUI();$('#aN').textContent=cur.arrows.length;hint();draw();solve();
   const key=JSON.stringify([cur.corners,faceW(),faceH()]);if(cur.Hf&&key!==lastKey){warp();lastKey=key}if(!cur.Hf)cur.warp=null;drawRect();live()}
 function drawRect(){const[RW,RH]=rcSize(),R=Math.min(RW,RH),w=faceW(),k=RW/w;rx.clearRect(0,0,RW,RH);
   if(!cur.work&&cur.editRec){if(cur.legacyImg&&cur.legacyImg.complete)rx.drawImage(cur.legacyImg,0,0,RW,RH);return}
@@ -628,7 +676,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
   const doc={ts,dist:num('#f-dist'),tgtId:t.id,target:t.name,faceW:t.w,faceH:t.h||t.w,face:t.pips?+$('#f-face').value:null,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
     pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
-    aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
+    shotCount:SHOT||null,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
     thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
     marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
   const m=$('#saveMsg');$('#save').disabled=true;m.textContent='Saving…';
@@ -639,6 +687,78 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
     if(E){exitEdit();renderAll();location.hash='#log';$('#csvMsg').textContent='Group updated.';return}
     cur.photoDirty=false;m.textContent='Saved. Ready for the next group.';cur.arrows=[];cur.hist=[];cur.sel=null;selUI();$('#f-notes').value='';$('#f-ts').value=toLocal(new Date());WX.auto=true;update();renderAll();fetchWx(false)}
   catch(e){m.textContent='Not saved: this device’s storage refused it'+(e&&e.name==='QuotaExceededError'?' (storage is full).':'.');$('#save').disabled=false}};
+
+/* ---------- parts + arrow builder ---------- */
+/* published weights: shafts in grains per inch, everything else grains each */
+const PCAT=[
+ ...[[200,12.0,.286],[260,11.5,.280],[300,10.7,.275],[340,9.5,.267],[400,9.0,.264]].map(([sp,g,od])=>({id:'ax'+sp,type:'shaft',name:'Easton 5mm Axis '+sp,w:g,od})),
+ ...[[250,8.9,.266],[300,8.8,.266],[350,8.7,.265],[400,9.0,.266]].map(([sp,g,od])=>({id:'tko'+sp,type:'shaft',name:'Victory RIP TKO '+sp,w:g,od})),
+ ...[[250,8.1,.260],[300,7.1,.255],[350,6.4,.251],[400,5.9,.247]].map(([sp,g,od])=>({id:'xv'+sp,type:'shaft',name:'Victory RIP XV '+sp,w:g,od})),
+ ...[[250,10.6,.309],[300,9.3,.302],[340,8.9,.300],[400,8.2,.295]].map(([sp,g,od])=>({id:'gth'+sp,type:'shaft',name:'Gold Tip Hunter XT '+sp,w:g,od})),
+ {id:'ehit',type:'insert',name:'Easton 5mm HIT insert (aluminum)',w:16},{id:'ehit50',type:'insert',name:'Easton 5mm HIT break-off, at 50 gr',w:50},{id:'ehit75',type:'insert',name:'Easton 5mm HIT break-off, at 75 gr',w:75},
+ {id:'gtal',type:'insert',name:'Gold Tip Accu-Lite insert',w:12.1},
+ {id:'eho25',type:'outsert',name:'Easton 5mm aluminum half-out',w:25},{id:'eho50',type:'outsert',name:'Easton 5mm steel half-out',w:50},{id:'eho75',type:'outsert',name:'Easton 5mm stainless half-out',w:75},
+ {id:'shok',type:'outsert',name:'Victory RIP SHOK outsert',w:50},
+ ...[85,100,125].map(g=>({id:'fp'+g,type:'point',name:'Field point '+g+' gr',w:g})),...[100,125].map(g=>({id:'bh'+g,type:'point',name:'Broadhead '+g+' gr',w:g})),
+ {id:'blz',type:'vane',name:'Bohning Blazer 2″',w:6.0,l:2.0,h:0.57},{id:'heat',type:'vane',name:'Bohning Heat 2.5″',w:6.1,l:2.5,h:0.41},{id:'alpha',type:'vane',name:'Bohning Alpha 2.8″',w:9.0,l:2.8,h:0.45},
+ {id:'mstl',type:'vane',name:'AAE Max Stealth 2.7″',w:8.8,l:2.7,h:0.50},
+ {id:'xnock',type:'nock',name:'Easton 5mm X nock',w:9},{id:'aae204',type:'nock',name:'AAE .204 nock',w:8},{id:'ntfit',type:'nock',name:'Nockturnal FIT lighted nock',w:25,lighted:1},{id:'ntx',type:'nock',name:'Nockturnal lighted X nock',w:20,lighted:1}];
+const PTYPES={shaft:'Shafts',insert:'Inserts',outsert:'Outserts / half-outs',point:'Points / broadheads',vane:'Vanes',nock:'Nocks',wrap:'Wraps',other:'Other'};
+const pUnit=p=>p.type==='shaft'?' gpi':' gr',pLabel=p=>`${p.name}${p.color?' · '+p.color:''} (${p.w}${pUnit(p)})`;
+function fillSlots(){document.querySelectorAll('#af select[data-type]').forEach(el=>{const t=el.dataset.type,v=el.value,a=S.parts.filter(p=>p.type===t);
+  el.innerHTML='<option value="">'+(a.length?'— pick a part —':'— none in Parts yet —')+'</option>'+a.map(p=>`<option value="${esc(p.id)}">${esc(pLabel(p))}</option>`).join('');if(a.some(p=>p.id===v))el.value=v})}
+const chipVals=g=>[...document.querySelectorAll(`.chip[data-g=${g}][aria-pressed=true]`)].map(b=>b.dataset.c);
+function setChips(g,vals){document.querySelectorAll(`.chip[data-g=${g}]`).forEach(b=>b.setAttribute('aria-pressed',vals.includes(b.dataset.c)))}
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const g=b.dataset.g,on=b.getAttribute('aria-pressed')!=='true';if(g==='nock')setChips('nock',[]);b.setAttribute('aria-pressed',on);calcArrow()});
+$('#af').addEventListener('change',e=>{const el=e.target;if(el.matches('select[data-type]')){const p=S.parts.find(x=>x.id===el.value),f=$('#af').elements;if(p){f[el.dataset.type+'Gr'].value=p.w;
+    if(p.type==='vane'&&p.color&&!chipVals('vane').length)setChips('vane',[p.color]);if(p.type==='nock'){if(p.color)setChips('nock',[p.color]);f.lighted.checked=!!p.lighted}}}calcArrow()});
+$('#af').addEventListener('input',calcArrow);
+function arrowCalc(o){const n=k=>{const v=parseFloat(o[k]);return isFinite(v)?v:0},L=n('len'),g=n('shaftGr'),vn=parseInt(o.vaneN)||3,vp=S.parts.find(p=>p.id===o.vaneId),wp=S.parts.find(p=>p.id===o.wrapId);
+  if(!(L>0&&g>0))return null;const vl=vp&&vp.l||2.5,wl=wp&&wp.l||4,
+  parts=[[g*L,L/2],[n('insertGr'),L-0.5],[n('outsertGr'),L+0.2],[n('pointGr'),L+0.6],[n('vaneGr')*vn,1.0+vl/2],[n('nockGr'),0.15],[n('wrapGr'),0.4+wl/2],[n('otherGr'),L/2]];
+  const W=parts.reduce((a,p)=>a+p[0],0),bp=parts.reduce((a,p)=>a+p[0]*p[1],0)/W,foc=(bp-L/2)/L*100;
+  return{W,foc,gpiTot:W/L,drag:vp&&vp.l&&vp.h?vn*vp.l*vp.h*0.6:null,od:(S.parts.find(p=>p.id===o.shaftId)||{}).od,meas:n('measured')}}
+function formObj(){const f=$('#af'),o={};for(const el of f.elements)if(el.name)o[el.name]=el.type==='checkbox'?el.checked:el.value.trim();o.vaneColors=chipVals('vane');o.nockColor=chipVals('nock')[0]||'';return o}
+function calcArrow(){const c=arrowCalc(formObj()),el=$('#aCalc');if(!c){el.innerHTML='<p class="status" style="margin:0">Pick a shaft (or type its grains per inch) and enter the cut length to see expected weight and FOC.</p>';return}
+  const d=c.meas?c.meas-c.W:null;el.innerHTML=tile(c.W.toFixed(1)+' gr','expected weight · '+c.gpiTot.toFixed(1)+' gr/in')+tile(c.meas?c.meas.toFixed(1)+' gr':'—',c.meas?'measured · '+(d>=0?'+':'')+d.toFixed(1)+' gr vs expected':'measured weight')+tile(c.foc.toFixed(1)+'%','estimated FOC')+
+    (c.drag?tile(c.drag.toFixed(1)+' in²','vane surface (relative drag)'):'')+(c.od?tile(c.od.toFixed(3)+'″','shaft diameter'):'')}
+$('#af').onsubmit=e=>{e.preventDefault();const f=e.target,o=formObj(),c=arrowCalc(o);o.id=f.dataset.edit||('i'+Date.now().toString(36));if(c){o.expected=+c.W.toFixed(1);o.foc=+c.foc.toFixed(1)}
+  const old=S.arrows.find(x=>x.id===o.id);if(old)for(const k of ['spine','point','total','fletch'])if(old[k]&&!(k in o))o[k]=old[k];
+  const i=S.arrows.findIndex(x=>x.id===o.id);if(i>=0)S.arrows[i]=o;else S.arrows.push(o);f.reset();setChips('vane',[]);setChips('nock',[]);delete f.dataset.edit;calcArrow();saveGear()};
+$('#af').onreset=()=>{const f=$('#af');if(f._keep){f._keep=0;return}delete f.dataset.edit;setTimeout(()=>{setChips('vane',[]);setChips('nock',[]);calcArrow()},0)};
+function editArrow(x){const f=$('#af');f._keep=1;f.reset();fillSlots();for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox')el.checked=!!x[el.name];else if(x[el.name]!=null)el.value=x[el.name]}
+  if(!x.measured&&x.total)f.elements.measured.value=parseFloat(x.total)||'';if(!x.pointGr&&x.point)f.elements.pointGr.value=parseFloat(x.point)||'';
+  if(!x.vaneColors&&x.fletch){const t=x.fletch.toLowerCase();setChips('vane',Object.keys(CRGB).filter(c=>t.includes(c)))}else setChips('vane',x.vaneColors||[]);setChips('nock',x.nockColor?[x.nockColor]:[]);
+  f.dataset.edit=x.id;calcArrow();f.scrollIntoView({behavior:'smooth'})}
+function arrowList(){const el=$('#aList'),a=S.arrows;
+  el.innerHTML=a.length?a.map(x=>{const c=arrowCalc(x),bits=[];if(c){bits.push(c.W.toFixed(1)+' gr expected');if(c.meas)bits.push(c.meas.toFixed(1)+' gr measured ('+((c.meas-c.W)>=0?'+':'')+(c.meas-c.W).toFixed(1)+')');bits.push(c.foc.toFixed(1)+'% FOC')}
+      else{if(x.spine)bits.push(x.spine);if(x.len)bits.push(x.len+'″');if(x.total)bits.push(x.total+' gr');if(x.foc)bits.push(x.foc+'% FOC')}
+      const cols=(x.vaneColors||[]).map(c=>`<i class="dotk" style="background:var(--c-${esc(c)})"></i>`).join('')+(x.nockColor?` <span class="status">nock</span> <i class="dotk" style="background:var(--c-${esc(x.nockColor)})"></i>`:'');
+      return`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(x.name)}</b><div class="status">${esc(bits.join(' · '))||'—'}</div>${cols?'<div>'+cols+'</div>':''}</div><div class="row"><button data-ae="${esc(x.id)}">Edit</button><button data-ad="${esc(x.id)}">Delete</button></div></div>`}).join(''):'<p class="status">No arrow builds yet.</p>';
+  el.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>editArrow(a.find(x=>x.id===b.dataset.ae)));
+  el.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S.arrows=a.filter(x=>x.id!==b.dataset.ad);saveGear()}else{b.dataset.c=1;b.textContent='Tap to confirm'}})}
+/* parts inventory */
+function pFormUI(){const t=$('#pf').elements.type.value;document.querySelectorAll('#pf .pv').forEach(e=>e.hidden=t!=='vane'&&t!=='wrap');document.querySelectorAll('#pf .pv')[1].hidden=t!=='vane';
+  document.querySelectorAll('#pf .ps').forEach(e=>e.hidden=t!=='shaft');document.querySelectorAll('#pf .pc').forEach(e=>e.hidden=!['vane','nock','wrap'].includes(t));document.querySelectorAll('#pf .pn').forEach(e=>e.hidden=t!=='nock');
+  $('#pf .pw').textContent=t==='shaft'?'Grains per inch':'Weight (gr)'}
+$('#pf').elements.type.addEventListener('change',pFormUI);pFormUI();
+$('#pf').onsubmit=e=>{e.preventDefault();const f=e.target,E=f.elements,num=v=>v===''?null:+v;
+  const o={id:f.dataset.edit||('p'+Date.now().toString(36)),type:E.type.value,name:E.name.value.trim(),w:+E.w.value,l:num(E.l.value),h:num(E.h.value),od:num(E.od.value),color:E.color.value,lighted:E.lighted.checked,qty:num(E.qty.value)};
+  const i=S.parts.findIndex(p=>p.id===o.id);if(i>=0)S.parts[i]=o;else S.parts.push(o);f.reset();delete f.dataset.edit;pFormUI();saveGear()};
+$('#pf').onreset=()=>{delete $('#pf').dataset.edit;setTimeout(pFormUI,0)};
+function partList(){const el=$('#pList'),a=S.parts;if(!a.length){el.innerHTML='<p class="status">No parts yet. Search above (for example “axis 300” or “blazer”) and tap Add.</p>';return}
+  el.innerHTML=Object.keys(PTYPES).filter(t=>a.some(p=>p.type===t)).map(t=>'<div class="ptype">'+PTYPES[t]+'</div>'+a.filter(p=>p.type===t).map(p=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0"><div><b>${esc(p.name)}</b><div class="status">${esc(p.w)}${pUnit(p)}${p.l?' · '+esc(p.l)+'″ long':''}${p.h?' × '+esc(p.h)+'″ high':''}${p.od?' · '+esc(p.od)+'″ OD':''}${p.color?' · '+esc(p.color):''}${p.lighted?' · lighted':''}${p.qty!=null?' · '+esc(p.qty)+' on hand':''}</div></div><div class="row"><button data-pe="${esc(p.id)}">Edit</button><button data-pd="${esc(p.id)}">Delete</button></div></div>`).join('')).join('');
+  el.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{const p=a.find(x=>x.id===b.dataset.pe),f=$('#pf'),E=f.elements;E.type.value=p.type;E.name.value=p.name;E.w.value=p.w;E.l.value=p.l??'';E.h.value=p.h??'';E.od.value=p.od??'';E.color.value=p.color||'';E.lighted.checked=!!p.lighted;E.qty.value=p.qty??'';f.dataset.edit=p.id;$('#pAdd').open=true;pFormUI();f.scrollIntoView({behavior:'smooth'})});
+  el.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S.parts=a.filter(x=>x.id!==b.dataset.pd);saveGear()}else{b.dataset.c=1;b.textContent='Tap to confirm'}})}
+function findPart(){const q=$('#p-q').value.trim().toLowerCase(),out=$('#p-found');const words=q.replace(/[^a-z0-9. ]/g,' ').split(/\s+/).filter(Boolean);
+  const hits=PCAT.map(c=>{const t=(c.name+' '+c.type+(c.lighted?' lighted':'')).toLowerCase();return{c,sc:words.filter(w=>t.includes(w)).length}}).filter(x=>!words.length||x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,12);
+  const web='https://www.google.com/search?q='+encodeURIComponent(($('#p-q').value.trim()||'arrow component')+' grains weight');
+  out.innerHTML=`<div class="found">${hits.length?(words.length&&hits[0].sc<words.length?'<h4>Closest matches</h4>':'<h4>Known parts</h4>')+hits.map(h=>{const c=h.c,col=['vane','nock'].includes(c.type)?`<select data-col="${c.id}" aria-label="Color" style="flex:0 1 7.5em;min-height:40px">${'<option value="">color…</option>'+Object.keys(CRGB).map(k=>`<option>${k}</option>`).join('')}</select>`:'';
+      return`<div class="row" style="justify-content:space-between;margin:6px 0;flex-wrap:nowrap"><span style="flex:1 1 auto">${esc(c.name)} <span class="status">${c.w}${pUnit(c)}</span></span>${col}<button type="button" data-padd="${c.id}">Add</button></div>`}).join(''):'<p class="status" style="margin-top:0">Not in the built-in list.</p>'}
+    <p style="margin:10px 0 4px"><a href="${esc(web)}" target="_blank" rel="noopener">Search the web for its weight ›</a></p><p class="note" style="margin:0">Or weigh one on a grain scale and add it under “Add your own part”.</p></div>`;
+  out.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const c=PCAT.find(x=>x.id===b.dataset.padd),cs=out.querySelector(`[data-col="${c.id}"]`),color=cs?cs.value:'';
+    S.parts.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),type:c.type,name:c.name,w:c.w,l:c.l??null,h:c.h??null,od:c.od??null,color,lighted:!!c.lighted,qty:null,cat:c.id});b.textContent='Added';b.disabled=true;saveGear()})}
+$('#p-find').onclick=findPart;$('#p-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPart()}});
 
 /* ---------- targets ---------- */
 function fillTargets(sel){const el=$('#f-tgt'),v=sel||el.value||lastVals['f-tgt'],list=S.targets.slice();if(tempT&&!list.some(t=>t.id===tempT.id))list.push(tempT);
@@ -691,7 +811,7 @@ async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;cl
   tempT=S.targets.some(t=>t.id===tg)?null:Object.assign(catT(tg)||{id:tg,name:g.target||'Old target',red:false,pips:false},{w:g.faceW||16,h:g.faceH||g.faceW||16});fillTargets(tg);$('#f-face-l').hidden=!curT().pips;
   setSel('#f-face',g.face);
   for(const[k,idk,nk]of[['#f-bow','bowId','bowName'],['#f-arrow','arrowId','arrowName']]){const el=$(k);if(g[idk]&&![...el.options].some(o=>o.value===g[idk])){const o=document.createElement('option');o.value=g[idk];o.text=(g[nk]||'Deleted item')+' (deleted)';el.appendChild(o)}el.value=g[idk]||''}
-  setSel('#f-pos',g.pos);setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
+  setSel('#f-pos',g.pos);SHOT=g.shotCount||(g.shots||[]).length||SHOT;setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
   setV('#f-hum',g.hum);setV('#f-pres',g.pres);setSel('#f-sky',g.sky);$('#f-notes').value=g.notes||'';WX.auto=false;WX.fetched=false;WX.src=g.wxSrc||'';wxMsg('Weather as saved with this group. Tap Refresh weather to pull it again for this time.');wxSum();
   location.hash='#shoot';scrollTo(0,0);
   let ph=null;if(idb&&g.hasPhoto)try{ph=await tx('photos','readonly',st=>st.get(id))}catch{}
@@ -710,7 +830,6 @@ $('#editX').onclick=()=>{exitEdit();location.hash='#log'};
 function gearForm(form,key,fields){form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form),o={id:form.dataset.edit||('i'+Date.now().toString(36))};fields.forEach(f=>o[f]=String(fd.get(f)||'').trim());
   const arr=S[key],i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o);form.reset();delete form.dataset.edit;saveGear()};
   form.onreset=()=>delete form.dataset.edit}
-gearForm($('#af'),'arrows',['name','spine','len','point','total','foc','fletch','notes']);
 gearForm($('#bf'),'bows',['name','dw','dl','notes']);
 function gearList(el,key,form,desc){const a=S[key];el.innerHTML=a.length?a.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(x.name)}</b><div class="meta status">${desc(x)}</div></div><div class="row"><button data-e="${esc(x.id)}">Edit</button><button data-d="${esc(x.id)}">Delete</button></div></div>`).join(''):'<p class="status">None yet.</p>';
   el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=a.find(x=>x.id===b.dataset.e);for(const k in x)if(form.elements[k])form.elements[k].value=x[k];form.dataset.edit=x.id;form.scrollIntoView({behavior:'smooth'})});
@@ -733,12 +852,12 @@ $('#csv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['date','bow','arrow','distance_yd','target','face','position','temp_F','wind_mph','gust_mph','wind_from_compass','shooting_toward','wind_on_shot','humidity_pct','pressure_inHg','sky','weather_source','lat','lon','arrows','extreme_spread_in','mean_radius_in','poi_x_in','poi_y_in','shots_x;y','notes']].concat(S.groups.map(g=>{const s=gstats(g.shots||[])||{};
     return[new Date(g.ts).toISOString(),g.bowName,g.arrowName,g.dist,g.target,g.face,g.pos,g.temp,g.wind,g.gust,g.wcomp,g.facing,windLabel(g.wdir),g.hum,g.pres,g.sky,g.wxSrc,g.lat,g.lon,s.n,s.es!=null?s.es.toFixed(2):'',s.mr!=null?s.mr.toFixed(2):'',s.cx!=null?s.cx.toFixed(2):'',s.cy!=null?s.cy.toFixed(2):'',(g.shots||[]).map(p=>p.join(';')).join(' '),g.notes]}));
   if(await share('archery-groups-'+stamp()+'.csv',rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv'))$('#csvMsg').textContent='Exported '+S.groups.length+' groups.'};
-$('#bak').onclick=async()=>{if(await share('archery-group-log-backup-'+stamp()+'.json',JSON.stringify({app:'grouplog',v:1,bows:S.bows,arrows:S.arrows,targets:S.targets,groups:S.groups}),'application/json')){try{localStorage.setItem('grouplog-bak',String(Date.now()))}catch{}$('#csvMsg').textContent='Backup made: '+S.groups.length+' groups, '+S.arrows.length+' arrow builds, '+S.bows.length+' bows. Keep the file somewhere safe (Files, iCloud, email). Target photos aren’t included, to keep the file small.'}};
+$('#bak').onclick=async()=>{if(await share('archery-group-log-backup-'+stamp()+'.json',JSON.stringify({app:'grouplog',v:1,bows:S.bows,arrows:S.arrows,targets:S.targets,parts:S.parts,groups:S.groups}),'application/json')){try{localStorage.setItem('grouplog-bak',String(Date.now()))}catch{}$('#csvMsg').textContent='Backup made: '+S.groups.length+' groups, '+S.arrows.length+' arrow builds, '+S.bows.length+' bows. Keep the file somewhere safe (Files, iCloud, email). Target photos aren’t included, to keep the file small.'}};
 $('#rest').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.groups))throw 0;let n=0;
     const ok=g=>g&&typeof g.id==='string'&&isFinite(g.ts)&&Array.isArray(g.shots)&&g.shots.every(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]));
     for(const g of d.groups.filter(ok)){if(!S.groups.some(x=>x.id===g.id)){if(idb)await tx('groups','readwrite',st=>st.put(g));S.groups.push(g);n++}}
-    for(const k of ['bows','arrows','targets'])for(const x of (Array.isArray(d[k])?d[k]:[]))if(x&&typeof x.id==='string'&&typeof x.name==='string'&&!S[k].some(y=>y.id===x.id))S[k].push(x);
+    for(const k of ['bows','arrows','targets','parts'])for(const x of (Array.isArray(d[k])?d[k]:[]))if(x&&typeof x.id==='string'&&typeof x.name==='string'&&!S[k].some(y=>y.id===x.id))S[k].push(x);
     S.groups.sort((a,b)=>b.ts-a.ts);await saveGear();$('#csvMsg').textContent='Restored '+n+' new group'+(n===1?'':'s')+' from the backup.'}
   catch{$('#csvMsg').textContent='That file isn’t a Group Log backup.'}});
 
@@ -889,7 +1008,7 @@ $('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','
 /* ---------- render + routing ---------- */
 function fillSel(el,arr,none,keep){const v=el.value||keep||'';el.innerHTML=`<option value="">${none}</option>`+arr.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
 function renderAll(){fillTargets();targetList();$('#status').textContent=storeNote||(S.groups.length+' group'+(S.groups.length===1?'':'s')+' saved on this device.'+(S.groups.length>=5&&!bakRecent()?' Make a backup from the Log tab.':''));fillSel($('#f-bow'),S.bows,'Set up in Gear',lastVals['f-bow']);fillSel($('#f-arrow'),S.arrows,'Set up in Gear',lastVals['f-arrow']);
-  gearList($('#aList'),'arrows',$('#af'),x=>joinD([[x.spine,''],[x.len,'″'],[x.point,' gr point'],[x.total,' gr total'],[x.foc,'% FOC'],[x.fletch,''],[x.notes,'']]));
+  arrowList();partList();fillSlots();calcArrow();
   gearList($('#bList'),'bows',$('#bf'),x=>joinD([[x.dw,' lb'],[x.dl,'″ draw'],[x.notes,'']]));
   const v=curView();if(v==='log')renderLog();else if(v==='stats')renderStats()}
 for(const k of ['f-dist','f-face','f-pos','f-facing'])if(lastVals[k]!=null&&lastVals[k]!=='')$('#'+k).value=lastVals[k];
