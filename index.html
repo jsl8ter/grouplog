@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archery Group Log</title>
+<meta name="theme-color" content="#cf2a31"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Group Log"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADdUlEQVR42u3dy3HUQBRGYfniDLxxDKwgFcdAWMTgVCAMbxwCVSzYUJRxuWZ61PfxnaUfM+ruo7+lfkh3Pz5/PYC3CFUAcoAcIAfIAXKAHCAHyAFygBwAOUAOkAPkADlADpAD5AA5QA6AHCAHyAFygBwgB8gBcoAcIAdADpAD5AA5QA6QA+QAOUAOkAPkAMgBcmAB95ML/+X7r4/82c9vn2bWz92otyZ80AauDJJjiRMDLeksx42cmGNJTzlO06K3It3k2KJFV0X6yLFdi36KBDMmHM/Q5EjeDKUjJJghQhrKUaXe6/pRslspWt3luphghiNvIkf1u4Baxx9qVinKy9HDjFplsdgHxeXoFBuFShTqUbmqytHVjBKlc82Bo+QI6Tkn1uPT6/9+9fL8cAweOc0rx03NeEeILaLk9GPc1oQLtPj7H8/JEslxdmxcrMU5KZIwPEJgbP80ybEtNm7akGsjJFt4hMAQIWXkWBgb57Tcwm/JNiYWMkN+zJLj/NZq6UeYa1ADg5Jj10ncLzyCGfwoIIc+JVs9hNgQHtZz4Jg7K3vlKfvPQPg1n/b49Npj8vbe+fFmQ/754ZAJtuzdyq6rsPdP8V0BkOSaNGTGsW8BmORIesHx8Va/wI8e/ZG7FZDjujCY2blIDpAD5AA5QI40t74zh0olB7rLcdNxqmwba8mRpXOZPPcWwx/g+n7b7zIjydY3U/Zvb58fPlnfTY6X54crV+hk3oPvmgPkKLLnfXhs5JJj7Lt909ZDDJ+LFxuzrjl2tVC/NR8hUdXArLuV80/ilkvFwkJAZpSRY2GuntNmC7/FA+Na5UfvhcdTHlK7fK5kuRYeUtskQobsVBj3YPy1m/E9GL9hhIxd3OV9K963MuN15e0fFJZ5UNh6DpSVo/dsS/LShRpUrtrdSj8/SpTINQfqy9EpPKqUJdSpUjTpVqr7Uev4Q/068qPoCOnRYvC0qNAhoh1nz1vZ/PVe+iKpcLeSvItpcG8VRg6Y0Tw58kRIp8G6bnJsVKTfBFBPOU5WpOu8cWc5bm1J+529I+RYa8mc3d6z5LjMlbF7/0fLgcNiH5AD5AA5QA6QA+QAOUAOkAMgB8gBcoAcIAfIAXKAHCAHyAGQA+QAOUAOkAPkADlADpAD5ADIAXKAHCAHyAFygBwgB8gBcoAcADlADqziN47+QQdtoMysAAAAAElFTkSuQmCC"><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADdUlEQVR42u3dy3HUQBRGYfniDLxxDKwgFcdAWMTgVCAMbxwCVSzYUJRxuWZ61PfxnaUfM+ruo7+lfkh3Pz5/PYC3CFUAcoAcIAfIAXKAHCAHyAFygBwAOUAOkAPkADlADpAD5AA5QA6AHCAHyAFygBwgB8gBcoAcIAdADpAD5AA5QA6QA+QAOUAOkAPkAMgBcmAB95ML/+X7r4/82c9vn2bWz92otyZ80AauDJJjiRMDLeksx42cmGNJTzlO06K3It3k2KJFV0X6yLFdi36KBDMmHM/Q5EjeDKUjJJghQhrKUaXe6/pRslspWt3luphghiNvIkf1u4Baxx9qVinKy9HDjFplsdgHxeXoFBuFShTqUbmqytHVjBKlc82Bo+QI6Tkn1uPT6/9+9fL8cAweOc0rx03NeEeILaLk9GPc1oQLtPj7H8/JEslxdmxcrMU5KZIwPEJgbP80ybEtNm7akGsjJFt4hMAQIWXkWBgb57Tcwm/JNiYWMkN+zJLj/NZq6UeYa1ADg5Jj10ncLzyCGfwoIIc+JVs9hNgQHtZz4Jg7K3vlKfvPQPg1n/b49Npj8vbe+fFmQ/754ZAJtuzdyq6rsPdP8V0BkOSaNGTGsW8BmORIesHx8Va/wI8e/ZG7FZDjujCY2blIDpAD5AA5QI40t74zh0olB7rLcdNxqmwba8mRpXOZPPcWwx/g+n7b7zIjydY3U/Zvb58fPlnfTY6X54crV+hk3oPvmgPkKLLnfXhs5JJj7Lt909ZDDJ+LFxuzrjl2tVC/NR8hUdXArLuV80/ilkvFwkJAZpSRY2GuntNmC7/FA+Na5UfvhcdTHlK7fK5kuRYeUtskQobsVBj3YPy1m/E9GL9hhIxd3OV9K963MuN15e0fFJZ5UNh6DpSVo/dsS/LShRpUrtrdSj8/SpTINQfqy9EpPKqUJdSpUjTpVqr7Uev4Q/068qPoCOnRYvC0qNAhoh1nz1vZ/PVe+iKpcLeSvItpcG8VRg6Y0Tw58kRIp8G6bnJsVKTfBFBPOU5WpOu8cWc5bm1J+529I+RYa8mc3d6z5LjMlbF7/0fLgcNiH5AD5AA5QA6QA+QAOUAOkAMgB8gBcoAcIAfIAXKAHCAHyAGQA+QAOUAOkAPkADlADpAD5ADIAXKAHCAHyAFygBwgB8gBcoAcADlADqziN47+QQdtoMysAAAAAElFTkSuQmCC">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: field tool, plain and exact, like a range card clipped to a bow case.
+   IDEA: the Morrell foam block itself: red foam, yellow/black pips, a printed scorecard.
+   PICTURE: the photo being marked, then the straightened face with the group drawn on it.
+   COLOUR and TYPE: red foam header band, white card ground, yellow aim marks; Barlow Condensed numbers, Barlow text.
+   LAYOUT: one column on phones; photo beside results above 900px; tabs in the red band. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#131417);--card:light-dark(#fff,#1c1e22);--ink:light-dark(#17181b,#ecebe7);--mut:light-dark(#5b5e64,#a3a6ac);--line:light-dark(#dedbd4,#33363c);--red:#cf2a31;--redd:light-dark(#b01f26,#e2454b);--yel:#ffc62e;--blue:light-dark(#2459a8,#6ea0ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05}
+h2{font-size:28px;margin:0 0 12px;text-wrap:balance}h3{font-size:20px;margin:0 0 8px}
+header{background:var(--red);color:#fff;padding:14px max(4vw,14px) 0}
+header h1{font-size:34px;margin:0}header p{margin:2px 0 10px;opacity:.9;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);font-weight:500}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button.pri,.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px;min-height:0;padding:0;border:0}
+.pick:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+.photo{position:relative;background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center;min-height:220px}
+#vp{position:relative;overflow:hidden;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.photo canvas#cv{display:block;max-width:100%;max-height:72vh;transform-origin:0 0}
+.zoom button{min-width:44px}
+.photo .empty{color:#ccc;text-align:center;padding:40px 20px}
+#loupe{position:absolute;top:8px;left:8px;width:130px;height:130px;border-radius:50%;border:3px solid var(--yel);display:none;pointer-events:none;background:#000}
+.hint{font-size:15px;color:var(--mut);margin:8px 0}
+.stat{border-left:4px solid var(--yel);padding:2px 0 2px 10px}
+.stat .num{font-size:30px}.stat small{display:block;color:var(--mut);font-size:14px}
+#rc{width:100%;max-width:420px;aspect-ratio:1;display:block;border-radius:10px;margin:0 auto;background:var(--bg)}
+.list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.gcard{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
+.gcard img{width:110px;height:110px;border-radius:8px;object-fit:cover}
+.gcard .meta{font-size:14px;color:var(--mut)}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:13px;margin:2px 2px 0 0;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sq{max-width:460px;margin:0 auto}.sq svg{width:100%;aspect-ratio:1;display:block}
+.status{font-size:14px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin-top:8px}
+a{color:var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}header h1{font-size:30px}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.5}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header>
+  <h1>Archery Group Log</h1>
+  <p>Photograph a group, mark the arrows, track accuracy by bow, arrow build, distance and weather.</p>
+  <nav><a href="#shoot">New group</a><a href="#log">Log</a><a href="#stats">Stats</a><a href="#gear">Bows &amp; arrows</a></nav>
+</header>
+<main>
+<p class="status" id="status">Loading saved groups…</p>
+
+<section id="v-shoot">
+  <div class="two">
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">Mark the group</h2>
+          <div class="row"><span class="btn pri pick">Take photo<input class="fi" type="file" accept="image/*" capture="environment" aria-label="Take photo"></span><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
+        </div>
+        <p class="hint" id="hint">Shoot your group, leave the arrows in the foam, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.</p>
+        <div class="photo" id="photo"><div class="empty" id="empty">No photo yet</div><div id="vp"><canvas id="cv" hidden></canvas></div><canvas id="loupe" width="130" height="130"></canvas></div>
+        <div class="row zoom" style="margin-top:8px"><button id="zout" aria-label="Zoom out">−</button><span id="zl" class="num" style="min-width:3ch;text-align:center">1×</span><button id="zin" aria-label="Zoom in">+</button><button id="zgrp">Zoom to group</button><button id="zfit">Fit</button></div>
+        <div class="row" style="margin-top:10px">
+          <div class="seg" role="group" aria-label="Marking mode">
+            <button data-m="corners" aria-pressed="true">Corners <span id="cN">0/4</span></button>
+            <button data-m="aim" aria-pressed="false">Aim point</button>
+            <button data-m="arrows" aria-pressed="false">Arrows <span id="aN">0</span></button>
+          </div>
+          <button id="undo">Undo</button><button id="clr">Clear</button><button id="auto">Auto-detect</button>
+        </div>
+        <p class="note">Pinch or use + / Zoom to group to inspect. Drag a mark to fine-tune it; drag empty space to pan when zoomed. In Arrows mode, tap right on a mark to remove it. Mark where each shaft enters the foam.</p>
+      </div>
+      <div class="card">
+        <h3>Shot details</h3>
+        <div class="grid">
+          <label>Date &amp; time<input id="f-ts" type="datetime-local"></label>
+          <label>Distance (yd)<input id="f-dist" type="number" inputmode="decimal" min="1" value="20"></label>
+          <label>Target<select id="f-tgt"></select></label>
+          <label id="f-cw-l" hidden>Face width (in)<input id="f-cw" type="number" inputmode="decimal" value="16"></label>
+          <label>Face (pips)<select id="f-face"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          <label>Bow<select id="f-bow"></select></label>
+          <label>Arrow build<select id="f-arrow"></select></label>
+          <label>Position<select id="f-pos"><option>Standing</option><option>Kneeling</option><option>Seated</option><option>Elevated / stand</option><option>Uphill</option><option>Downhill</option></select></label>
+        </div>
+        <h3 style="margin-top:18px">Weather</h3>
+        <div class="row"><button id="gps" type="button">Use my location</button><input id="place" placeholder="or city / ZIP" aria-label="City or ZIP" style="flex:1 1 130px" enterkeyhint="search"><button id="placeGo" type="button">Find</button></div>
+        <p class="status" id="wxMsg" style="margin:8px 0">Set your location once and weather fills in by itself.</p>
+        <div class="grid">
+          <label>Temp (°F)<input id="f-temp" class="wx" type="number" inputmode="decimal"></label>
+          <label>Wind (mph)<input id="f-wind" class="wx" type="number" inputmode="decimal" min="0"></label>
+          <label>Gusts (mph)<input id="f-gust" class="wx" type="number" inputmode="decimal" min="0"></label>
+          <label>Wind from (compass)<select id="f-wcomp" class="wx"></select></label>
+          <label>I'm shooting toward<select id="f-facing"></select></label>
+          <label>Wind on the shot<select id="f-wdir" class="wx"><option value="">—</option><option>Left</option><option>Right</option><option>Head</option><option>Tail</option><option>Left quartering</option><option>Right quartering</option><option>Gusty / variable</option></select></label>
+          <label>Humidity (%)<input id="f-hum" class="wx" type="number" inputmode="decimal" min="0" max="100"></label>
+          <label>Pressure (inHg)<input id="f-pres" class="wx" type="number" inputmode="decimal" step="0.01"></label>
+          <label>Sky<select id="f-sky" class="wx"><option value="">—</option><option>Clear</option><option>Partly cloudy</option><option>Overcast</option><option>Rain</option><option>Snow</option><option>Indoor</option></select></label>
+        </div>
+        <div class="row" style="margin-top:10px"><button id="wxGo" type="button">Refresh weather</button></div>
+        <p class="note">Weather is the hourly value for your area at the photo's time, from <a href="https://open-meteo.com/">Open-Meteo</a>. Wind is the open-area figure at 10 m height, so it usually reads higher than what you feel at a sheltered target; overwrite any field if you have a meter.</p>
+        <label style="margin-top:12px">Notes<textarea id="f-notes" rows="2" placeholder="Form, release, sight changes…"></textarea></label>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2 id="resTitle">Straightened face</h2>
+        <canvas id="rc" width="420" height="420"></canvas>
+        <div class="grid" id="live" style="margin-top:14px"></div>
+        <p class="note">Group center is measured from your aim point. Arrow positions use the shaft entry point, so spread is center-to-center.</p>
+        <div class="row" style="margin-top:12px"><button class="pri" id="save" disabled>Save group</button><span class="status" id="saveMsg"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-log" hidden>
+  <div class="row" style="justify-content:space-between"><h2>Saved groups</h2><div class="row"><button id="csv">Export CSV</button><button id="bak">Back up</button><span class="btn pick">Restore<input id="rest" type="file" accept=".json,application/json" aria-label="Restore backup"></span></div></div>
+  <p class="status" id="csvMsg"></p>
+  <div class="list" id="logList"></div>
+</section>
+
+<section id="v-stats" hidden>
+  <h2>Accuracy</h2>
+  <div class="card"><div class="grid">
+    <label>Bow<select id="s-bow"></select></label><label>Arrow build<select id="s-arrow"></select></label>
+    <label>Distance<select id="s-dist"></select></label><label>Position<select id="s-pos"></select></label>
+  </div></div>
+  <div class="grid" id="tiles" style="margin-bottom:16px"></div>
+  <div class="two">
+    <div class="card"><h3>Every arrow, relative to aim</h3><div class="sq" id="ovl"></div><div class="legend" id="lg1"></div>
+      <p class="note">Small dots are arrows; crosses are each build's average point of impact. Rings every inch from the aim point.</p></div>
+    <div class="card"><h3>Mean radius by distance</h3><div class="fig" id="mrd"></div><div class="legend" id="lg2"></div>
+      <p class="note">Mean radius is the average distance of each arrow from its own group's center, pooled across groups. Bars show ± one standard error.</p></div>
+  </div>
+  <div class="card"><h3>By arrow build and distance</h3><div class="scroll"><table class="stack" id="tbl"></table></div>
+    <p class="note">MOA = inches ÷ (1.047 × yards ÷ 100), so groups at different distances compare fairly. Fewer than ~15 arrows in a row is too little to separate two builds with confidence.</p></div>
+  <div class="card"><h3>By wind</h3><div class="scroll"><table class="stack" id="tblw"></table></div></div>
+</section>
+
+<section id="v-gear" hidden>
+  <div class="two">
+    <div class="card"><h2>Arrow builds</h2>
+      <form id="af" class="grid">
+        <label>Name<input name="name" required placeholder="e.g. RIP TKO 300, 125 gr"></label>
+        <label>Shaft / spine<input name="spine"></label><label>Length (in)<input name="len" inputmode="decimal"></label>
+        <label>Point (gr)<input name="point" inputmode="decimal"></label><label>Total weight (gr)<input name="total" inputmode="decimal"></label>
+        <label>FOC (%)<input name="foc" inputmode="decimal"></label><label>Fletching<input name="fletch"></label>
+        <label>Notes<input name="notes"></label>
+        <div class="row"><button class="pri">Save arrow</button><button type="reset">Clear</button></div>
+      </form>
+      <div id="aList" style="margin-top:14px"></div></div>
+    <div class="card"><h2>Bows</h2>
+      <form id="bf" class="grid">
+        <label>Name<input name="name" required placeholder="e.g. Hoyt RX-8"></label>
+        <label>Draw weight (lb)<input name="dw" inputmode="decimal"></label><label>Draw length (in)<input name="dl" inputmode="decimal"></label>
+        <label>Notes<input name="notes" placeholder="sight, rest, peep…"></label>
+        <div class="row"><button class="pri">Save bow</button><button type="reset">Clear</button></div>
+      </form>
+      <div id="bList" style="margin-top:14px"></div></div>
+  </div>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TGT=[{id:'bhr',name:'Morrell Big High Roller (16″ face)',w:16},{id:'hr',name:'Morrell High Roller (13″ face)',w:13},{id:'custom',name:'Other square face',w:0}];
+const COL=['#cf2a31','#2459a8','#d99a00','#2a9d8f','#7b4fb5','#555'];
+const S={bows:[],arrows:[],groups:[]};
+const cur={work:null,px:null,W:0,H:0,cands:[],corners:[],aim:null,arrows:[],mode:'corners',Hf:null,Hi:null,warp:null,hist:[]};
+
+/* ---------- storage: IndexedDB on this device ---------- */
+let idb=null,storeNote='';
+const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('grouplog',1);r.onupgradeneeded=()=>{r.result.createObjectStore('groups',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))});
+const tx=(store,mode,fn)=>new Promise((res,rej)=>{const t=idb.transaction(store,mode),rq=fn(t.objectStore(store));t.oncomplete=()=>res(rq&&rq.result);t.onerror=t.onabort=()=>rej(t.error||new Error('storage'))});
+async function initStore(){
+  try{idb=await idbOpen();S.groups=((await tx('groups','readonly',s=>s.getAll()))||[]).sort((a,b)=>b.ts-a.ts);const g=(await tx('kv','readonly',s=>s.get('gear')))||{};S.bows=g.bows||[];S.arrows=g.arrows||[];
+    try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch{}}
+  catch{idb=null;storeNote='This browser is blocking storage (private browsing?). Groups will be lost when you close the page.'}
+  renderAll()}
+async function saveGear(){if(idb){try{await tx('kv','readwrite',s=>s.put({bows:S.bows,arrows:S.arrows},'gear'))}catch{alertMsg('Couldn’t save gear on this device.');return}}renderAll()}
+function alertMsg(m){storeNote=m;$('#status').textContent=m}
+async function share(name,text,type){const f=new File([text],name,{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return true}
+
+/* ---------- geometry ---------- */
+function homog(src,dst){const A=[],b=[];for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-x*u,-y*u]);b.push(u);A.push([0,0,0,x,y,1,-x*v,-y*v]);b.push(v)}
+  for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];
+    for(let r=0;r<8;r++)if(r!==c){const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}
+  return [...b.map((v,i)=>v/A[i][i]),1]}
+const ap=(H,x,y)=>{const w=H[6]*x+H[7]*y+H[8];return[(H[0]*x+H[1]*y+H[2])/w,(H[3]*x+H[4]*y+H[5])/w]};
+function inv(m){const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,D=a*A+b*B+c*C;return[A/D,-(b*i-c*h)/D,(b*f-c*e)/D,B/D,(a*i-c*g)/D,-(a*f-c*d)/D,C/D,-(a*h-b*g)/D,(a*e-b*d)/D]}
+function orderCorners(p){const cx=p.reduce((s,q)=>s+q[0],0)/4,cy=p.reduce((s,q)=>s+q[1],0)/4;return p.slice().sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx))}
+function gstats(pts){const n=pts.length;if(!n)return null;const cx=pts.reduce((s,p)=>s+p[0],0)/n,cy=pts.reduce((s,p)=>s+p[1],0)/n;
+  const r=pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy));let es=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)es=Math.max(es,Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1]));
+  const sd=a=>n>1?Math.sqrt(a.reduce((s,v,_,x)=>s+(v-x.reduce((q,w)=>q+w,0)/n)**2,0)/(n-1)):0;
+  return{n,cx,cy,r,es,mr:r.reduce((s,v)=>s+v,0)/n,sdx:sd(pts.map(p=>p[0])),sdy:sd(pts.map(p=>p[1])),off:Math.hypot(cx,cy)}}
+const moa=(inch,yd)=>yd>0?inch/(1.047*yd/100):NaN;
+const f1=v=>isFinite(v)?v.toFixed(v<10?2:1):'—';
+const poi=(x,y)=>`${f1(Math.abs(x))}″ ${x>=0?'R':'L'}, ${f1(Math.abs(y))}″ ${y>=0?'high':'low'}`;
+
+/* ---------- auto-detect ---------- */
+/* On-phone target detector. Pure function: RGBA pixels in, marks out. No libraries. */
+function detectTarget(d,W,H,faceIn){
+  const out={corners:null,aim:null,arrows:[],cands:[],note:''};
+  /* ---- 1. find the red block on a reduced grid ---- */
+  const s=Math.max(1,Math.round(Math.max(W,H)/900)),w=Math.floor(W/s),h=Math.floor(H/s),m=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*s*W+x*s)*4,r=d[i],g=d[i+1],b=d[i+2];if(r>30&&r>2.1*g&&r>1.6*b)m[y*w+x]=1}
+  const lab=new Int32Array(w*h),st=new Int32Array(w*h);let best=null,n=0;
+  for(let p0=0;p0<w*h;p0++){if(!m[p0]||lab[p0])continue;n++;let sp=0,a=0,x0=w,x1=0,y0=h,y1=0;st[sp++]=p0;lab[p0]=n;
+    while(sp){const p=st[--sp],x=p%w,y=(p-x)/w;a++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x>0&&m[p-1]&&!lab[p-1]){lab[p-1]=n;st[sp++]=p-1}if(x<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=n;st[sp++]=p+1}
+      if(y>0&&m[p-w]&&!lab[p-w]){lab[p-w]=n;st[sp++]=p-w}if(y<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=n;st[sp++]=p+w}}
+    const bw=x1-x0+1,bh=y1-y0+1,fill=a/(bw*bh),asp=bh/bw;
+    if(bw>=16&&fill>0.5&&asp>0.7&&asp<1.75&&(!best||a>best.a))best={n,a,x0,x1,y0,y1,bw,bh}}
+  if(!best){out.note='no-target';return out}
+  const L=best.n,{x0,x1,y0,y1,bw,bh}=best;
+  const ys=[],xl=[],xr=[];
+  for(let y=Math.round(y1-0.62*bh);y<=Math.round(y1-0.22*bh);y++){let a=-1,b=-1;for(let x=x0;x<=x1;x++)if(lab[y*w+x]===L){if(a<0)a=x;b=x}if(a>=0){ys.push(y);xl.push(a);xr.push(b)}}
+  const xs=[],yb=[],ytA=[];
+  for(let x=Math.round(x0+0.28*bw);x<=Math.round(x1-0.28*bw);x++){let t=-1,b=-1;for(let y=y0;y<=y1;y++)if(lab[y*w+x]===L){if(t<0)t=y;b=y}if(b>=0){xs.push(x);yb.push(b);ytA.push(t)}}
+  if(ys.length<6||xs.length<6){out.note='no-target';return out}
+  const pct=(a,q)=>{const b=a.slice().sort((u,v)=>u-v);return b[Math.min(b.length-1,Math.max(0,Math.round(q*(b.length-1))))]};
+  const xL=pct(xl,0.1),xR=pct(xr,0.9)+1,yBot=pct(yb,0.85)+1,yTop=pct(ytA,0.5),wf=xR-xL,rho=(yBot-yTop)/wf;
+  /* camera above the block shows a sliver of the top face: total height = w*(cos t + sin t) */
+  const th=Math.min(Math.PI/4,Math.max(0,Math.asin(Math.min(1,rho/Math.SQRT2))-Math.PI/4)),fh=rho<1?Math.max(yBot-yTop,0.8*wf):wf*Math.cos(th);
+  const S=p=>[p[0]*s,p[1]*s];
+  out.corners=[S([xL,yBot-fh]),S([xR,yBot-fh]),S([xR,yBot]),S([xL,yBot])];out.tilt=th*180/Math.PI;
+  const ppi=wf*s/(faceIn||16);out.ppi=ppi;if(ppi<9)out.note='far';
+  /* ---- 2. full-resolution pass inside the face ---- */
+  const rL=new Int32Array(h).fill(-1),rR=new Int32Array(h).fill(-1);
+  for(let y=y0;y<=y1;y++){let a=-1,b2=-1;for(let x=x0;x<=x1;x++)if(lab[y*w+x]===L){if(a<0)a=x;b2=x}rL[y]=a;rR[y]=b2}
+  const mg=Math.max(2,Math.round(0.035*wf)),onFoam=(X,Y)=>{const y=Math.floor(Y/s),x=X/s;if(y<y0+mg||y>y1-mg)return false;const a=Math.max(rL[y],rL[Math.max(y0,y-mg)],rL[Math.min(y1,y+mg)]),b2=Math.min(rR[y],rR[Math.max(y0,y-mg)],rR[Math.min(y1,y+mg)]);return rL[y]>=0&&x>=a+mg&&x<=b2-mg};
+  const c=out.corners,inQ=(x,y)=>{let ok=onFoam(x,y);if(!ok)return false;for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];if((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])<0){ok=false;break}}return ok};
+  const rx0=Math.max(0,Math.floor(Math.min(c[0][0],c[3][0]))),rx1=Math.min(W-1,Math.ceil(Math.max(c[1][0],c[2][0]))),ry0=Math.max(0,Math.floor(Math.min(c[0][1],c[1][1]))),ry1=Math.min(H-1,Math.ceil(Math.max(c[2][1],c[3][1])));
+  const rw=rx1-rx0+1,rh=ry1-ry0+1;if(rw<20||rh<20)return out;
+  const K=new Uint8Array(rw*rh); /* 1 orange (nock/vane), 2 green sticker, 3 white pip, 4 dark */
+  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){if(!inQ(x+rx0,y+ry0))continue;const i=((y+ry0)*W+x+rx0)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    let k=0;if(r>195&&g>60&&g>0.3*r&&g<0.86*r&&b<0.75*g+8&&r-b>100)k=1;else if(r>160&&g>50&&g>0.3*r&&g<0.9*r&&b<0.8*g+8&&r-b>85)k=5;else if(g>95&&g>1.22*r&&g>1.45*b)k=2;else if(mn>115&&mx-mn<70)k=3;else if(mx<105&&r-g<32&&mx-mn<50)k=4;K[y*rw+x]=k}
+  function blobs(kind,grow){const M=new Uint8Array(rw*rh),is=kind===1?(v=>v===1||v===5):(v=>v===kind);for(let p=0;p<rw*rh;p++)if(is(K[p]))M[p]=1;
+    if(grow>0){const D=new Uint8Array(rw*rh);for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){if(!M[y*rw+x])continue;for(let dy=-grow;dy<=grow;dy++)for(let dx=-grow;dx<=grow;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<rw&&yy<rh)D[yy*rw+xx]=1}}M.set(D)}
+    const lb=new Int32Array(rw*rh),stk=new Int32Array(rw*rh),res=[];let q=0;
+    for(let p0=0;p0<rw*rh;p0++){if(!M[p0]||lb[p0])continue;q++;let sp=0,strong=0;stk[sp++]=p0;lb[p0]=q;const px=[];let bx0=rw,bx1=0,by0=rh,by1=0;
+      while(sp){const p=stk[--sp],x=p%rw,y=(p-x)/rw;if(is(K[p])){px.push(x,y);if(K[p]===1)strong++}if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=rw||yy>=rh)continue;const pp=yy*rw+xx;if(M[pp]&&!lb[pp]){lb[pp]=q;stk[sp++]=pp}}}
+      const a=px.length/2;if(!a)continue;let sx=0,sy=0;for(let i=0;i<px.length;i+=2){sx+=px[i];sy+=px[i+1]}
+      res.push({a,strong,cx:sx/a,cy:sy/a,px,bw:bx1-bx0+1,bh:by1-by0+1})}
+    return res}
+  /* aim candidates: green stickers and the white pip */
+  for(const b of blobs(2,1)){const dia=Math.max(b.bw,b.bh)/ppi;if(b.a>=Math.pow(0.3*ppi,2)&&dia<6&&b.a/(b.bw*b.bh)>0.35)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'sticker'})}
+  for(const b of blobs(3,1)){const dia=Math.max(b.bw,b.bh)/ppi,asp=b.bw/b.bh;if(dia>1.3&&dia<5&&asp>0.6&&asp<1.7&&b.a/(b.bw*b.bh)>0.4)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'pip'})}
+  /* arrows: bright orange nock/vane clusters */
+  const grow=Math.max(1,Math.round(0.07*ppi));let ob0=blobs(1,grow).filter(b=>b.strong>=3&&b.a>=Math.max(5,Math.pow(0.2*ppi,2))).filter(b=>{/* a sticker's blended rim looks orange: hollow ring with green in the middle */
+    if(b.a/(b.bw*b.bh)<0.3&&K[Math.round(b.cy)*rw+Math.round(b.cx)]===2)return false;if(Math.max(b.bw,b.bh)>0.9*ppi)return true;
+    let gN=0,tN=0;const rr=Math.max(2,Math.round(0.12*ppi));for(let i=0;i<b.px.length;i+=2){for(const[dx,dy]of[[rr,0],[-rr,0],[0,rr],[0,-rr]]){const xx=b.px[i]+dx,yy=b.px[i+1]+dy;if(xx<0||yy<0||xx>=rw||yy>=rh)continue;const v=K[yy*rw+xx];if(v===1||v===5)continue;tN++;if(v===2)gN++}}return!(tN&&gN/tN>0.3)});
+  const ob=[];for(const b of ob0.sort((u,v)=>v.a-u.a)){const t=ob.find(o=>Math.hypot(o.cx-b.cx,o.cy-b.cy)<0.6*ppi&&Math.max(o.bw,o.bh)+Math.max(b.bw,b.bh)<1.6*ppi);
+    if(t){const A=t.a+b.a;t.cx=(t.cx*t.a+b.cx*b.a)/A;t.cy=(t.cy*t.a+b.cy*b.a)/A;t.a=A;t.px=t.px.concat(b.px);t.strong+=b.strong}else ob.push(b)}
+  void 0;
+  const isK=(x,y,v)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<rw&&y<rh&&K[y*rw+x]===v};
+  const isOr=(x,y)=>isK(x,y,1)||isK(x,y,5);
+  const minRun=1.3*ppi,maxRun=16*ppi,gapMax=Math.max(2,0.2*ppi),leadMax=0.6*ppi,side=Math.max(3,0.32*ppi);
+  /* a visible shaft is a long, thin, dark line leaving the fletching; its far end is where the arrow enters the foam */
+  const shafts=[];
+  ob.forEach((b,bi)=>{const P=b.px,np=P.length/2,step=Math.max(1,Math.floor(np/40));
+    for(let i=0;i<np;i+=step){const sx=P[2*i],sy=P[2*i+1];
+      for(let ang=0;ang<360;ang+=2){const ux=Math.cos(ang*Math.PI/180),uy=Math.sin(ang*Math.PI/180),nx=-uy,ny=ux;let started=-1,last=-1,gap=0,lead=0,dkN=0,sideN=0,tot=0;
+        for(let r=1;r<maxRun;r++){const x=sx+ux*r,y=sy+uy*r;if(x<1||y<1||x>=rw-1||y>=rh-1)break;
+          const dk=isK(x,y,4)||isK(x+nx,y+ny,4)||isK(x-nx,y-ny,4);
+          if(started<0){if(dk){started=r;last=r}else if(isOr(x,y))continue;else if(++lead>leadMax)break;else continue}
+          else if(dk){last=r;gap=0}else if(++gap>gapMax)break;
+          tot++;if(dk)dkN++;if(isK(x+nx*side,y+ny*side,4))sideN++;if(isK(x-nx*side,y-ny*side,4))sideN++}
+        if(started<0)continue;const len=last-started;if(len<minRun)continue;const n2=Math.max(1,tot-gap);
+        if(dkN/n2<0.85||sideN/(2*n2)>0.3)continue;
+        shafts.push({bi,ang,len,sx,sy,ex:sx+ux*last,ey:sy+uy*last})}}});
+  if(shafts.length){/* arrows in one photo are parallel: keep shafts near the dominant direction */
+    const bins=new Float64Array(36);for(const q of shafts)bins[Math.floor(q.ang/10)%36]+=q.len;let bb=0;for(let i=1;i<36;i++){if(bins[i]+bins[(i+1)%36]+bins[(i+35)%36]>bins[bb]+bins[(bb+1)%36]+bins[(bb+35)%36])bb=i}
+    const dom=bb*10+5;for(let i=shafts.length-1;i>=0;i--){let da=Math.abs(shafts[i].ang-dom)%360;if(da>180)da=360-da;if(da>28)shafts.splice(i,1)}}
+  const tips=[],kept=[];
+  const segDist=(px,py,e)=>{const vx=e.ex-e.sx,vy=e.ey-e.sy,L2=vx*vx+vy*vy||1,t=Math.max(-0.25,Math.min(1,((px-e.sx)*vx+(py-e.sy)*vy)/L2));return Math.hypot(px-(e.sx+t*vx),py-(e.sy+t*vy))};
+  for(const q of shafts.slice().sort((u,v)=>v.len-u.len)){/* one mark per shaft: skip ends on or beside a longer shaft already kept */
+    if(!kept.some(e=>segDist(q.ex,q.ey,e)<0.3*ppi||Math.hypot(q.ex-e.ex,q.ey-e.ey)<0.6*ppi))kept.push(q)}
+  for(const e of kept)tips.push({x:e.ex,y:e.ey,shaft:true});
+  const areas=ob.map(b=>b.a).sort((a,b)=>a-b),one=Math.max(0.16*ppi*ppi,ob.length>=3?areas[areas.length>>1]:0);
+  ob.forEach((b,bi)=>{if(kept.some(e=>e.bi===bi||segDist(b.cx,b.cy,e)<0.7*ppi))return; /* this is the fletching of a traced shaft */
+    const span=Math.max(b.bw,b.bh)/ppi;let k=Math.round(b.a/(1.25*one));if(span<1.6)k=1;k=Math.max(1,Math.min(5,k));
+    if(k===1){tips.push({x:b.cx,y:b.cy,shaft:false});return}
+    /* touching arrows seen end-on: split the cluster with k-means */
+    const P=b.px,np=P.length/2;let C=[[P[0],P[1]]];while(C.length<k){let bi2=0,bd=-1;for(let i=0;i<np;i++){let dm=1e9;for(const q of C)dm=Math.min(dm,(P[2*i]-q[0])**2+(P[2*i+1]-q[1])**2);if(dm>bd){bd=dm;bi2=i}}C.push([P[2*bi2],P[2*bi2+1]])}
+    for(let it=0;it<12;it++){const S2=C.map(()=>[0,0,0]);for(let i=0;i<np;i++){let bj=0,bd=1e18;for(let j=0;j<k;j++){const dd=(P[2*i]-C[j][0])**2+(P[2*i+1]-C[j][1])**2;if(dd<bd){bd=dd;bj=j}}S2[bj][0]+=P[2*i];S2[bj][1]+=P[2*i+1];S2[bj][2]++}
+      C=C.map((q,j)=>S2[j][2]?[S2[j][0]/S2[j][2],S2[j][1]/S2[j][2]]:q)}
+    for(const q of C)tips.push({x:q[0],y:q[1],shaft:false})});
+  out.arrows=tips.map(t=>({x:t.x+rx0,y:t.y+ry0,shaft:t.shaft}));
+  /* drop duplicate marks closer than a shaft width */
+  out.arrows=out.arrows.filter((a,i)=>!out.arrows.slice(0,i).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<0.12*ppi));
+  if(out.arrows.length&&out.cands.length){const gx=out.arrows.reduce((q,a)=>q+a.x,0)/out.arrows.length,gy=out.arrows.reduce((q,a)=>q+a.y,0)/out.arrows.length;
+    let bc=null,bd=1e18;for(const q of out.cands){const dd=Math.hypot(q.x-gx,q.y-gy);if(dd<bd){bd=dd;bc=q}}out.aim=[bc.x,bc.y]}
+  return out}
+
+
+/* ---------- shoot view ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d'),rc=$('#rc'),rx=rc.getContext('2d'),lp=$('#loupe'),lx=lp.getContext('2d');
+const faceW=()=>{const t=TGT.find(t=>t.id===$('#f-tgt').value)||TGT[0];return t.w||+$('#f-cw').value||16};
+async function decode(f){
+  if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch{}}
+  return await new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{URL.revokeObjectURL(u);res(img)};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'))};img.src=u})}
+async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo…';
+  let img;try{img=await decode(f)}catch{$('#hint').textContent='That photo couldn’t be opened'+(/heic|heif/i.test(f.type+f.name)?' (HEIC format). On iPhone, set Settings › Camera › Formats to “Most Compatible”, or use Take photo.':'. Try a JPEG or PNG, or use Take photo.');return}
+  const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight,k=Math.min(1,3000/Math.max(iw,ih));
+  const w=Math.round(iw*k),h=Math.round(ih*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);if(img.close)img.close();
+  Object.assign(cur,{work:c,px:c.getContext('2d').getImageData(0,0,w,h),W:w,H:h,cands:[],corners:[],aim:null,arrows:[],hist:[],mode:'corners'});lastKey='';cv.width=w;cv.height=h;cv.hidden=false;$('#empty').hidden=true;
+  if(f.lastModified)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');Z=1;TX=TY=0;requestAnimationFrame(applyZ);update();WX.auto=true;fetchWx(false);$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),60)}
+document.querySelectorAll('.fi').forEach(i=>i.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];loadPhoto(f).finally(()=>{e.target.value=''})}));
+function setMode(m){const ch=cur.mode!==m;cur.mode=m;if(ch&&cur.work)setTimeout(draw,0);document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hint()}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='corners'?`Tap the 4 corners of the face you shot (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
+const ptr=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cur.W/r.width,(e.clientY-r.top)*cur.H/r.height]};
+/* zoom + pan: one finger on a mark drags it, one finger on empty space pans (when zoomed), two fingers pinch */
+const vp=$('#vp');let Z=1,TX=0,TY=0;const pts=new Map();let drag=null,pinch=null,pinchLock=false;
+function baseSize(){return[cv.offsetWidth,cv.offsetHeight]}
+function applyZ(){const[bw,bh]=baseSize();Z=Math.min(10,Math.max(1,Z));TX=Math.min(0,Math.max(bw-bw*Z,TX));TY=Math.min(0,Math.max(bh-bh*Z,TY));
+  cv.style.transform=`translate(${TX}px,${TY}px) scale(${Z})`;$('#zl').textContent=Z<1.05?'1×':Z.toFixed(1)+'×';draw()}
+function zoomAt(nz,mx,my){const cx0=(mx-TX)/Z,cy0=(my-TY)/Z;Z=Math.min(10,Math.max(1,nz));TX=mx-cx0*Z;TY=my-cy0*Z;applyZ()}
+const vpPt=e=>{const r=vp.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function zoomTo(q,pad){if(!q.length)return;const[bw,bh]=baseSize(),k=bw/cur.W,xs=q.map(p=>p[0]*k),ys=q.map(p=>p[1]*k),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  Z=Math.max(1,Math.min(bw/(x1-x0+2*pad),bh/(y1-y0+2*pad),10));TX=bw/2-(x0+x1)/2*Z;TY=bh/2-(y0+y1)/2*Z;applyZ()}
+function autoDetect(manual){if(!cur.work)return;let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW())}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
+  if(!r.corners){$('#hint').textContent='Couldn’t find the red block in this photo. Mark it by hand: tap the 4 corners of the face.';return}
+  if(manual)snap();cur.corners=r.corners;cur.cands=r.cands;cur.arrows=r.arrows.map(a=>[a.x,a.y]);cur.aim=r.aim;setMode(r.aim?'arrows':'aim');update();zoomTo(r.corners,6);
+  const n=cur.arrows.length,far=r.note==='far';
+  $('#hint').textContent=(far?'The target is small in this photo, so marks are rough. Next time zoom in or stand closer. ':'')+'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows')+'. Check each mark: drag to fix, tap a mark to remove it, tap to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
+function resetZoom(){Z=1;TX=TY=0;applyZ()}
+function zoomGroup(){const q=[...cur.arrows,...(cur.aim?[cur.aim]:[])];if(!q.length){zoomAt(Z*2,...baseSize().map(v=>v/2));return}
+  const[bw,bh]=baseSize(),k=bw/cur.W,xs=q.map(p=>p[0]*k),ys=q.map(p=>p[1]*k),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const pad=40;Z=Math.min(bw/(x1-x0+2*pad),bh/(y1-y0+2*pad),6);TX=bw/2-(x0+x1)/2*Z;TY=bh/2-(y0+y1)/2*Z;applyZ()}
+$('#zin').onclick=()=>{const[bw,bh]=baseSize();zoomAt(Z*1.6,bw/2,bh/2)};$('#zout').onclick=()=>{const[bw,bh]=baseSize();zoomAt(Z/1.6,bw/2,bh/2)};
+$('#zfit').onclick=resetZoom;$('#auto').onclick=()=>autoDetect(true);$('#zgrp').onclick=zoomGroup;
+vp.addEventListener('wheel',e=>{if(!cur.work)return;e.preventDefault();zoomAt(Z*(e.deltaY<0?1.15:1/1.15),...vpPt(e))},{passive:false});
+new ResizeObserver(()=>{if(cur.work)applyZ()}).observe(vp);
+const hitR=()=>0.03*Math.max(cur.W,cur.H)/Math.max(1,Z*0.8);
+function nearest(p){let best=null,bd=hitR();const chk=(k,i,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best={k,i}}};
+  cur.corners.forEach((q,i)=>chk('corners',i,q));if(cur.aim)chk('aim',0,cur.aim);cur.arrows.forEach((q,i)=>chk('arrows',i,q));return best}
+const snap=()=>{cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows]));if(cur.hist.length>60)cur.hist.shift()};
+function endDrag(){if(drag&&drag.snapped){const h=cur.hist.pop();if(h)[cur.corners,cur.aim,cur.arrows]=JSON.parse(h)}drag=null;lp.style.display='none';update()}
+vp.addEventListener('pointerdown',e=>{if(!cur.work)return;e.preventDefault();vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,vpPt(e));
+  if(pts.size===2){if(drag)endDrag();const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:Z,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],tx:TX,ty:TY};pinchLock=true;return}
+  if(pts.size>2||pinchLock)return;const p=ptr(e);drag={hit:nearest(p),p0:p,s0:vpPt(e),t0:[TX,TY],moved:false,snapped:false,pan:false};if(drag.hit)loupe(p)});
+vp.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,vpPt(e));
+  if(pinch&&pts.size>=2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    const nz=Math.min(10,Math.max(1,pinch.z*d/pinch.d)),c0=[(pinch.m[0]-pinch.tx)/pinch.z,(pinch.m[1]-pinch.ty)/pinch.z];Z=nz;TX=m[0]-c0[0]*Z;TY=m[1]-c0[1]*Z;applyZ();return}
+  if(!drag)return;const s=vpPt(e),p=ptr(e);if(Math.hypot(s[0]-drag.s0[0],s[1]-drag.s0[1])>6)drag.moved=true;
+  if(drag.hit&&drag.moved){if(!drag.snapped){snap();drag.snapped=true}const{k,i}=drag.hit;if(k==='aim')cur.aim=p;else cur[k][i]=p;draw();loupe(p)}
+  else if(!drag.hit&&drag.moved&&Z>1){drag.pan=true;TX=drag.t0[0]+s[0]-drag.s0[0];TY=drag.t0[1]+s[1]-drag.s0[1];applyZ()}});
+function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pinchLock){if(!pts.size)pinchLock=false;return}
+  if(!drag)return;const p=ptr(e),{hit,moved}=drag;drag=null;lp.style.display='none';
+  if(!moved){if(hit&&hit.k==='arrows'&&cur.mode==='arrows'&&Math.hypot(p[0]-cur.arrows[hit.i][0],p[1]-cur.arrows[hit.i][1])<0.5*hitR()){snap();cur.arrows.splice(hit.i,1)}
+    else if(cur.mode==='arrows'){snap();cur.arrows.push(p)}
+    else if(!hit||hit.k!==cur.mode){snap();if(cur.mode==='corners'){if(cur.corners.length<4)cur.corners.push(p);if(cur.corners.length===4)setMode(cur.aim?'arrows':'aim')}
+      else if(cur.mode==='aim'){let sn=null,sd=1e9;for(const c of cur.cands){const dd=Math.hypot(c.x-p[0],c.y-p[1]);if(dd<Math.max(c.r*1.3,hitR())&&dd<sd){sd=dd;sn=[c.x,c.y]}}cur.aim=sn||p;setMode('arrows')}}}
+  update()}
+vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)pinchLock=false;if(drag)endDrag()});
+function loupe(p){const s=0.05*Math.max(cur.W,cur.H)/Z;lp.style.display='block';lx.fillStyle='#000';lx.fillRect(0,0,130,130);lx.drawImage(cur.work,p[0]-s,p[1]-s,2*s,2*s,0,0,130,130);
+  lx.strokeStyle='#ffc62e';lx.lineWidth=1.5;lx.beginPath();lx.moveTo(65,40);lx.lineTo(65,90);lx.moveTo(40,65);lx.lineTo(90,65);lx.stroke()}
+$('#undo').onclick=()=>{const h=cur.hist.pop();if(!h)return;[cur.corners,cur.aim,cur.arrows]=JSON.parse(h);update()};
+$('#clr').onclick=()=>{if(!cur.work)return;snap();cur.cands=[];cur.corners=[];cur.aim=null;cur.arrows=[];setMode('corners');update()};
+function draw(){if(!cur.work)return;cx.drawImage(cur.work,0,0);const u=Math.max(cur.W,cur.H)/230/Z;cx.lineWidth=2*u;
+  if(cur.corners.length){const c=cur.corners.length===4?orderCorners(cur.corners):cur.corners;cx.strokeStyle='#ffc62e';cx.beginPath();c.forEach((q,i)=>i?cx.lineTo(...q):cx.moveTo(...q));if(c.length===4)cx.closePath();cx.stroke();
+    c.forEach(q=>{cx.fillStyle='#ffc62e';cx.fillRect(q[0]-3*u,q[1]-3*u,6*u,6*u)})}
+  if(cur.mode==='aim')for(const c of cur.cands){cx.strokeStyle='#fff';cx.lineWidth=1.5*u;cx.beginPath();cx.arc(c.x,c.y,Math.max(c.r,4*u),0,7);cx.stroke()}
+  if(cur.aim){const[a,b]=cur.aim;cx.strokeStyle='#ffc62e';cx.lineWidth=2*u;cx.beginPath();cx.arc(a,b,6*u,0,7);cx.moveTo(a-10*u,b);cx.lineTo(a+10*u,b);cx.moveTo(a,b-10*u);cx.lineTo(a,b+10*u);cx.stroke()}
+  cur.arrows.forEach((q,i)=>{cx.strokeStyle='#000';cx.lineWidth=2.6*u;cx.beginPath();cx.arc(q[0],q[1],4*u,0,7);cx.stroke();cx.strokeStyle='#1ec8ff';cx.lineWidth=1.4*u;cx.beginPath();cx.arc(q[0],q[1],4*u,0,7);cx.stroke();cx.fillStyle='#1ec8ff';cx.beginPath();cx.arc(q[0],q[1],0.8*u,0,7);cx.fill();
+    cx.fillStyle='#fff';cx.font=`700 ${9*u}px Barlow,sans-serif`;cx.fillText(i+1,q[0]+5*u,q[1]-5*u)})}
+function solve(){cur.Hf=cur.Hi=null;if(cur.corners.length!==4)return;const w=faceW(),c=orderCorners(cur.corners);
+  try{cur.Hf=homog([[0,0],[w,0],[w,w],[0,w]],c);cur.Hi=inv(cur.Hf);if(!cur.Hi.every(isFinite))cur.Hf=cur.Hi=null}catch{cur.Hf=cur.Hi=null}}
+function warp(){const R=420,w=faceW(),img=rx.createImageData(R,R),src=cur.px.data,W=cur.W,H=cur.H;
+  for(let v=0;v<R;v++)for(let u=0;u<R;u++){const[x,y]=ap(cur.Hf,(u+.5)*w/R,(v+.5)*w/R),xi=x|0,yi=y|0,o=(v*R+u)*4;
+    if(xi>=0&&yi>=0&&xi<W&&yi<H){const s=(yi*W+xi)*4;img.data[o]=src[s];img.data[o+1]=src[s+1];img.data[o+2]=src[s+2]}img.data[o+3]=255}
+  const c=document.createElement('canvas');c.width=c.height=R;c.getContext('2d').putImageData(img,0,0);cur.warp=c}
+function shotsRel(){if(!cur.Hi||!cur.aim)return null;const[ax,ay]=ap(cur.Hi,...cur.aim);return{aim:[ax,ay],pts:cur.arrows.map(q=>{const[x,y]=ap(cur.Hi,...q);return[x-ax,-(y-ay)]})}}
+let lastKey='';
+function update(){$('#cN').textContent=cur.corners.length+'/4';$('#aN').textContent=cur.arrows.length;hint();draw();solve();
+  const key=JSON.stringify([cur.corners,faceW()]);if(cur.Hf&&key!==lastKey){warp();lastKey=key}if(!cur.Hf)cur.warp=null;drawRect();live()}
+function drawRect(){const R=420,w=faceW(),k=R/w;rx.clearRect(0,0,R,R);
+  if(!cur.warp){rx.fillStyle=getComputedStyle(document.body).color;rx.font='16px Barlow,sans-serif';rx.textAlign='center';rx.globalAlpha=.6;rx.fillText(cur.work?'Mark the 4 face corners to straighten the photo':'Your straightened target appears here',R/2,R/2);rx.globalAlpha=1;rx.textAlign='start';return}
+  rx.drawImage(cur.warp,0,0);const s=shotsRel();if(!s)return;const[ax,ay]=s.aim;const X=x=>(ax+x)*k,Y=y=>(ay-y)*k;
+  rx.strokeStyle='#ffc62e';rx.lineWidth=2;rx.beginPath();rx.moveTo(X(-1),Y(0));rx.lineTo(X(1),Y(0));rx.moveTo(X(0),Y(-1));rx.lineTo(X(0),Y(1));rx.stroke();
+  const g=gstats(s.pts);if(g){rx.setLineDash([5,4]);rx.strokeStyle='#fff';rx.beginPath();rx.arc(X(g.cx),Y(g.cy),Math.max(g.mr*k,2),0,7);rx.stroke();rx.setLineDash([]);
+    rx.strokeStyle='#000';rx.lineWidth=3;rx.beginPath();rx.moveTo(X(g.cx)-7,Y(g.cy)-7);rx.lineTo(X(g.cx)+7,Y(g.cy)+7);rx.moveTo(X(g.cx)+7,Y(g.cy)-7);rx.lineTo(X(g.cx)-7,Y(g.cy)+7);rx.stroke()}
+  s.pts.forEach(p=>{rx.fillStyle='#1ec8ff';rx.strokeStyle='#000';rx.lineWidth=1.5;rx.beginPath();rx.arc(X(p[0]),Y(p[1]),5,0,7);rx.fill();rx.stroke()})}
+function tile(v,l){return`<div class="stat"><div class="num">${v}</div><small>${l}</small></div>`}
+function live(){const s=shotsRel(),g=s&&gstats(s.pts),d=+$('#f-dist').value;$('#save').disabled=!(g&&g.n>=1);
+  $('#live').innerHTML=g?tile(g.n,'arrows')+tile(f1(g.es)+'″','group size (extreme spread) · '+f1(moa(g.es,d))+' MOA')+tile(f1(g.mr)+'″','mean radius · '+f1(moa(g.mr,d))+' MOA')+tile(f1(g.off)+'″','group center from aim · '+poi(g.cx,g.cy)):
+  `<p class="status">${!cur.work?'Add a photo to start.':!cur.Hf?'Mark the four corners of the face.':!cur.aim?'Mark your aim point.':'Mark the arrows.'}</p>`}
+['#f-dist','#f-tgt','#f-cw'].forEach(s=>$(s).addEventListener('input',()=>{$('#f-cw-l').hidden=$('#f-tgt').value!=='custom';lastKey='';update()}));
+
+const toLocal=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+$('#f-ts').value=toLocal(new Date());
+const KEEP=['f-dist','f-tgt','f-cw','f-face','f-bow','f-arrow','f-pos','f-facing'];
+function remember(){try{localStorage.setItem('grouplog-last',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,$('#'+k).value]))))}catch{}}
+let lastVals={};try{lastVals=JSON.parse(localStorage.getItem('grouplog-last')||'{}')}catch{}
+
+/* ---------- weather: Open-Meteo ---------- */
+const PTS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+$('#f-wcomp').innerHTML='<option value="">—</option>'+PTS.map(p=>`<option>${p}</option>`).join('');
+$('#f-facing').innerHTML='<option value="">—</option>'+PTS.filter((_,i)=>i%2===0).map(p=>`<option>${p}</option>`).join('');
+const WX={loc:null,auto:true,src:'',seq:0};try{WX.loc=JSON.parse(localStorage.getItem('grouplog-loc'))}catch{}
+const wxMsg=t=>{$('#wxMsg').textContent=t};
+const setV=(id,v)=>{$(id).value=v==null||!isFinite(v)?'':v};
+function relWind(){const c=PTS.indexOf($('#f-wcomp').value),f=PTS.indexOf($('#f-facing').value),w=+$('#f-wind').value;
+  if(c<0||f<0||!(w>=1)){if(WX.src==='open-meteo')$('#f-wdir').value='';return}
+  const r=((c-f)*22.5+360)%360;$('#f-wdir').value=r<22.5||r>=337.5?'Head':r<67.5?'Right quartering':r<112.5?'Right':r<157.5?'Right quartering':r<202.5?'Tail':r<247.5?'Left quartering':r<292.5?'Left':'Left quartering'}
+function setLoc(lat,lon,name){WX.loc={lat:+lat.toFixed(3),lon:+lon.toFixed(3),name};try{localStorage.setItem('grouplog-loc',JSON.stringify(WX.loc))}catch{}fetchWx(true)}
+async function wxCall(host,path,ts){const d=t=>new Date(t).toISOString().slice(0,10);
+  const u=`https://${host}/v1/${path}?latitude=${WX.loc.lat}&longitude=${WX.loc.lon}&start_date=${d(ts-864e5)}&end_date=${d(ts+864e5)}&hourly=temperature_2m,relative_humidity_2m,surface_pressure,cloud_cover,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime&timezone=GMT`;
+  const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);const h=(await r.json()).hourly;if(!h||!Array.isArray(h.time))throw new Error('shape');
+  let best=-1,bd=5400;h.time.forEach((t,i)=>{const dd=Math.abs(t-ts/1000);if(dd<bd&&h.temperature_2m[i]!=null){bd=dd;best=i}});if(best<0)throw new Error('no data');
+  const g=k=>h[k]?h[k][best]:null;return{t:h.time[best]*1000,temp:g('temperature_2m'),hum:g('relative_humidity_2m'),pres:g('surface_pressure'),cloud:g('cloud_cover'),rain:g('precipitation'),snow:g('snowfall'),wind:g('wind_speed_10m'),dir:g('wind_direction_10m'),gust:g('wind_gusts_10m')}}
+async function fetchWx(force){if(!WX.loc){wxMsg('Set your location once and weather fills in by itself.');return}if(!force&&!WX.auto)return;
+  const ts=new Date($('#f-ts').value||Date.now()).getTime(),seq=++WX.seq,where=WX.loc.name||'your location';
+  if(!isFinite(ts)||ts>Date.now()+2*36e5){wxMsg('That time is in the future; no weather to fetch.');return}
+  wxMsg('Getting weather for '+where+'…');const age=(Date.now()-ts)/864e5;
+  const tries=age<60?[['api.open-meteo.com','forecast']]:[['historical-forecast-api.open-meteo.com','forecast'],['archive-api.open-meteo.com','archive']];
+  let w=null;for(const[h,p]of tries){try{w=await wxCall(h,p,ts);break}catch{}}
+  if(seq!==WX.seq)return;
+  if(!w){wxMsg(navigator.onLine===false?'No signal: weather not filled in. Tap Refresh weather when you’re back online, or type it in.':'Couldn’t get weather for that time. Tap Refresh weather to retry, or type it in.');return}
+  const r1=v=>v==null?null:Math.round(v);setV('#f-temp',r1(w.temp));setV('#f-wind',r1(w.wind));setV('#f-gust',r1(w.gust));setV('#f-hum',r1(w.hum));setV('#f-pres',w.pres==null?null:+(w.pres*0.02953).toFixed(2));
+  $('#f-wcomp').value=w.dir==null?'':PTS[Math.round(w.dir/22.5)%16];
+  $('#f-sky').value=w.snow>0?'Snow':w.rain>0?'Rain':w.cloud==null?'':w.cloud<20?'Clear':w.cloud<70?'Partly cloudy':'Overcast';
+  WX.auto=true;WX.src='open-meteo';relWind();
+  wxMsg('Weather for '+where+' at '+new Date(w.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.'+($('#f-facing').value?'':' Pick the direction you’re shooting toward to get left/right wind.'))}
+document.querySelectorAll('.wx').forEach(el=>el.addEventListener('input',()=>{WX.auto=false;WX.src='manual';if(el.id==='f-wcomp'||el.id==='f-wind')relWind();wxMsg('Edited by hand. Tap Refresh weather to pull it again.')}));
+$('#f-facing').addEventListener('input',relWind);
+$('#f-ts').addEventListener('change',()=>fetchWx(false));
+$('#wxGo').onclick=()=>{if(!WX.loc){wxMsg('Set a location first: tap Use my location, or enter a city or ZIP.');return}fetchWx(true)};
+$('#gps').onclick=()=>{if(!navigator.geolocation){wxMsg('This browser has no location access. Enter a city or ZIP instead.');return}wxMsg('Finding your location…');
+  navigator.geolocation.getCurrentPosition(p=>setLoc(p.coords.latitude,p.coords.longitude,'your location'),e=>wxMsg(e.code===1?'Location permission was denied. Allow it in your browser settings, or enter a city or ZIP.':'Couldn’t get a GPS fix. Try again outdoors, or enter a city or ZIP.'),{enableHighAccuracy:false,timeout:15000,maximumAge:6e5})};
+async function findPlace(){const q=$('#place').value.trim();if(!q)return;wxMsg('Looking up '+q+'…');
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name='+encodeURIComponent(q));const j=await r.json(),p=j.results&&j.results[0];
+    if(!p){wxMsg('No place found for “'+q+'”. Try a nearby town or a ZIP code.');return}setLoc(+p.latitude,+p.longitude,[p.name,p.admin1].filter(Boolean).join(', '))}
+  catch{wxMsg('Couldn’t look that up (no connection?).')}}
+$('#placeGo').onclick=findPlace;$('#place').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findPlace()}});
+
+$('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;const t=TGT.find(t=>t.id===$('#f-tgt').value)||TGT[0];
+  const bow=S.bows.find(b=>b.id===$('#f-bow').value),arr=S.arrows.find(a=>a.id===$('#f-arrow').value);
+  const num=id=>{const v=$(id).value;return v===''?null:+v};
+  const ts=new Date($('#f-ts').value||Date.now()).getTime();
+  const doc={ts,dist:num('#f-dist'),target:t.id==='custom'?'Custom '+faceW()+'″':t.name,faceW:faceW(),face:+$('#f-face').value,bowId:bow?bow.id:'',bowName:bow?bow.name:'',arrowId:arr?arr.id:'',arrowName:arr?arr.name:'',
+    pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,lat:WX.loc?WX.loc.lat:null,lon:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
+    aim:s.aim.map(v=>+v.toFixed(3)),shots:s.pts.map(p=>[+p[0].toFixed(3),+p[1].toFixed(3)]),thumb:rc.toDataURL('image/jpeg',.72)};
+  const m=$('#saveMsg');$('#save').disabled=true;m.textContent='Saving…';
+  try{doc.id='g'+ts+'-'+Math.random().toString(36).slice(2,6);if(idb)await tx('groups','readwrite',st=>st.put(doc));S.groups.unshift(doc);S.groups.sort((a,b)=>b.ts-a.ts);
+    remember();m.textContent='Saved. Ready for the next group.';cur.arrows=[];cur.hist=[];$('#f-notes').value='';$('#f-ts').value=toLocal(new Date());WX.auto=true;update();renderAll();fetchWx(false)}
+  catch(e){m.textContent='Not saved: this device’s storage refused it'+(e&&e.name==='QuotaExceededError'?' (storage is full).':'.');$('#save').disabled=false}};
+
+/* ---------- gear ---------- */
+function gearForm(form,key,fields){form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form),o={id:form.dataset.edit||('i'+Date.now().toString(36))};fields.forEach(f=>o[f]=String(fd.get(f)||'').trim());
+  const arr=S[key],i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o);form.reset();delete form.dataset.edit;saveGear()};
+  form.onreset=()=>delete form.dataset.edit}
+gearForm($('#af'),'arrows',['name','spine','len','point','total','foc','fletch','notes']);
+gearForm($('#bf'),'bows',['name','dw','dl','notes']);
+function gearList(el,key,form,desc){const a=S[key];el.innerHTML=a.length?a.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(x.name)}</b><div class="meta status">${desc(x)}</div></div><div class="row"><button data-e="${esc(x.id)}">Edit</button><button data-d="${esc(x.id)}">Delete</button></div></div>`).join(''):'<p class="status">None yet.</p>';
+  el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=a.find(x=>x.id===b.dataset.e);for(const k in x)if(form.elements[k])form.elements[k].value=x[k];form.dataset.edit=x.id;form.scrollIntoView({behavior:'smooth'})});
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S[key]=a.filter(x=>x.id!==b.dataset.d);saveGear()}else{b.dataset.c=1;b.textContent='Tap to confirm'}})}
+const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'—';
+
+/* ---------- log ---------- */
+function renderLog(){const el=$('#logList');if(!S.groups.length){el.innerHTML='<p class="status">No groups saved yet. Shoot one on the New group tab.</p>';return}
+  el.innerHTML=S.groups.map(g=>{const s=gstats(g.shots||[]);const thumb=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')?`<img alt="Straightened target" src="${esc(g.thumb)}">`:'<div></div>';
+    return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</b>
+    <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${esc(g.dist)} yd · face ${esc(g.face)} · ${esc(g.pos)}</div>
+    ${s?`<div style="margin-top:4px"><span class="tag">${s.n} arrows</span><span class="tag">ES ${f1(s.es)}″</span><span class="tag">MR ${f1(s.mr)}″</span><span class="tag">POI ${esc(poi(s.cx,s.cy))}</span></div>`:''}
+    <div class="meta" style="margin-top:4px">${joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[g.wdir,''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']])}${g.notes?'<br>'+esc(g.notes):''}</div>
+    <button style="margin-top:6px" data-del="${esc(g.id)}">Delete</button></div></div>`}).join('');
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap to confirm';return}
+    try{if(idb)await tx('groups','readwrite',st=>st.delete(b.dataset.del));S.groups=S.groups.filter(g=>g.id!==b.dataset.del);renderAll()}catch{alertMsg('Couldn’t delete that group.')}})}
+const stamp=()=>toLocal(new Date()).slice(0,10);
+$('#csv').onclick=async()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['date','bow','arrow','distance_yd','target','face','position','temp_F','wind_mph','gust_mph','wind_from_compass','shooting_toward','wind_on_shot','humidity_pct','pressure_inHg','sky','weather_source','lat','lon','arrows','extreme_spread_in','mean_radius_in','poi_x_in','poi_y_in','shots_x;y','notes']].concat(S.groups.map(g=>{const s=gstats(g.shots||[])||{};
+    return[new Date(g.ts).toISOString(),g.bowName,g.arrowName,g.dist,g.target,g.face,g.pos,g.temp,g.wind,g.gust,g.wcomp,g.facing,g.wdir,g.hum,g.pres,g.sky,g.wxSrc,g.lat,g.lon,s.n,s.es!=null?s.es.toFixed(2):'',s.mr!=null?s.mr.toFixed(2):'',s.cx!=null?s.cx.toFixed(2):'',s.cy!=null?s.cy.toFixed(2):'',(g.shots||[]).map(p=>p.join(';')).join(' '),g.notes]}));
+  if(await share('archery-groups-'+stamp()+'.csv',rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv'))$('#csvMsg').textContent='Exported '+S.groups.length+' groups.'};
+$('#bak').onclick=async()=>{if(await share('archery-group-log-backup-'+stamp()+'.json',JSON.stringify({app:'grouplog',v:1,bows:S.bows,arrows:S.arrows,groups:S.groups}),'application/json')){try{localStorage.setItem('grouplog-bak',String(Date.now()))}catch{}$('#csvMsg').textContent='Backup made: '+S.groups.length+' groups, '+S.arrows.length+' arrow builds, '+S.bows.length+' bows. Keep the file somewhere safe (Files, iCloud, email).'}};
+$('#rest').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.groups))throw 0;let n=0;
+    const ok=g=>g&&typeof g.id==='string'&&isFinite(g.ts)&&Array.isArray(g.shots)&&g.shots.every(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]));
+    for(const g of d.groups.filter(ok)){if(!S.groups.some(x=>x.id===g.id)){if(idb)await tx('groups','readwrite',st=>st.put(g));S.groups.push(g);n++}}
+    for(const k of ['bows','arrows'])for(const x of (Array.isArray(d[k])?d[k]:[]))if(x&&typeof x.id==='string'&&typeof x.name==='string'&&!S[k].some(y=>y.id===x.id))S[k].push(x);
+    S.groups.sort((a,b)=>b.ts-a.ts);await saveGear();$('#csvMsg').textContent='Restored '+n+' new group'+(n===1?'':'s')+' from the backup.'}
+  catch{$('#csvMsg').textContent='That file isn’t a Group Log backup.'}});
+
+/* ---------- stats ---------- */
+function opts(el,vals,label){const v=el.value;el.innerHTML=`<option value="">All ${label}</option>`+vals.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
+function filtered(){const b=$('#s-bow').value,a=$('#s-arrow').value,d=$('#s-dist').value,p=$('#s-pos').value;
+  return S.groups.filter(g=>(!b||g.bowId===b)&&(!a||g.arrowId===a)&&(!d||String(g.dist)===d)&&(!p||g.pos===p)&&(g.shots||[]).length)}
+function pool(gs){const r=[];let es=0,ne=0,sx=0,sy=0,n=0;gs.forEach(g=>{const s=gstats(g.shots);if(s.n>=2){r.push(...s.r);es+=s.es;ne++}g.shots.forEach(p=>{sx+=p[0];sy+=p[1];n++})});
+  const m=r.length?r.reduce((a,b)=>a+b,0)/r.length:NaN,sd=r.length>1?Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1)):NaN;
+  return{groups:gs.length,n,mr:m,se:sd/Math.sqrt(r.length),es:ne?es/ne:NaN,px:n?sx/n:NaN,py:n?sy/n:NaN}}
+const arrowColor=id=>{const i=S.arrows.findIndex(a=>a.id===id);return COL[(i<0?S.arrows.length:i)%COL.length]};
+const arrowName=g=>g.arrowName||'No arrow set';
+function renderStats(){const keyD=[...new Set(S.groups.map(g=>g.dist))].filter(v=>v!=null).sort((a,b)=>a-b);
+  opts($('#s-bow'),S.bows.map(b=>[b.id,b.name]),'bows');opts($('#s-arrow'),S.arrows.map(a=>[a.id,a.name]),'arrows');opts($('#s-dist'),keyD.map(d=>[String(d),d+' yd']),'distances');opts($('#s-pos'),[...new Set(S.groups.map(g=>g.pos))].map(p=>[p,p]),'positions');
+  const gs=filtered(),P=pool(gs),dAvg=gs.length?gs.reduce((s,g)=>s+(+g.dist||0),0)/gs.length:0;
+  $('#tiles').innerHTML=tile(P.groups,'groups')+tile(P.n,'arrows')+tile(isFinite(P.mr)?f1(P.mr)+'″':'—','pooled mean radius'+(isFinite(P.se)?' ± '+f1(P.se):''))+tile(isFinite(P.es)?f1(P.es)+'″':'—','average group size')+tile(isFinite(P.px)?f1(Math.hypot(P.px,P.py))+'″':'—',isFinite(P.px)?'average POI: '+poi(P.px,P.py):'average POI');
+  /* overlay */
+  let ext=1;gs.forEach(g=>g.shots.forEach(p=>ext=Math.max(ext,Math.abs(p[0]),Math.abs(p[1]))));ext=Math.ceil(ext+.5);const V=400,c=V/2,k=(V/2-14)/ext;
+  let svg=`<svg viewBox="0 0 ${V} ${V}" role="img" aria-label="All arrows relative to aim point"><rect width="${V}" height="${V}" rx="12" fill="var(--bg)"/>`;
+  for(let r=1;r<=ext;r++)svg+=`<circle cx="${c}" cy="${c}" r="${r*k}" fill="none" stroke="var(--line)"/>`;
+  svg+=`<path d="M${c} 8V${V-8}M8 ${c}H${V-8}" stroke="var(--line)"/><circle cx="${c}" cy="${c}" r="5" fill="#ffc62e" stroke="#000" stroke-width="1"/>`;
+  const byA={};gs.forEach(g=>{(byA[g.arrowId]=byA[g.arrowId]||{name:arrowName(g),gs:[]}).gs.push(g)});
+  for(const id in byA){const col=arrowColor(id);byA[id].gs.forEach(g=>g.shots.forEach(p=>svg+=`<circle cx="${c+p[0]*k}" cy="${c-p[1]*k}" r="4" fill="${col}" fill-opacity=".75"/>`))}
+  for(const id in byA){const col=arrowColor(id),q=pool(byA[id].gs),x=c+q.px*k,y=c-q.py*k;svg+=`<path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="${col}" stroke-width="3.5"/>`}
+  svg+=`<text x="${c+k+3}" y="${c-4}" font-size="12" fill="var(--mut)">1″</text></svg>`;$('#ovl').innerHTML=gs.length?svg:'<p class="status">No groups match these filters.</p>';
+  const lg=Object.keys(byA).map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(byA[id].name)}</span>`).join('');$('#lg1').innerHTML=lg;$('#lg2').innerHTML=lg;
+  /* table */
+  const cells={};gs.forEach(g=>{const kk=g.arrowId+'|'+g.dist;(cells[kk]=cells[kk]||{name:arrowName(g),d:g.dist,gs:[]}).gs.push(g)});
+  const rows=Object.values(cells).sort((a,b)=>a.name.localeCompare(b.name)||a.d-b.d);
+  $('#tbl').innerHTML=`<thead><tr><th>Arrow build</th><th class="n">Distance</th><th class="n">Groups</th><th class="n">Arrows</th><th class="n">Avg group</th><th class="n">Mean radius</th><th class="n">MR (MOA)</th><th>Avg POI</th></tr></thead><tbody>`+
+    (rows.length?rows.map(r=>{const q=pool(r.gs);return`<tr><td>${esc(r.name)}</td><td class="n">${esc(r.d)} yd</td><td class="n">${q.groups}</td><td class="n">${q.n}</td><td class="n">${f1(q.es)}″</td><td class="n">${f1(q.mr)}″${isFinite(q.se)?' ± '+f1(q.se):''}</td><td class="n">${f1(moa(q.mr,r.d))}</td><td>${esc(isFinite(q.px)?poi(q.px,q.py):'—')}</td></tr>`}).join(''):'<tr><td colspan="8">No data yet.</td></tr>')+'</tbody>';
+  const wb=[['Calm (0–4 mph)',0,5],['Light (5–9 mph)',5,10],['Moderate (10–14 mph)',10,15],['Strong (15+ mph)',15,1e9]];
+  const wr=wb.map(([l,a,b])=>[l,pool(gs.filter(g=>g.wind!=null&&g.wind>=a&&g.wind<b))]).filter(x=>x[1].groups);const nw=gs.filter(g=>g.wind==null).length;
+  $('#tblw').innerHTML=`<thead><tr><th>Wind</th><th class="n">Groups</th><th class="n">Arrows</th><th class="n">Mean radius</th><th class="n">MR (MOA)</th><th>Avg POI</th></tr></thead><tbody>`+(wr.length?wr.map(([l,q])=>{const dd=gs.length?dAvg:0;return`<tr><td>${l}</td><td class="n">${q.groups}</td><td class="n">${q.n}</td><td class="n">${f1(q.mr)}″</td><td class="n">${f1(moa(q.mr,dd))}</td><td>${esc(isFinite(q.px)?poi(q.px,q.py):'—')}</td></tr>`}).join(''):'<tr><td colspan="6">Log wind speed with your groups to see this.</td></tr>')+'</tbody>'+(nw?`<caption style="caption-side:bottom;text-align:left" class="note">${nw} group(s) without wind logged are left out. MOA here uses the average distance of the filtered groups.</caption>`:'');
+  drawMRD(gs)}
+let mrdGs=[];const mrd=$('#mrd');
+function drawMRD(gs){mrdGs=gs;const W=mrd.clientWidth||600,H=mrd.clientHeight||300,sm=W<520;
+  const series={};gs.forEach(g=>{(series[g.arrowId]=series[g.arrowId]||{name:arrowName(g),by:{}});(series[g.arrowId].by[g.dist]=series[g.arrowId].by[g.dist]||[]).push(g)});
+  const ds=[...new Set(gs.map(g=>+g.dist))].filter(isFinite).sort((a,b)=>a-b);const pts=[];
+  for(const id in series)for(const d in series[id].by){const q=pool(series[id].by[d]);if(isFinite(q.mr))pts.push({id,d:+d,mr:q.mr,se:isFinite(q.se)?q.se:0})}
+  if(!pts.length){mrd.innerHTML='<p class="status">Shoot groups of 2+ arrows to see this chart.</p>';return}
+  const L=40,R=14,T=14,B=34,x0=Math.min(...ds),x1=Math.max(...ds),ymax=Math.max(...pts.map(p=>p.mr+p.se))*1.15||1;
+  const X=d=>x1===x0?(L+W-R)/2:L+(d-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-v/ymax*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mean radius by distance">`;const step=ymax>4?1:ymax>2?.5:.25;
+  for(let v=0;v<=ymax;v+=step)s+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(2)}″</text>`;
+  ds.forEach((d,i)=>{if(!sm||i%Math.ceil(ds.length/5)===0||i===ds.length-1)s+=`<text x="${X(d)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mut)">${d} yd</text>`});
+  for(const id in series){const col=arrowColor(id),p=pts.filter(q=>q.id===id).sort((a,b)=>a.d-b.d);
+    if(p.length>1)s+=`<path d="${p.map((q,i)=>(i?'L':'M')+X(q.d)+' '+Y(q.mr)).join('')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+    p.forEach(q=>s+=`<path d="M${X(q.d)} ${Y(q.mr+q.se)}V${Y(Math.max(0,q.mr-q.se))}" stroke="${col}" stroke-width="1.5"/><circle cx="${X(q.d)}" cy="${Y(q.mr)}" r="5" fill="${col}"/>`)}
+  mrd.innerHTML=s+'</svg>'}
+const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawMRD(mrdGs)});mro.observe(mrd);
+['#s-bow','#s-arrow','#s-dist','#s-pos'].forEach(s=>$(s).onchange=renderStats);
+
+/* ---------- render + routing ---------- */
+function fillSel(el,arr,none,keep){const v=el.value||keep||'';el.innerHTML=`<option value="">${none}</option>`+arr.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
+function renderAll(){$('#status').textContent=storeNote||(S.groups.length+' group'+(S.groups.length===1?'':'s')+' saved on this device.'+(S.groups.length>=5&&!bakRecent()?' Make a backup from the Log tab.':''));fillSel($('#f-bow'),S.bows,'— add bows on Bows & arrows —',lastVals['f-bow']);fillSel($('#f-arrow'),S.arrows,'— add arrow builds on Bows & arrows —',lastVals['f-arrow']);
+  gearList($('#aList'),'arrows',$('#af'),x=>joinD([[x.spine,''],[x.len,'″'],[x.point,' gr point'],[x.total,' gr total'],[x.foc,'% FOC'],[x.fletch,''],[x.notes,'']]));
+  gearList($('#bList'),'bows',$('#bf'),x=>joinD([[x.dw,' lb'],[x.dl,'″ draw'],[x.notes,'']]));
+  renderLog();renderStats()}
+$('#f-tgt').innerHTML=TGT.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+for(const k of ['f-dist','f-tgt','f-cw','f-face','f-pos','f-facing'])if(lastVals[k]!=null&&lastVals[k]!=='')$('#'+k).value=lastVals[k];
+$('#f-cw-l').hidden=$('#f-tgt').value!=='custom';
+const bakRecent=()=>{try{return Date.now()-(+localStorage.getItem('grouplog-bak')||0)<30*864e5}catch{return false}};
+const views=['shoot','log','stats','gear'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'shoot';views.forEach(x=>$('#v-'+x).hidden=x!==v);
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='stats')renderStats()}
+addEventListener('hashchange',route);route();renderAll();update();initStore();fetchWx(false);
+}
+</script>
+</body></html>
