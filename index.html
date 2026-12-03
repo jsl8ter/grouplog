@@ -87,7 +87,7 @@ select{text-overflow:ellipsis}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:50;pointer-events:none}
 .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
 .found{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.found h4{margin:0 0 6px;font:700 17px 'Barlow Condensed',Barlow,sans-serif}.found p{margin:6px 0}
-.shotrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 16px;font-weight:600;color:var(--mut)}.shotrow b{font-size:30px;color:var(--ink);min-width:1.5ch}
+.ttag{display:inline-block;font:600 12px Barlow,sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;padding:1px 7px;vertical-align:2px}#markTitle .ttag{font-size:13px;vertical-align:4px}.shotrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 16px;font-weight:600;color:var(--mut)}.shotrow b{font-size:30px;color:var(--ink);min-width:1.5ch}
 #cam{position:fixed;inset:0;z-index:70;background:#000;color:#fff}#cam[hidden]{display:none}#camV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #camG{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#camR{stroke:#fff;transition:stroke .15s}#cam.sq #camR{stroke:#3cc85a}
 .camTop{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(#0009,#0000)}
@@ -188,6 +188,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
         <div class="row" style="margin-top:10px"><button id="wxGo" type="button">Refresh weather</button><button id="locChange" type="button" hidden>Change location</button></div>
         <p class="note">Hourly values for your area from <a href="https://open-meteo.com/">Open-Meteo</a>. Wind is measured in the open at 10 m, so it often reads higher than what you feel at the target. Overwrite any field if you have a meter.</p>
         </details>
+        <label class="chk trainchk" style="margin-top:12px"><input type="checkbox" id="f-train"> Training photo only, leave out of stats</label>
         <label style="margin-top:12px">Notes<textarea id="f-notes" rows="2" placeholder="Form, release, sight changes…"></textarea></label>
       </div>
     </div>
@@ -597,6 +598,11 @@ $('#compassBtn').onclick=async()=>{const m=$('#compassMsg');try{if(window.Device
   let sx=0,sy=0;for(const h of hs){sx+=Math.sin(h*Math.PI/180);sy+=Math.cos(h*Math.PI/180)}const deg=(Math.atan2(sx,sy)*180/Math.PI+360)%360,pt=PTS[Math.round(deg/45)%8*2];
   $('#f-facing').value=pt;$('#f-facing').dispatchEvent(new Event('input'));m.textContent='Compass: '+Math.round(deg)+'° ('+pt+').'};
 
+/* training mode stays on between groups until turned off */
+function trainUI(){const on=$('#f-train').checked;$('#markTitle').innerHTML=(cur.editId?'Edit group':'Mark the group')+(on?' <span class="ttag">Training</span>':'')}
+try{$('#f-train').checked=!cur.editId&&localStorage.getItem('grouplog-train')==='1'}catch{}trainUI();
+$('#f-train').addEventListener('change',()=>{if(!cur.editId)try{localStorage.setItem('grouplog-train',$('#f-train').checked?'1':'0')}catch{}trainUI()});
+
 /* arrow count sheet: opens after each photo, before the arrow finder runs */
 let sheetN=0,sheetFresh=true,sheetThen=null;
 function sheetUI(){$('#sheetN').textContent=sheetN||'—';document.querySelectorAll('.quick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===sheetN));$('#shotGo').textContent=sheetN?'Find '+sheetN+' arrow'+(sheetN===1?'':'s'):'Find arrows'}
@@ -767,7 +773,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
   const doc={ts,dist:num('#f-dist'),tgtId:t.id,target:t.name,faceW:t.w,faceH:t.h||t.w,face:t.pips?+$('#f-face').value:null,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
     pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
-    shotCount:SHOT||null,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
+    shotCount:SHOT||null,train:$('#f-train').checked||undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
     thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
     marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
   const m=$('#saveMsg');$('#save').disabled=true;m.textContent='Saving…';
@@ -902,7 +908,7 @@ async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;cl
   tempT=S.targets.some(t=>t.id===tg)?null:Object.assign(catT(tg)||{id:tg,name:g.target||'Old target',red:false,pips:false},{w:g.faceW||16,h:g.faceH||g.faceW||16});fillTargets(tg);$('#f-face-l').hidden=!curT().pips;
   setSel('#f-face',g.face);
   for(const[k,idk,nk]of[['#f-bow','bowId','bowName'],['#f-arrow','arrowId','arrowName']]){const el=$(k);if(g[idk]&&![...el.options].some(o=>o.value===g[idk])){const o=document.createElement('option');o.value=g[idk];o.text=(g[nk]||'Deleted item')+' (deleted)';el.appendChild(o)}el.value=g[idk]||''}
-  setSel('#f-pos',g.pos);SHOT=g.shotCount||(g.shots||[]).length||SHOT;setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
+  setSel('#f-pos',g.pos);$('#f-train').checked=!!g.train;trainUI();SHOT=g.shotCount||(g.shots||[]).length||SHOT;setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
   setV('#f-hum',g.hum);setV('#f-pres',g.pres);setSel('#f-sky',g.sky);$('#f-notes').value=g.notes||'';WX.auto=false;WX.fetched=false;WX.src=g.wxSrc||'';wxMsg('Weather as saved with this group. Tap Refresh weather to pull it again for this time.');wxSum();
   location.hash='#shoot';scrollTo(0,0);
   let ph=null;if(idb&&g.hasPhoto)try{ph=await tx('photos','readonly',st=>st.get(id))}catch{}
@@ -912,7 +918,7 @@ async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;cl
       setMode('arrows');update();if(cur.corners.length===4)zoomTo(cur.corners,6);$('#hint').textContent='Adjust the marks or details, then tap Save changes.';return}catch{}}
   if(typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')){const im=new Image();im.onload=()=>drawRect();im.src=g.thumb;cur.legacyImg=im}
   $('#hint').textContent='This group’s photo wasn’t stored (saved with an older version or restored from a backup). You can edit its details, or add a new photo of the same target to re-mark it.';update()}
-function exitEdit(){cur.editId=null;cur.editRec=null;tempT=null;fillTargets();cur.legacyImg=null;$('#editBar').hidden=true;$('#markTitle').textContent='Mark the group';$('#save').textContent='Save group';clearPhoto();
+function exitEdit(){cur.editId=null;cur.editRec=null;tempT=null;fillTargets();cur.legacyImg=null;$('#editBar').hidden=true;try{$('#f-train').checked=localStorage.getItem('grouplog-train')==='1'}catch{}trainUI();$('#save').textContent='Save group';clearPhoto();
   $('#f-notes').value='';$('#f-ts').value=toLocal(new Date());$('#saveMsg').textContent='';WX.auto=true;fetchWx(false);hintEmpty()}
 function hintEmpty(){$('#hint').textContent='Shoot your group, leave the arrows in, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.'}
 $('#editX').onclick=()=>{exitEdit();location.hash='#log'};
@@ -930,7 +936,7 @@ const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'�
 /* ---------- log ---------- */
 function renderLog(){const el=$('#logList');if(!S.groups.length){el.innerHTML='<p class="status">No groups saved yet. Shoot one on the New group tab.</p>';return}
   el.innerHTML=S.groups.map(g=>{const s=gstats(g.shots||[]);const thumb=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')?`<img alt="Straightened target" loading="lazy" decoding="async" src="${esc(g.thumb)}">`:'<div></div>';
-    return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</b>
+    return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</b>${g.train?' <span class="ttag">Training</span>':''}
     <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${esc(g.dist)} yd · ${esc(g.target||'')}${g.face?' (face '+esc(g.face)+')':''} · ${esc(g.pos)}</div>
     ${s?`<div style="margin-top:4px"><span class="tag">${s.n} arrows</span><span class="tag">ES ${f1(s.es)}″</span><span class="tag">MR ${f1(s.mr)}″</span><span class="tag">POI ${esc(poi(s.cx,s.cy))}</span></div>`:''}
     <div class="meta" style="margin-top:4px">${joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[windLabel(g.wdir),''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']])}${g.notes?'<br>'+esc(g.notes):''}</div>
@@ -960,7 +966,7 @@ const fac=g=>SU.moa?k2m(+g.dist):1;
 const UN=()=>SU.moa?' MOA':'″';
 const fu=v=>isFinite(v)?(SU.moa?v.toFixed(2)+' MOA':f1(v)+'″'):'—';
 const poiU=(x,y)=>`${f1(Math.abs(x))}${UN()} ${x>=0?'right':'left'}, ${f1(Math.abs(y))}${UN()} ${y>=0?'high':'low'}`;
-const okG=g=>(g.shots||[]).length>0;
+const okG=g=>(g.shots||[]).length>0&&!g.train;
 function base(skip){const b=$('#s-bow').value,a=$('#s-arrow').value,p=$('#s-pos').value;
   return S.groups.filter(g=>okG(g)&&(skip==='bow'||!b||g.bowId===b)&&(skip==='arrow'||!a||g.arrowId===a)&&(!p||g.pos===p))}
 const atDist=gs=>{const d=$('#s-dist').value;return d==='all'?gs:gs.filter(g=>String(g.dist)===d)};
