@@ -88,6 +88,14 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
 .found{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.found h4{margin:0 0 6px;font:700 17px 'Barlow Condensed',Barlow,sans-serif}.found p{margin:6px 0}
 .shotrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 16px;font-weight:600;color:var(--mut)}.shotrow b{font-size:30px;color:var(--ink);min-width:1.5ch}
+#cam{position:fixed;inset:0;z-index:70;background:#000;color:#fff}#cam[hidden]{display:none}#camV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camG{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#camR{stroke:#fff;transition:stroke .15s}#cam.sq #camR{stroke:#3cc85a}
+.camTop{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(#0009,#0000)}
+#cam button{background:#0008;color:#fff;border:1px solid #fff6;min-height:44px;min-width:44px;border-radius:22px;padding:0 14px;font-weight:600}.camZ{display:flex;gap:6px}#cam .camZ button[aria-pressed=true]{background:#fff;color:#000}
+.camLvl{position:absolute;right:14px;top:50%;width:26px;height:150px;margin-top:-75px;border:2px solid #fff8;border-radius:13px;background:#0005}.camLvl::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;background:#fff8}
+.camLvl i{position:absolute;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;top:65px;transition:top .08s}#cam.sq .camLvl i{background:#3cc85a}#cam.nolvl .camLvl{display:none}
+.camBot{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(#0000,#000a)}
+.camMsg{font-weight:600;text-align:center;text-shadow:0 1px 3px #000;min-height:1.3em}#cam #camShoot{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;padding:0;display:grid;place-items:center}#camShoot span{width:60px;height:60px;border-radius:50%;background:#fff}#camShoot:disabled span{background:#888}
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
 .sheetbox{background:var(--card);width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.3)}
 .sheetbox h3{margin:2px 0 4px;text-align:center}.bigN{text-align:center}.bigN b{font-size:52px;line-height:1.1}
@@ -103,7 +111,14 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}header h1{font-size:28px}header>p{display:none}.card{padding:14px}}
-</style><div id="shotSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shotQ"><div class="sheetbox">
+</style><div id="cam" hidden role="dialog" aria-modal="true" aria-label="Target camera">
+  <video id="camV" playsinline muted autoplay></video>
+  <svg id="camG" aria-hidden="true"><rect id="camR" fill="none" stroke-width="3" rx="6"/></svg>
+  <div class="camTop"><button type="button" id="camX" aria-label="Close camera">✕</button><div id="camZ" class="camZ"></div><button type="button" id="camT" hidden>Light</button></div>
+  <div class="camLvl" id="camLvl"><i id="camBub"></i></div>
+  <div class="camBot"><div id="camMsg" class="camMsg">Fill the square with the face</div><button type="button" id="camShoot" aria-label="Take photo"><span></span></button></div>
+</div>
+<div id="shotSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shotQ"><div class="sheetbox">
   <h3 id="shotQ">How many arrows did you shoot?</h3>
   <div class="bigN"><b id="sheetN" class="num">—</b></div>
   <div class="quick"><button type="button" data-q="3">3</button><button type="button" data-q="4">4</button><button type="button" data-q="5">5</button><button type="button" data-q="6">6</button></div>
@@ -127,7 +142,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
         <div class="editbar" id="measBar" hidden><span id="measL" style="flex:1 1 100%"></span><button id="measUse" type="button" hidden>Use this size</button><button id="measX" type="button">Cancel</button></div>
         <div class="row" style="justify-content:space-between">
           <h2 style="margin:0" id="markTitle">Mark the group</h2>
-          <div class="row"><span class="btn pri pick">Take photo<input class="fi" type="file" accept="image/*" capture="environment" aria-label="Take photo"></span><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
+          <div class="row"><button type="button" class="pri" id="camBtn">Target camera</button><span class="btn pick">Phone camera<input class="fi" type="file" accept="image/*" capture="environment" aria-label="Take photo"></span><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
         </div>
         <div class="photo" id="photo"><div class="empty" id="empty">No photo yet</div><div id="vp" hidden><canvas id="cv"></canvas></div><canvas id="loupe"></canvas></div>
         <div class="seg" role="group" aria-label="Marking mode" style="margin-top:10px">
@@ -164,7 +179,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
           <label>Wind (mph)<input id="f-wind" class="wx" type="number" inputmode="decimal" min="0"></label>
           <label>Gusts (mph)<input id="f-gust" class="wx" type="number" inputmode="decimal" min="0"></label>
           <label>Wind from (compass)<select id="f-wcomp" class="wx"></select></label>
-          <label>I'm shooting toward<select id="f-facing"></select></label>
+          <label>I'm shooting toward<span class="sl" style="display:flex;gap:6px"><select id="f-facing" style="flex:1 1 auto"></select><button type="button" id="compassBtn" style="flex:0 0 auto">Compass</button></span><span class="status" id="compassMsg"></span></label>
           <label>Wind on the shot<select id="f-wdir" class="wx"><option value="">—</option><option>Left to right</option><option>Right to left</option><option>Headwind</option><option>Tailwind</option><option>Left to right (quartering head)</option><option>Left to right (quartering tail)</option><option>Right to left (quartering head)</option><option>Right to left (quartering tail)</option><option>Gusty / variable</option></select></label>
           <label>Humidity (%)<input id="f-hum" class="wx" type="number" inputmode="decimal" min="0" max="100"></label>
           <label>Pressure (inHg)<input id="f-pres" class="wx" type="number" inputmode="decimal" step="0.01"></label>
@@ -548,6 +563,40 @@ function setShot(n){SHOT=Math.max(0,Math.min(24,n|0));try{localStorage.setItem('
 function redetect(){if(!cur.work||!cur.autoMode||cur.corners.length!==4)return;try{const r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},cur.lastHand?{corners:cur.corners,red:canDetect()}:{}));
   if(r.corners&&r.arrows){cur.autoAll=r.arrows;cur.arrows=pickArrows();cur.sel=null;selUI();update()}}catch(e){}}
 try{SHOT=+localStorage.getItem('grouplog-shot')||0}catch{}
+/* ---------- target camera: live view with a framing guide, a level, and sharpest-of-burst capture ---------- */
+const CAM={stream:null,track:null,g:null,tilt:null};
+function camGuide(){const v=$('#cam'),W=v.clientWidth,H=v.clientHeight,asp=faceH()/faceW(),gw=Math.min(W-100,(H-260)*0.84/asp),gh=gw*asp,r=$('#camR');
+  $('#camG').setAttribute('viewBox',`0 0 ${W} ${H}`);r.setAttribute('x',(W-gw)/2);r.setAttribute('y',(H-gh)/2-20);r.setAttribute('width',gw);r.setAttribute('height',gh)}
+function camMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.z==null)return;const g=Math.hypot(a.x,a.y,a.z)||9.8,t=Math.asin(Math.max(-1,Math.min(1,a.z/g)))*180/Math.PI;
+  CAM.tilt=CAM.tilt==null?t:CAM.tilt*0.7+t*0.3;const sq=Math.abs(CAM.tilt)<4;$('#cam').classList.toggle('sq',sq);$('#cam').classList.remove('nolvl');
+  $('#camBub').style.top=(65+Math.max(-62,Math.min(62,CAM.tilt*4)))+'px';$('#camMsg').textContent=sq?'Square to the target. Hold still and tap':'Tilt until the dot is centered ('+Math.abs(CAM.tilt).toFixed(0)+'° off)'}
+async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#hint').textContent='This browser can’t show a live camera. Use Phone camera instead.';return}
+  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch{}addEventListener('devicemotion',camMotion);
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
+  catch(e){$('#hint').textContent='The camera is blocked'+(e&&e.name==='NotAllowedError'?' for this app. Allow camera access in Settings › Safari › Camera (or for the home-screen app), then try again.':'.')+' You can still use Phone camera.';return}
+  CAM.stream=st;CAM.track=st.getVideoTracks()[0];CAM.tilt=null;const c=$('#cam');c.hidden=false;c.classList.add('nolvl');c.classList.remove('sq');$('#camMsg').textContent='Fill the square with the face';
+  const v=$('#camV');v.srcObject=st;try{await v.play()}catch{}camGuide();
+  let cap={};try{cap=CAM.track.getCapabilities?CAM.track.getCapabilities():{}}catch{}const z=$('#camZ');z.innerHTML='';
+  if(cap.zoom&&cap.zoom.max>1){const lv=[1,2,3,5].filter(q=>q>=cap.zoom.min&&q<=cap.zoom.max);z.innerHTML=lv.map(q=>`<button type="button" data-z="${q}" aria-pressed="${q===1}">${q}×</button>`).join('');
+    z.querySelectorAll('button').forEach(b=>b.onclick=()=>{CAM.track.applyConstraints({advanced:[{zoom:+b.dataset.z}]}).catch(()=>{});z.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
+  $('#camT').hidden=!cap.torch;CAM.torch=false}
+function closeCam(){removeEventListener('devicemotion',camMotion);if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=CAM.track=null;$('#camV').srcObject=null;$('#cam').hidden=true}
+function sharp(cv){const w=cv.width,h=cv.height,s=Math.min(w,h)*0.5,k=Math.min(1,360/s),t=document.createElement('canvas');t.width=t.height=Math.round(s*k);const x=t.getContext('2d',{willReadFrequently:true});
+  x.drawImage(cv,(w-s)/2,(h-s)/2,s,s,0,0,t.width,t.height);const d=x.getImageData(0,0,t.width,t.height).data,n=t.width;let sum=0,sq=0,c=0;
+  for(let y=1;y<n-1;y++)for(let i=1;i<n-1;i++){const p=(y*n+i)*4,L=q=>d[q]*0.3+d[q+1]*0.59+d[q+2]*0.11,l=4*L(p)-L(p-4)-L(p+4)-L(p-4*n)-L(p+4*n);sum+=l;sq+=l*l;c++}return sq/c-(sum/c)**2}
+$('#camShoot').onclick=async()=>{const v=$('#camV'),b=$('#camShoot');if(!v.videoWidth)return;b.disabled=true;$('#camMsg').textContent='Hold still…';let best=null,bs=-1;
+  for(let i=0;i<6;i++){const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);const q=sharp(cv);if(q>bs){bs=q;best=cv}await new Promise(r=>setTimeout(r,110))}
+  const blob=await new Promise(r=>best.toBlob(r,'image/jpeg',0.92));b.disabled=false;closeCam();if(blob)loadPhoto(new File([blob],'target.jpg',{type:'image/jpeg',lastModified:Date.now()}))};
+$('#camBtn').onclick=openCam;$('#camX').onclick=closeCam;$('#camT').onclick=()=>{CAM.torch=!CAM.torch;CAM.track&&CAM.track.applyConstraints({advanced:[{torch:CAM.torch}]}).catch(()=>{});$('#camT').setAttribute('aria-pressed',CAM.torch)};
+addEventListener('resize',()=>{if(!$('#cam').hidden)camGuide()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&CAM.stream)closeCam()});
+/* compass: hold the phone flat with its top pointed at the target */
+$('#compassBtn').onclick=async()=>{const m=$('#compassMsg');try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
+  m.textContent='Hold the phone flat, top pointed at the target…';const hs=[];const on=e=>{let h=e.webkitCompassHeading;if(h==null&&e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h!=null&&isFinite(h))hs.push(h)};
+  addEventListener('deviceorientation',on);addEventListener('deviceorientationabsolute',on);await new Promise(r=>setTimeout(r,1500));removeEventListener('deviceorientation',on);removeEventListener('deviceorientationabsolute',on);
+  if(!hs.length){m.textContent='No compass reading. If you declined motion access, close and reopen the app to be asked again, or pick the direction.';return}
+  let sx=0,sy=0;for(const h of hs){sx+=Math.sin(h*Math.PI/180);sy+=Math.cos(h*Math.PI/180)}const deg=(Math.atan2(sx,sy)*180/Math.PI+360)%360,pt=PTS[Math.round(deg/45)%8*2];
+  $('#f-facing').value=pt;$('#f-facing').dispatchEvent(new Event('input'));m.textContent='Compass: '+Math.round(deg)+'° ('+pt+').'};
+
 /* arrow count sheet: opens after each photo, before the arrow finder runs */
 let sheetN=0,sheetFresh=true,sheetThen=null;
 function sheetUI(){$('#sheetN').textContent=sheetN||'—';document.querySelectorAll('.quick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===sheetN));$('#shotGo').textContent=sheetN?'Find '+sheetN+' arrow'+(sheetN===1?'':'s'):'Find arrows'}
