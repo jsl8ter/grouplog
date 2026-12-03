@@ -87,7 +87,12 @@ select{text-overflow:ellipsis}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:50;pointer-events:none}
 .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
 .found{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.found h4{margin:0 0 6px;font:700 17px 'Barlow Condensed',Barlow,sans-serif}.found p{margin:6px 0}
-.shotpad{margin:4px 0 16px}.padhead{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;font-weight:600;color:var(--mut)}.padhead b{font-size:34px;color:var(--ink);min-width:1.5ch}
+.shotrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 16px;font-weight:600;color:var(--mut)}.shotrow b{font-size:30px;color:var(--ink);min-width:1.5ch}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheetbox{background:var(--card);width:100%;max-width:460px;border-radius:20px 20px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.3)}
+.sheetbox h3{margin:2px 0 4px;text-align:center}.bigN{text-align:center}.bigN b{font-size:52px;line-height:1.1}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px auto 10px;max-width:330px}.quick button{min-height:46px;font:700 20px 'Barlow Condensed',Barlow,sans-serif;border-radius:23px}.quick button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.sheetbox .pad{margin:0 auto}.sheetbtns{margin-top:12px;justify-content:center}.sheetbtns button{flex:1 1 0;min-height:50px}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:330px}.pad button{min-height:50px;font:600 22px 'Barlow Condensed',Barlow,sans-serif;border-radius:12px}.pad button[data-k=c],.pad button[data-k=b]{font:600 16px Barlow,sans-serif;color:var(--mut)}
 .pad button:active{background:var(--ink);color:var(--bg)}
 .grid .slot{grid-column:1/-1}.slot .sl{display:flex;gap:6px;align-items:center}.slot select{flex:1 1 auto}.slot input{flex:0 0 5.2em;width:5.2em}.slot em{font-style:normal;color:var(--mut);font-size:13px;flex:0 0 auto}
@@ -98,7 +103,14 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}header h1{font-size:28px}header>p{display:none}.card{padding:14px}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+</style><div id="shotSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shotQ"><div class="sheetbox">
+  <h3 id="shotQ">How many arrows did you shoot?</h3>
+  <div class="bigN"><b id="sheetN" class="num">—</b></div>
+  <div class="quick"><button type="button" data-q="3">3</button><button type="button" data-q="4">4</button><button type="button" data-q="5">5</button><button type="button" data-q="6">6</button></div>
+  <div class="pad" role="group" aria-label="Arrows shot"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="c">Clear</button><button type="button" data-k="0">0</button><button type="button" data-k="b" aria-label="Delete last digit">⌫</button></div>
+  <div class="row sheetbtns"><button type="button" class="pri" id="shotGo">Find arrows</button><button type="button" id="shotSkip">Not sure</button></div>
+</div></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header>
   <h1>Archery Group Log</h1>
   <p>Photograph a group, mark the arrows, track accuracy by bow, arrow build, distance and weather.</p>
@@ -134,8 +146,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
       </div>
       <div class="card">
         <h3>Shot details</h3>
-        <div class="shotpad"><div class="padhead"><span>Arrows shot</span><b id="shotN" class="num">—</b><span class="status" id="shotNote"></span></div>
-          <div class="pad" role="group" aria-label="Arrows shot"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="c">Clear</button><button type="button" data-k="0">0</button><button type="button" data-k="b" aria-label="Delete last digit">⌫</button></div></div>
+        <div class="shotrow"><span>Arrows shot</span><b id="shotN" class="num">—</b><button type="button" id="shotEdit">Change</button><span class="status" id="shotNote"></span></div>
         <div class="grid">
           <label class="full">Date &amp; time<input id="f-ts" type="datetime-local"></label>
           <label>Distance (yd)<input id="f-dist" type="number" inputmode="decimal" min="1" value="20"></label>
@@ -499,7 +510,7 @@ async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo�
   const c=toCanvas(img,...crop,3000);cur.off={x:crop[0],y:crop[1],k:c.width/crop[2]};cur.srcFace=srcFace;cur.photoDirty=true;
   if(cur.measure){setWork(c);setMode('ref');update();return}
   setWork(c);if(f.lastModified&&!cur.editId)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');update();
-  if(!cur.editId){WX.auto=true;fetchWx(false)}if(canDetect()){$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),40)}else hint()}
+  if(!cur.editId){WX.auto=true;fetchWx(false)}askShot(()=>{if(canDetect()){$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),40)}else hint()})}
 document.querySelectorAll('.fi').forEach(i=>i.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];loadPhoto(f).finally(()=>{e.target.value=''})}));
 /* crop to what is on screen, re-cut from the full-resolution photo */
 $('#crop').onclick=()=>{if(!cur.work||!cur.src)return;let[x0,y0]=toImg(0,0),[x1,y1]=toImg(VW,VH);
@@ -529,7 +540,7 @@ function zoomTo(q,pad,minW){if(!q.length||!cur.work)return;const xs=q.map(p=>p[0
 function faceSpan(){if(cur.corners.length===4){const xs=cur.corners.map(p=>p[0]);return Math.max(...xs)-Math.min(...xs)}return cur.W/3}
 const CRGB={orange:[255,120,20],white:[240,240,240],yellow:[250,220,40],green:[70,220,80],pink:[255,60,170],red:[230,30,40],blue:[40,110,230],black:[30,30,30],purple:[150,60,200],chartreuse:[190,240,40]};
 function buildColors(){const a=S.arrows.find(x=>x.id===$('#f-arrow').value);if(!a)return[];if(!a.vaneColors&&a.fletch){const t=a.fletch.toLowerCase();return Object.keys(CRGB).filter(c=>t.includes(c)).map(c=>CRGB[c])}return[...new Set([].concat(a.vaneColors||[],a.nockColor?[a.nockColor]:[]))].map(c=>CRGB[c]).filter(Boolean)}
-let SHOT=0,padT=0;
+let SHOT=0;
 function pickArrows(){const a=cur.autoAll||[];return(SHOT>0?a.slice(0,SHOT):a).map(q=>[q.x,q.y])}
 function shotUI(){$('#shotN').textContent=SHOT||'—';const m=cur.arrows.length;$('#shotNote').textContent=SHOT&&cur.work&&cur.Hf&&m!==SHOT?(m<SHOT?(SHOT-m)+' not marked yet':(m-SHOT)+' extra mark'+(m-SHOT>1?'s':'')):''}
 function setShot(n){SHOT=Math.max(0,Math.min(24,n|0));try{localStorage.setItem('grouplog-shot',String(SHOT))}catch{}if(cur.work&&cur.autoMode){cur.arrows=pickArrows();cur.sel=null;selUI();clearTimeout(cur.reT);cur.reT=setTimeout(redetect,450)}update()}
@@ -537,8 +548,17 @@ function setShot(n){SHOT=Math.max(0,Math.min(24,n|0));try{localStorage.setItem('
 function redetect(){if(!cur.work||!cur.autoMode||cur.corners.length!==4)return;try{const r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},cur.lastHand?{corners:cur.corners,red:canDetect()}:{}));
   if(r.corners&&r.arrows){cur.autoAll=r.arrows;cur.arrows=pickArrows();cur.sel=null;selUI();update()}}catch(e){}}
 try{SHOT=+localStorage.getItem('grouplog-shot')||0}catch{}
-document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,now=Date.now();
-  if(k==='c')setShot(0);else if(k==='b')setShot(Math.floor(SHOT/10));else{const dg=+k,join=now-padT<1500&&SHOT>0&&SHOT*10+dg<=24;if(join)setShot(SHOT*10+dg);else if(dg>0)setShot(dg)}padT=now});
+/* arrow count sheet: opens after each photo, before the arrow finder runs */
+let sheetN=0,sheetFresh=true,sheetThen=null;
+function sheetUI(){$('#sheetN').textContent=sheetN||'—';document.querySelectorAll('.quick button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===sheetN));$('#shotGo').textContent=sheetN?'Find '+sheetN+' arrow'+(sheetN===1?'':'s'):'Find arrows'}
+function askShot(then){sheetN=SHOT;sheetFresh=true;sheetThen=then||null;sheetUI();$('#shotSheet').hidden=false;$('#shotGo').focus()}
+function closeSheet(n){$('#shotSheet').hidden=true;const t=sheetThen;sheetThen=null;if(t){SHOT=n;try{localStorage.setItem('grouplog-shot',String(SHOT))}catch{}update();t()}else setShot(n)}
+document.querySelectorAll('.sheet .pad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(k==='c')sheetN=0;else if(k==='b')sheetN=Math.floor(sheetN/10);else{const dg=+k;sheetN=sheetFresh||!sheetN?dg:(sheetN*10+dg<=24?sheetN*10+dg:sheetN)}sheetFresh=false;sheetUI()});
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{sheetN=+b.dataset.q;sheetFresh=true;sheetUI()});
+$('#shotGo').onclick=()=>closeSheet(sheetN);$('#shotSkip').onclick=()=>closeSheet(0);
+$('#shotSheet').addEventListener('click',e=>{if(e.target.id==='shotSheet')closeSheet(sheetThen?SHOT:SHOT)});
+$('#shotEdit').onclick=()=>askShot(null);
 function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const four=cur.corners.length===4;if(!canDetect()&&!four){setMode('corners');$('#hint').textContent='Tap the 4 corners of the face. Arrows are found automatically after that.';return}
   const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},byHand?{corners:cur.corners,red:canDetect()}:{}))}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
   if(!r.corners){$('#hint').textContent='Couldn’t find the red block in this photo. Mark it by hand: tap the 4 corners of the face.';return}
