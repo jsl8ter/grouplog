@@ -379,14 +379,23 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   else{
   /* ---- 1. find the red block on a reduced grid ---- */
   const s=Math.max(1,Math.round(Math.max(W,H)/900)),w=Math.floor(W/s),h=Math.floor(H/s),m=new Uint8Array(w*h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*s*W+x*s)*4,r=d[i],g=d[i+1],b=d[i+2];if(r>30&&r>2.1*g&&r>1.6*b)m[y*w+x]=1}
+  const useRed=!(given&&given.red===false);out.foundRed=useRed;
+  if(useRed){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*s*W+x*s)*4,r=d[i],g=d[i+1],b=d[i+2];if(r>30&&r>2.1*g&&r>1.6*b)m[y*w+x]=1}}
+  else{/* any other face: take the most common color in the middle of the photo as the face color, then keep pixels like it */
+    const hist=new Map();for(let y=Math.floor(h*0.3);y<h*0.7;y+=2)for(let x=Math.floor(w*0.3);x<w*0.7;x+=2){const i=(y*s*W+x*s)*4,k=(d[i]>>5)<<6|(d[i+1]>>5)<<3|d[i+2]>>5,e=hist.get(k)||[0,0,0,0];e[0]++;e[1]+=d[i];e[2]+=d[i+1];e[3]+=d[i+2];hist.set(k,e)}
+    let top=null;for(const e of hist.values())if(!top||e[0]>top[0])top=e;if(!top){out.note='no-target';return out}
+    const R=top[1]/top[0],G=top[2]/top[0],B=top[3]/top[0],Lf=(R+G+B)/3,Sf=(Math.max(R,G,B)-Math.min(R,G,B))/Math.max(1,Math.max(R,G,B)),cr=R/(R+G+B+1),cg=G/(R+G+B+1);out.faceRGB=[R,G,B];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*s*W+x*s)*4,r=d[i],g=d[i+1],b=d[i+2],L=(r+g+b)/3;if(Math.abs(L-Lf)>Math.max(38,0.42*Lf))continue;
+      const mx=Math.max(r,g,b),sat=(mx-Math.min(r,g,b))/Math.max(1,mx);
+      if(Sf<0.2){if(sat<Sf+0.16)m[y*w+x]=1}else{const t=r+g+b+1;if(Math.abs(r/t-cr)+Math.abs(g/t-cg)<0.07&&sat>Sf*0.45)m[y*w+x]=1}}}
   const lab=new Int32Array(w*h),st=new Int32Array(w*h);let best=null,n=0;
   for(let p0=0;p0<w*h;p0++){if(!m[p0]||lab[p0])continue;n++;let sp=0,a=0,x0=w,x1=0,y0=h,y1=0;st[sp++]=p0;lab[p0]=n;
     while(sp){const p=st[--sp],x=p%w,y=(p-x)/w;a++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
       if(x>0&&m[p-1]&&!lab[p-1]){lab[p-1]=n;st[sp++]=p-1}if(x<w-1&&m[p+1]&&!lab[p+1]){lab[p+1]=n;st[sp++]=p+1}
       if(y>0&&m[p-w]&&!lab[p-w]){lab[p-w]=n;st[sp++]=p-w}if(y<h-1&&m[p+w]&&!lab[p+w]){lab[p+w]=n;st[sp++]=p+w}}
     const bw=x1-x0+1,bh=y1-y0+1,fill=a/(bw*bh),asp=bh/bw;
-    if(bw>=16&&fill>0.5&&asp>0.7&&asp<1.75&&(!best||a>best.a))best={n,a,x0,x1,y0,y1,bw,bh}}
+    if(useRed){if(bw>=16&&fill>0.5&&asp>0.7&&asp<1.75&&(!best||a>best.a))best={n,a,x0,x1,y0,y1,bw,bh}}
+    else{const ca=(x0<w*0.6&&x1>w*0.4&&y0<h*0.6&&y1>h*0.4),ar=asp/aspect,edges=(x0<=1)+(y0<=1)+(x1>=w-2)+(y1>=h-2);if(ca&&edges<3&&bw>=16&&fill>0.4&&ar>0.6&&ar<1.75&&(!best||a>best.a))best={n,a,x0,x1,y0,y1,bw,bh}}}
   if(!best){out.note='no-target';return out}
   const L=best.n,{x0,x1,y0,y1,bw,bh}=best;
   const ys=[],xl=[],xr=[];
@@ -416,7 +425,7 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   const hb=new Float64Array(36);let hn=0;for(let i=0;i<smp[0].length;i++){const r=smp[0][i],g=smp[1][i],b=smp[2][i],sat=Math.max(r,g,b)-Math.min(r,g,b);hn++;if(sat>60)hb[Math.floor(hue(r,g,b)/10)%36]++}
   const faceHue=new Uint8Array(36);for(let i=0;i<36;i++)if(hn&&hb[i]/hn>0.012){faceHue[i]=1;faceHue[(i+1)%36]=1;faceHue[(i+35)%36]=1}
   const med=a=>{a.sort((u,v)=>u-v);return a[a.length>>1]||0},fr=med(smp[0]),fg=med(smp[1]),fb=med(smp[2]),fS=Math.max(fr,fg,fb)-Math.min(fr,fg,fb),fH=hue(fr,fg,fb),fL=0.3*fr+0.59*fg+0.11*fb;
-  const redFace=!out.manual||(given&&given.red)||(fS>40&&(fH<22||fH>335)&&fr>70),darkFace=fL<85,lightFace=fL>165&&fS<60,greenFace=fS>35&&fH>75&&fH<170;out.face={r:fr,g:fg,b:fb,kind:redFace?'red':darkFace?'dark':lightFace?'light':'color'};
+  const redFace=(!out.manual&&out.foundRed)||(given&&given.red)||(fS>40&&(fH<22||fH>335)&&fr>70),darkFace=fL<85,lightFace=fL>165&&fS<60,greenFace=fS>35&&fH>75&&fH<170;out.face={r:fr,g:fg,b:fb,kind:redFace?'red':darkFace?'dark':lightFace?'light':'color'};
   for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){if(!inQ(x+rx0,y+ry0))continue;const i=((y+ry0)*W+x+rx0)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn;
     let k=0;
     if(redFace){if(r>195&&g>60&&g>0.3*r&&g<0.86*r&&b<0.75*g+8&&r-b>100)k=1;else if(r>160&&g>50&&g>0.3*r&&g<0.9*r&&b<0.8*g+8&&r-b>85)k=5;else if(g>95&&g>1.22*r&&g>1.45*b)k=2;else if(mn>115&&sat<70)k=3;else if(mx<105&&r-g<32&&sat<50)k=4}
@@ -519,14 +528,14 @@ async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo�
   if(cur.src&&cur.src.img&&cur.src.img.close&&cur.src.img!==img)cur.src.img.close();
   const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};
   let crop=null,srcFace=0;
-  if(!cur.measure)try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=canDetect()?detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW(),faceH()/faceW()):{};
+  if(!cur.measure)try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW(),faceH()/faceW(),{red:canDetect()});
     if(r.corners){const xs=r.corners.map(p=>p[0]*k),ys=r.corners.map(p=>p[1]*k),fw=Math.max(...xs)-Math.min(...xs),m=0.3*fw;srcFace=fw;
       const x0=Math.max(0,Math.min(...xs)-m),y0=Math.max(0,Math.min(...ys)-m),x1=Math.min(iw,Math.max(...xs)+m),y1=Math.min(ih,Math.max(...ys)+m);if(x1-x0>40&&y1-y0>40)crop=[x0,y0,x1-x0,y1-y0]}}catch{}
   if(!crop)crop=[0,0,iw,ih];
   const c=toCanvas(img,...crop,3000);cur.off={x:crop[0],y:crop[1],k:c.width/crop[2]};cur.srcFace=srcFace;cur.photoDirty=true;
   if(cur.measure){setWork(c);setMode('ref');update();return}
   setWork(c);if(f.lastModified&&!cur.editId)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');update();
-  if(!cur.editId){WX.auto=true;fetchWx(false)}askShot(()=>{if(canDetect()){$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),40)}else hint()})}
+  if(!cur.editId){WX.auto=true;fetchWx(false)}askShot(()=>{$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),40)})}
 document.querySelectorAll('.fi').forEach(i=>i.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];loadPhoto(f).finally(()=>{e.target.value=''})}));
 /* crop to what is on screen, re-cut from the full-resolution photo */
 $('#crop').onclick=()=>{if(!cur.work||!cur.src)return;let[x0,y0]=toImg(0,0),[x1,y1]=toImg(VW,VH);
@@ -561,7 +570,7 @@ function pickArrows(){const a=cur.autoAll||[];return(SHOT>0?a.slice(0,SHOT):a).m
 function shotUI(){$('#shotN').textContent=SHOT||'—';const m=cur.arrows.length;$('#shotNote').textContent=SHOT&&cur.work&&cur.Hf&&m!==SHOT?(m<SHOT?(SHOT-m)+' not marked yet':(m-SHOT)+' extra mark'+(m-SHOT>1?'s':'')):''}
 function setShot(n){SHOT=Math.max(0,Math.min(24,n|0));try{localStorage.setItem('grouplog-shot',String(SHOT))}catch{}if(cur.work&&cur.autoMode){cur.arrows=pickArrows();cur.sel=null;selUI();clearTimeout(cur.reT);cur.reT=setTimeout(redetect,450)}update()}
 /* the count changes which marks are likely: re-run the finder with it, keeping the face as found */
-function redetect(){if(!cur.work||!cur.autoMode||cur.corners.length!==4)return;try{const r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},cur.lastHand?{corners:cur.corners,red:canDetect()}:{}));
+function redetect(){if(!cur.work||!cur.autoMode||cur.corners.length!==4)return;try{const r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},cur.lastHand?{corners:cur.corners,red:canDetect()}:{red:canDetect()}));
   if(r.corners&&r.arrows){cur.autoAll=r.arrows;cur.arrows=pickArrows();cur.sel=null;selUI();update()}}catch(e){}}
 try{SHOT=+localStorage.getItem('grouplog-shot')||0}catch{}
 /* ---------- target camera: live view with a framing guide, a level, and sharpest-of-burst capture ---------- */
@@ -614,9 +623,9 @@ document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{sheetN=+b.d
 $('#shotGo').onclick=()=>closeSheet(sheetN);$('#shotSkip').onclick=()=>closeSheet(0);
 $('#shotSheet').addEventListener('click',e=>{if(e.target.id==='shotSheet')closeSheet(sheetThen?SHOT:SHOT)});
 $('#shotEdit').onclick=()=>askShot(null);
-function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const four=cur.corners.length===4;if(!canDetect()&&!four){setMode('corners');$('#hint').textContent='Tap the 4 corners of the face. Arrows are found automatically after that.';return}
-  const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},byHand?{corners:cur.corners,red:canDetect()}:{}))}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
-  if(!r.corners){$('#hint').textContent='Couldn’t find the red block in this photo. Mark it by hand: tap the 4 corners of the face.';return}
+function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const four=cur.corners.length===4;
+  const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},byHand?{corners:cur.corners,red:canDetect()}:{red:canDetect()}))}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
+  if(!r.corners){setMode('corners');$('#hint').textContent='Couldn’t find the '+(canDetect()?'red block':'target face')+' in this photo. Tap the 4 corners of the face and the arrows are found after that.';return}
   cur.lastHand=byHand;if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.autoAll=r.arrows;cur.autoMode=true;cur.arrows=pickArrows();if(r.aim&&!(byHand&&cur.aim))cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
   const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
   $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
@@ -708,7 +717,7 @@ function live(){const s=shotsRel(),g=s&&gstats(s.pts),d=+$('#f-dist').value;$('#
 $('#f-dist').addEventListener('input',()=>update());
 let prevT='';$('#f-tgt').addEventListener('focus',()=>{prevT=$('#f-tgt').value});
 $('#f-tgt').addEventListener('change',()=>{if($('#f-tgt').value==='__add'){$('#f-tgt').value=prevT||(S.targets[0]||{}).id||'';location.hash='#gear';setTimeout(()=>{$('#tcard').scrollIntoView({behavior:'smooth'});$('#t-cat').focus()},120);return}
-  prevT=$('#f-tgt').value;$('#f-face-l').hidden=!curT().pips;lastKey='';update();if(cur.work&&!cur.corners.length&&canDetect())autoDetect(false)});
+  prevT=$('#f-tgt').value;$('#f-face-l').hidden=!curT().pips;lastKey='';update();if(cur.work&&!cur.corners.length)autoDetect(false)});
 
 const toLocal=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
 $('#f-ts').value=toLocal(new Date());
