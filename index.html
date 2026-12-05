@@ -381,6 +381,7 @@ const poi=(x,y)=>`${f1(Math.abs(x))}″ ${x>=0?'R':'L'}, ${f1(Math.abs(y))}″ $
 
 /* ---------- auto-detect ---------- */
 /* On-phone target detector. Pure function: RGBA pixels in, marks out. No libraries. */
+const DET_HUEK=0,DET_HUE1=12,DET_HUE5=14,DET_DKR=0.55,DET_HOUGH=1,DET_OUTR=3;
 function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   const out={corners:null,aim:null,arrows:[],cands:[],note:''};let ppi,onFoam=()=>true,wf;
   if(given&&given.corners&&given.corners.length===4){/* corners tapped by hand: any target, any color */
@@ -426,7 +427,7 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   const mg=Math.max(2,Math.round(0.035*wf));onFoam=(X,Y)=>{const y=Math.floor(Y/s),x=X/s;if(y<y0+mg||y>y1-mg)return false;const a=Math.max(rL[y],rL[Math.max(y0,y-mg)],rL[Math.min(y1,y+mg)]),b2=Math.min(rR[y],rR[Math.max(y0,y-mg)],rR[Math.min(y1,y+mg)]);return rL[y]>=0&&x>=a+mg&&x<=b2-mg};
   }
   const c=out.corners,inQ=(x,y)=>{let ok=onFoam(x,y);if(!ok)return false;for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4];if((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])<0){ok=false;break}}return ok};
-  const rx0=Math.max(0,Math.floor(Math.min(c[0][0],c[3][0]))),rx1=Math.min(W-1,Math.ceil(Math.max(c[1][0],c[2][0]))),ry0=Math.max(0,Math.floor(Math.min(c[0][1],c[1][1]))),ry1=Math.min(H-1,Math.ceil(Math.max(c[2][1],c[3][1])));
+  const EX=Math.round(DET_OUTR*ppi),rx0=Math.max(0,Math.floor(Math.min(c[0][0],c[3][0]))-EX),rx1=Math.min(W-1,Math.ceil(Math.max(c[1][0],c[2][0]))+EX),ry0=Math.max(0,Math.floor(Math.min(c[0][1],c[1][1]))-EX),ry1=Math.min(H-1,Math.ceil(Math.max(c[2][1],c[3][1]))+EX);
   const rw=rx1-rx0+1,rh=ry1-ry0+1;if(rw<20||rh<20)return out;
   const K=new Uint8Array(rw*rh); /* 1 bright fletch/nock, 5 weaker, 6 white vane on a dark face, 2 green sticker, 3 white pip, 4 dark shaft */
   const hue=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;if(!c)return 0;let h=mx===r?((g-b)/c)%6:mx===g?(b-r)/c+2:(r-g)/c+4;h*=60;return h<0?h+360:h},hd=(a,b)=>{const q=Math.abs(a-b)%360;return q>180?360-q:q};
@@ -436,9 +437,12 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   const faceHue=new Uint8Array(36);for(let i=0;i<36;i++)if(hn&&hb[i]/hn>0.012){faceHue[i]=1;faceHue[(i+1)%36]=1;faceHue[(i+35)%36]=1}
   const med=a=>{a.sort((u,v)=>u-v);return a[a.length>>1]||0},fr=med(smp[0]),fg=med(smp[1]),fb=med(smp[2]),fS=Math.max(fr,fg,fb)-Math.min(fr,fg,fb),fH=hue(fr,fg,fb),fL=0.3*fr+0.59*fg+0.11*fb;
   const redFace=(!out.manual&&out.foundRed)||(given&&given.red)||(fS>40&&(fH<22||fH>335)&&fr>70),darkFace=fL<85,lightFace=fL>165&&fS<60,greenFace=fS>35&&fH>75&&fH<170;out.face={r:fr,g:fg,b:fb,kind:redFace?'red':darkFace?'dark':lightFace?'light':'color'};
-  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){if(!inQ(x+rx0,y+ry0))continue;const i=((y+ry0)*W+x+rx0)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn;
+  const OUTM=new Uint8Array(rw*rh);for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){if(!inQ(x+rx0,y+ry0)){if(!EX)continue;/* just outside the face: only vivid fletching and dark shaft, so a shaft can be followed in from fletching that sticks out past the face */
+      const i=((y+ry0)*W+x+rx0)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);OUTM[y*rw+x]=1;
+      if(r>195&&g>60&&g<0.75*r&&b<0.5*g&&r-b>130)K[y*rw+x]=1;else if(g>110&&g>1.3*r&&g>1.6*b)K[y*rw+x]=7;else if(mx<70&&mx-mn<35)K[y*rw+x]=4;continue}
+      const i=((y+ry0)*W+x+rx0)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn;
     let k=0;
-    if(redFace){if(r>195&&g>60&&g>0.3*r&&g<0.86*r&&b<0.75*g+8&&r-b>100)k=1;else if(r>160&&g>50&&g>0.3*r&&g<0.9*r&&b<0.8*g+8&&r-b>85)k=5;else if(g>95&&g>1.22*r&&g>1.45*b)k=2;else if(mn>115&&sat<70)k=3;else if(mx<105&&r-g<32&&sat<50)k=4}
+    if(redFace){const hh=DET_HUEK?hue(r,g,b):99;if(r>195&&g>60&&g>0.3*r&&g<0.86*r&&b<0.75*g+8&&r-b>100&&hh>=DET_HUE1)k=1;else if(r>160&&g>50&&g>0.3*r&&g<0.9*r&&b<0.8*g+8&&r-b>85&&hh>=DET_HUE5)k=5;else if(g>95&&g>1.22*r&&g>1.45*b)k=2;else if(mn>115&&sat<70)k=3;else if(mx<105&&r-g<32&&sat<50)k=4;else if(DET_DKR&&mx<125&&0.3*r+0.59*g+0.11*b<DET_DKR*fL&&g<0.6*r+20)k=4}
     else{const h=hue(r,g,b),printed=faceHue[Math.floor(h/10)%36],far=(fS<40||hd(h,fH)>24)&&!printed;
       if(sat>95&&mx>150&&far)k=(g>95&&g>1.22*r&&g>1.45*b)?7:1;else if(sat>70&&mx>120&&(fS<40||hd(h,fH)>30)&&!printed)k=(g>95&&g>1.22*r&&g>1.45*b)?7:5;
       else if(!greenFace&&g>95&&g>1.22*r&&g>1.45*b)k=2;
@@ -452,10 +456,10 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
       while(sp){const p=stk[--sp],x=p%rw,y=(p-x)/rw;if(is(K[p])){px.push(x,y);if(K[p]===1||K[p]===7)strong++;else if(K[p]===6)wh++}if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y;
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=rw||yy>=rh)continue;const pp=yy*rw+xx;if(M[pp]&&!lb[pp]){lb[pp]=q;stk[sp++]=pp}}}
       const a=px.length/2;if(!a)continue;let sx=0,sy=0;for(let i=0;i<px.length;i+=2){sx+=px[i];sy+=px[i+1]}
-      res.push({a,strong,wh,cx:sx/a,cy:sy/a,px,bw:bx1-bx0+1,bh:by1-by0+1})}
+      const cxi=Math.round(sx/a),cyi=Math.round(sy/a);res.push({a,strong,wh,cx:sx/a,cy:sy/a,px,bw:bx1-bx0+1,bh:by1-by0+1,out:!!OUTM[cyi*rw+cxi]})}
     return res}
   /* aim candidates: green stickers and the white pip */
-  for(const b of blobs(2,1)){const dia=Math.max(b.bw,b.bh)/ppi;if(b.a>=Math.pow(0.3*ppi,2)&&dia<6&&b.a/(b.bw*b.bh)>0.35)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'sticker'})}
+  for(const b of blobs(2,1)){if(b.out)continue;const dia=Math.max(b.bw,b.bh)/ppi;if(b.a>=Math.pow(0.3*ppi,2)&&dia<6&&b.a/(b.bw*b.bh)>0.35)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'sticker'})}
   for(const b of blobs(3,1).concat(redFace?[]:blobs(6,1))){const dia=Math.max(b.bw,b.bh)/ppi,asp=b.bw/b.bh;if(dia>1.3&&dia<5&&asp>0.6&&asp<1.7&&b.a/(b.bw*b.bh)>0.4)out.cands.push({x:b.cx+rx0,y:b.cy+ry0,r:Math.max(b.bw,b.bh)/2,kind:'pip'})}
   /* arrows: bright orange nock/vane clusters */
   const grow=Math.max(1,Math.round(0.07*ppi));const wantW=given&&given.colors&&given.colors.some(c=>Math.min(...c)>200),wv=redFace&&(wantW||false)?blobs(3,grow).filter(b=>{const span=Math.max(b.bw,b.bh)/ppi,fill=b.a/(b.bw*b.bh);return span>=0.35&&span<2.2&&fill<0.5&&b.a<Math.pow(0.9*ppi,2)}).map(b=>(b.strong=b.a,b.wv=1,b)):[];
@@ -481,6 +485,28 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
         if(started<0)continue;const len=last-started;if(len<minRun)continue;const n2=Math.max(1,tot-gap);
         if(dkN/n2<0.85||sideN/(2*n2)>0.3)continue;
         shafts.push({bi,ang,len,sx,sy,ex:sx+ux*last,ey:sy+uy*last})}}});
+  if(DET_HOUGH){/* shafts with no fletching in view: find long straight dark lines inside the face directly */
+    const pts=[];for(let y=0;y<rh;y+=2)for(let x=0;x<rw;x+=2)if(K[y*rw+x]===4&&!OUTM[y*rw+x])pts.push(x,y);
+    const NT=90,diag=Math.hypot(rw,rh),RS=2,NR=Math.ceil(2*diag/RS)+1,acc=new Uint16Array(NT*NR),cs=[],sn=[];for(let t=0;t<NT;t++){cs.push(Math.cos(t*Math.PI/NT));sn.push(Math.sin(t*Math.PI/NT))}
+    for(let i=0;i<pts.length;i+=2){const x=pts[i],y=pts[i+1];for(let t=0;t<NT;t++){const r=Math.round((x*cs[t]+y*sn[t]+diag)/RS);acc[t*NR+r]++}}
+    const need=Math.max(12,1.8*ppi/2),peaks=[];for(let t=0;t<NT;t++)for(let r=1;r<NR-1;r++){const v=acc[t*NR+r];if(v<need)continue;let mx=true;
+      for(let dt=-2;dt<=2&&mx;dt++)for(let dr=-3;dr<=3;dr++){if(!dt&&!dr)continue;const tt=(t+dt+NT)%NT,rr=r+dr;if(rr<0||rr>=NR)continue;if(acc[tt*NR+rr]>v||(acc[tt*NR+rr]===v&&(dt<0||(dt===0&&dr<0)))){mx=false;break}}if(mx)peaks.push([v,t,r])}
+    peaks.sort((a,b)=>b[0]-a[0]);
+    const edgeD=(x,y)=>{let m=1e9;for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4],vx=b[0]-a[0],vy=b[1]-a[1],L=Math.hypot(vx,vy)||1;m=Math.min(m,Math.abs(vx*(y+ry0-a[1])-vy*(x+rx0-a[0]))/L)}return m};
+    for(const [v,t,r] of peaks.slice(0,40)){const th=t*Math.PI/NT,rho=r*RS-diag,ux=-Math.sin(th),uy=Math.cos(th),x0=rho*Math.cos(th),y0=rho*Math.sin(th);
+      /* walk the line, keep the longest thin dark run */
+      let best=null,st=null,lastDk=null,gap=0,dkN=0,sideN=0,tot=0;const nx=Math.cos(th),ny=Math.sin(th),side=Math.max(3,0.32*ppi),gmax=Math.max(3,0.25*ppi);
+      const fin=()=>{if(st!=null&&lastDk!=null){const len=lastDk-st,n2=Math.max(1,tot-gap);if(len>=2*ppi&&dkN/n2>0.7&&sideN/(2*n2)<0.3&&(!best||len>best.len))best={a:st,b:lastDk,len}}st=null;lastDk=null;gap=0;dkN=0;sideN=0;tot=0};
+      for(let q=-diag;q<=diag;q+=1){const x=x0+ux*q,y=y0+uy*q;if(x<1||y<1||x>=rw-1||y>=rh-1){fin();continue}
+        const dk=isK(x,y,4)||isK(x+nx,y+ny,4)||isK(x-nx,y-ny,4);if(st==null){if(dk){st=q;lastDk=q;tot=1;dkN=1}continue}
+        if(dk){lastDk=q;gap=0}else if(++gap>gmax){fin();continue}tot++;if(dk)dkN++;if(isK(x+nx*side,y+ny*side,4))sideN++;if(isK(x-nx*side,y-ny*side,4))sideN++}fin();
+      if(!best)continue;const A=[x0+ux*best.a,y0+uy*best.a],B=[x0+ux*best.b,y0+uy*best.b],inA=!OUTM[Math.round(A[1])*rw+Math.round(A[0])],inB=!OUTM[Math.round(B[1])*rw+Math.round(B[0])];
+      const dA=edgeD(...A)/ppi,dB=edgeD(...B)/ppi;let tip=null;
+      /* the end that runs off the face (or toward the fletching) is the back of the arrow; the other end is the hole */
+      const nearOb=P=>ob.some(b=>Math.hypot(b.cx-P[0],b.cy-P[1])<1.2*ppi);
+      if((dA<0.6||!inA||nearOb(A))&&inB&&!nearOb(B))tip=B;else if((dB<0.6||!inB||nearOb(B))&&inA&&!nearOb(A))tip=A;
+      if(!tip)continue;const back=tip===A?B:A,ang=(Math.atan2(tip[1]-back[1],tip[0]-back[0])*180/Math.PI+360)%360;
+      shafts.push({bi:-1,ang,len:best.len,sx:back[0],sy:back[1],ex:tip[0],ey:tip[1],hough:1})}}
   if(shafts.length){/* arrows in one photo are parallel: keep shafts near the dominant direction */
     const bins=new Float64Array(36);for(const q of shafts)bins[Math.floor(q.ang/10)%36]+=q.len;let bb=0;for(let i=1;i<36;i++){if(bins[i]+bins[(i+1)%36]+bins[(i+35)%36]>bins[bb]+bins[(bb+1)%36]+bins[(bb+35)%36])bb=i}
     const dom=bb*10+5;for(let i=shafts.length-1;i>=0;i--){let da=Math.abs(shafts[i].ang-dom)%360;if(da>180)da=360-da;if(da>28)shafts.splice(i,1)}}
@@ -491,14 +517,14 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   const segDist=(px,py,e)=>{const vx=e.ex-e.sx,vy=e.ey-e.sy,L2=vx*vx+vy*vy||1,t=Math.max(-0.25,Math.min(1,((px-e.sx)*vx+(py-e.sy)*vy)/L2));return Math.hypot(px-(e.sx+t*vx),py-(e.sy+t*vy))};
   for(const q of shafts.slice().sort((u,v)=>v.len-u.len)){/* one mark per shaft: skip ends on or beside a longer shaft already kept */
     if(!kept.some(e=>segDist(q.ex,q.ey,e)<0.3*ppi||Math.hypot(q.ex-e.ex,q.ey-e.ey)<0.6*ppi))kept.push(q)}
-  for(const e of kept)tips.push({x:e.ex,y:e.ey,shaft:true,score:60+Math.min(e.len/ppi,8)*5+colSc(ob[e.bi])});
+  for(const e of kept)if(!OUTM[Math.round(e.ey)*rw+Math.round(e.ex)])tips.push({x:e.ex,y:e.ey,shaft:true,score:(e.hough?50:60)+Math.min(e.len/ppi,8)*5+(e.bi>=0?colSc(ob[e.bi]):0)});
   const areas=ob.map(b=>b.a).sort((a,b)=>a-b),one=Math.max(0.16*ppi*ppi,ob.length>=3?areas[areas.length>>1]:0);
   const free=[];ob.forEach((b,bi)=>{if(kept.some(e=>e.bi===bi||segDist(b.cx,b.cy,e)<0.7*ppi))return; /* this is the fletching of a traced shaft */
     const span=Math.max(b.bw,b.bh)/ppi;let k=redFace?Math.round(b.a/(1.25*one)):Math.round(span/2.2);if(span<1.6)k=1;k=Math.max(1,Math.min(5,k));free.push({b,k})});
   const N=given&&given.n|0;
   if(N&&free.length){let have=kept.length+free.reduce((a,f)=>a+f.k,0);while(have<N){/* fewer marks than arrows shot: the biggest cluster per mark likely holds touching arrows */
       let bf=null,bv=-1;for(const f of free){const v=f.b.a/f.k;if(v>bv&&f.k<6&&f.b.px.length/2>=4*(f.k+1)){bv=v;bf=f}}if(!bf)break;bf.k++;have++}}
-  for(const {b,k} of free){
+  for(const {b,k} of free){if(b.out)continue;
     const bs=Math.min(b.a/(ppi*ppi),1.5)*30+colSc(b);if(k===1){tips.push({x:b.cx,y:b.cy,shaft:false,score:bs});continue}
     /* touching arrows seen end-on: split the cluster with k-means */
     const P=b.px,np=P.length/2;let C=[[P[0],P[1]]];while(C.length<k){let bi2=0,bd=-1;for(let i=0;i<np;i++){let dm=1e9;for(const q of C)dm=Math.min(dm,(P[2*i]-q[0])**2+(P[2*i+1]-q[1])**2);if(dm>bd){bd=dm;bi2=i}}C.push([P[2*bi2],P[2*bi2+1]])}
