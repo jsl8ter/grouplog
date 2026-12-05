@@ -98,7 +98,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .ydc{position:absolute;left:50%;top:0;height:27px;width:3px;margin-left:-1px;background:var(--red);border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px var(--card)}
 .ydc::before{content:"";position:absolute;top:0;left:-5px;border:6.5px solid transparent;border-top-color:var(--red)}
 .shotrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 16px;font-weight:600;color:var(--mut)}.shotrow b{font-size:30px;color:var(--ink);min-width:1.5ch}
-#cam{position:fixed;inset:0;z-index:70;background:#000;color:#fff}#cam[hidden]{display:none}#camV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam{position:fixed;inset:0;z-index:70;background:#000;color:#fff}#cam[hidden]{display:none}#camV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}#cam{overflow:hidden}
 #camG{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#camR{stroke:#fff;transition:stroke .15s}#cam.sq #camR{stroke:#3cc85a}
 .camTop{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(#0009,#0000)}
 #cam button{background:#0008;color:#fff;border:1px solid #fff6;min-height:44px;min-width:44px;border-radius:22px;padding:0 14px;font-weight:600}.camZ{display:flex;gap:6px}#cam .camZ button[aria-pressed=true]{background:#fff;color:#000}
@@ -126,7 +126,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   <svg id="camG" aria-hidden="true"><rect id="camR" fill="none" stroke-width="3" rx="6"/></svg>
   <div class="camTop"><button type="button" id="camX" aria-label="Close camera">✕</button><div id="camZ" class="camZ"></div><button type="button" id="camT" hidden>Light</button></div>
   <div class="camLvl" id="camLvl"><i id="camBub"></i></div>
-  <div class="camBot"><div id="camMsg" class="camMsg">Fill the square with the face</div><button type="button" id="camShoot" aria-label="Take photo"><span></span></button></div>
+  <div class="camBot"><div id="camMsg" class="camMsg">Stand back 6–10 ft, zoom in, and hold the phone level with your group</div><button type="button" id="camShoot" aria-label="Take photo"><span></span></button></div>
 </div>
 <div id="shotSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shotQ"><div class="sheetbox">
   <h3 id="shotQ">How many arrows did you shoot?</h3>
@@ -615,23 +615,32 @@ function camGuide(){const v=$('#cam'),W=v.clientWidth,H=v.clientHeight,asp=faceH
   $('#camG').setAttribute('viewBox',`0 0 ${W} ${H}`);r.setAttribute('x',(W-gw)/2);r.setAttribute('y',(H-gh)/2-20);r.setAttribute('width',gw);r.setAttribute('height',gh)}
 function camMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.z==null)return;const g=Math.hypot(a.x,a.y,a.z)||9.8,t=Math.asin(Math.max(-1,Math.min(1,a.z/g)))*180/Math.PI;
   CAM.tilt=CAM.tilt==null?t:CAM.tilt*0.7+t*0.3;const sq=Math.abs(CAM.tilt)<4;$('#cam').classList.toggle('sq',sq);$('#cam').classList.remove('nolvl');
-  $('#camBub').style.top=(65+Math.max(-62,Math.min(62,CAM.tilt*4)))+'px';$('#camMsg').textContent=sq?'Square to the target. Hold still and tap':'Tilt until the dot is centered ('+Math.abs(CAM.tilt).toFixed(0)+'° off)'}
+  $('#camBub').style.top=(65+Math.max(-62,Math.min(62,CAM.tilt*4)))+'px';if(!CAM.lowRes)$('#camMsg').textContent=sq?'Square. Center your group, hold still, and tap':'Tilt until the dot is centered ('+Math.abs(CAM.tilt).toFixed(0)+'° off)'}
 async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#hint').textContent='This browser can’t show a live camera. Use Phone camera instead.';return}
   try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch{}addEventListener('devicemotion',camMotion);
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
   catch(e){$('#hint').textContent='The camera is blocked'+(e&&e.name==='NotAllowedError'?' for this app. Allow camera access in Settings › Safari › Camera (or for the home-screen app), then try again.':'.')+' You can still use Phone camera.';return}
-  CAM.stream=st;CAM.track=st.getVideoTracks()[0];CAM.tilt=null;const c=$('#cam');c.hidden=false;c.classList.add('nolvl');c.classList.remove('sq');$('#camMsg').textContent='Fill the square with the face';
+  CAM.stream=st;CAM.track=st.getVideoTracks()[0];CAM.tilt=null;const c=$('#cam');c.hidden=false;c.classList.add('nolvl');c.classList.remove('sq');$('#camMsg').textContent='Stand back 6–10 ft, zoom in, and hold the phone level with your group';
   const v=$('#camV');v.srcObject=st;try{await v.play()}catch{}camGuide();
   let cap={};try{cap=CAM.track.getCapabilities?CAM.track.getCapabilities():{}}catch{}const z=$('#camZ');z.innerHTML='';
+  CAM.dz=1;$('#camV').style.transform='';
   if(cap.zoom&&cap.zoom.max>1){const lv=[1,2,3,5].filter(q=>q>=cap.zoom.min&&q<=cap.zoom.max);z.innerHTML=lv.map(q=>`<button type="button" data-z="${q}" aria-pressed="${q===1}">${q}×</button>`).join('');
     z.querySelectorAll('button').forEach(b=>b.onclick=()=>{CAM.track.applyConstraints({advanced:[{zoom:+b.dataset.z}]}).catch(()=>{});z.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})}
+  else{/* no lens zoom from the browser (iPhone): zoom by cropping the full-resolution frame */
+    z.innerHTML=[1,2,3].map(q=>`<button type="button" data-dz="${q}" aria-pressed="${q===1}">${q}×</button>`).join('');
+    z.querySelectorAll('button').forEach(b=>b.onclick=()=>{CAM.dz=+b.dataset.dz;$('#camV').style.transform=CAM.dz>1?`scale(${CAM.dz})`:'';z.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));camRes()})}
+  camRes();
   $('#camT').hidden=!cap.torch;CAM.torch=false}
+/* warn when the cropped frame would be too coarse to see arrow holes */
+function camRes(){const v=$('#camV');if(!v.videoWidth){setTimeout(camRes,300);return}const px=Math.min(v.videoWidth,v.videoHeight)/(CAM.dz||1);CAM.lowRes=px<900;
+  if(CAM.lowRes)$('#camMsg').textContent='Not enough detail at '+CAM.dz+'×. Step closer, or use Phone camera with its 2× or 3× lens.'}
 function closeCam(){removeEventListener('devicemotion',camMotion);if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=CAM.track=null;$('#camV').srcObject=null;$('#cam').hidden=true}
 function sharp(cv){const w=cv.width,h=cv.height,s=Math.min(w,h)*0.5,k=Math.min(1,360/s),t=document.createElement('canvas');t.width=t.height=Math.round(s*k);const x=t.getContext('2d',{willReadFrequently:true});
   x.drawImage(cv,(w-s)/2,(h-s)/2,s,s,0,0,t.width,t.height);const d=x.getImageData(0,0,t.width,t.height).data,n=t.width;let sum=0,sq=0,c=0;
   for(let y=1;y<n-1;y++)for(let i=1;i<n-1;i++){const p=(y*n+i)*4,L=q=>d[q]*0.3+d[q+1]*0.59+d[q+2]*0.11,l=4*L(p)-L(p-4)-L(p+4)-L(p-4*n)-L(p+4*n);sum+=l;sq+=l*l;c++}return sq/c-(sum/c)**2}
 $('#camShoot').onclick=async()=>{const v=$('#camV'),b=$('#camShoot');if(!v.videoWidth)return;b.disabled=true;$('#camMsg').textContent='Hold still…';let best=null,bs=-1;
-  for(let i=0;i<6;i++){const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);const q=sharp(cv);if(q>bs){bs=q;best=cv}await new Promise(r=>setTimeout(r,110))}
+  const dz=CAM.dz||1,cw=Math.round(v.videoWidth/dz),ch=Math.round(v.videoHeight/dz),cx=Math.round((v.videoWidth-cw)/2),cy=Math.round((v.videoHeight-ch)/2);
+  for(let i=0;i<6;i++){const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').drawImage(v,cx,cy,cw,ch,0,0,cw,ch);const q=sharp(cv);if(q>bs){bs=q;best=cv}await new Promise(r=>setTimeout(r,110))}
   const blob=await new Promise(r=>best.toBlob(r,'image/jpeg',0.92));b.disabled=false;closeCam();if(blob)loadPhoto(new File([blob],'target.jpg',{type:'image/jpeg',lastModified:Date.now()}))};
 $('#camBtn').onclick=openCam;$('#camX').onclick=closeCam;$('#camT').onclick=()=>{CAM.torch=!CAM.torch;CAM.track&&CAM.track.applyConstraints({advanced:[{torch:CAM.torch}]}).catch(()=>{});$('#camT').setAttribute('aria-pressed',CAM.torch)};
 addEventListener('resize',()=>{if(!$('#cam').hidden)camGuide()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&CAM.stream)closeCam()});
