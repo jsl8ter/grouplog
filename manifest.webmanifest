@@ -1,6 +1,6 @@
 {
-  "name": "Archery Group Log",
-  "short_name": "Group Log",
+  "name": "ShotGroup",
+  "short_name": "ShotGroup",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
