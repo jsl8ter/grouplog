@@ -99,7 +99,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .ydc::before{content:"";position:absolute;top:0;left:-5px;border:6.5px solid transparent;border-top-color:var(--red)}
 .shotrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 16px;font-weight:600;color:var(--mut)}.shotrow b{font-size:30px;color:var(--ink);min-width:1.5ch}
 #cam{position:fixed;inset:0;z-index:70;background:#000;color:#fff}#cam[hidden]{display:none}#camV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}#cam{overflow:hidden}
-#camG{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#camR{stroke:#fff;transition:stroke .15s}#cam.sq #camR{stroke:#3cc85a}
+#camG{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#camR{stroke:#fff8;stroke-dasharray:10 8;transition:stroke .15s}#cam.sq #camR{stroke:#3cc85a}#camX2{stroke:#fff;filter:drop-shadow(0 0 2px #000)}#cam.sq #camX2{stroke:#3cc85a}
 .camTop{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(#0009,#0000)}
 #cam button{background:#0008;color:#fff;border:1px solid #fff6;min-height:44px;min-width:44px;border-radius:22px;padding:0 14px;font-weight:600}.camZ{display:flex;gap:6px}#cam .camZ button[aria-pressed=true]{background:#fff;color:#000}
 .camLvl{position:absolute;right:14px;top:50%;width:26px;height:150px;margin-top:-75px;border:2px solid #fff8;border-radius:13px;background:#0005}.camLvl::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:2px;background:#fff8}
@@ -123,10 +123,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}header h1{font-size:28px}header>p{display:none}.card{padding:14px}}
 </style><div id="cam" hidden role="dialog" aria-modal="true" aria-label="Target camera">
   <video id="camV" playsinline muted autoplay></video>
-  <svg id="camG" aria-hidden="true"><rect id="camR" fill="none" stroke-width="3" rx="6"/></svg>
+  <svg id="camG" aria-hidden="true"><rect id="camR" fill="none" stroke-width="3" rx="6"/><g id="camX2" stroke-width="2.5" fill="none"><circle r="16"/><line x1="-30" y1="0" x2="-8" y2="0"/><line x1="8" y1="0" x2="30" y2="0"/><line x1="0" y1="-30" x2="0" y2="-8"/><line x1="0" y1="8" x2="0" y2="30"/></g></svg>
   <div class="camTop"><button type="button" id="camX" aria-label="Close camera">✕</button><div id="camZ" class="camZ"></div><button type="button" id="camT" hidden>Light</button></div>
   <div class="camLvl" id="camLvl"><i id="camBub"></i></div>
-  <div class="camBot"><div id="camMsg" class="camMsg">Stand back 6–10 ft, zoom in, and hold the phone level with your group</div><button type="button" id="camShoot" aria-label="Take photo"><span></span></button></div>
+  <div class="camBot"><div id="camMsg" class="camMsg">Stand back, zoom in, put the crosshair on your group. Keep the whole face in view</div><button type="button" id="camShoot" aria-label="Take photo"><span></span></button></div>
 </div>
 <div id="shotSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shotQ"><div class="sheetbox">
   <h3 id="shotQ">How many arrows did you shoot?</h3>
@@ -381,7 +381,7 @@ const poi=(x,y)=>`${f1(Math.abs(x))}″ ${x>=0?'R':'L'}, ${f1(Math.abs(y))}″ $
 
 /* ---------- auto-detect ---------- */
 /* On-phone target detector. Pure function: RGBA pixels in, marks out. No libraries. */
-const DET_HUEK=0,DET_HUE1=12,DET_HUE5=14,DET_DKR=0.55,DET_HOUGH=1,DET_OUTR=3;
+const DET_HUEK=0,DET_HUE1=12,DET_HUE5=14,DET_DKR=0.55,DET_HOUGH=1,DET_OUTR=3,DET_DOMF=28,DET_LIGHT=1;
 function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   const out={corners:null,aim:null,arrows:[],cands:[],note:''};let ppi,onFoam=()=>true,wf;
   if(given&&given.corners&&given.corners.length===4){/* corners tapped by hand: any target, any color */
@@ -442,7 +442,7 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
       if(r>195&&g>60&&g<0.75*r&&b<0.5*g&&r-b>130)K[y*rw+x]=1;else if(g>110&&g>1.3*r&&g>1.6*b)K[y*rw+x]=7;else if(mx<70&&mx-mn<35)K[y*rw+x]=4;continue}
       const i=((y+ry0)*W+x+rx0)*4,r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx-mn;
     let k=0;
-    if(redFace){const hh=DET_HUEK?hue(r,g,b):99;if(r>195&&g>60&&g>0.3*r&&g<0.86*r&&b<0.75*g+8&&r-b>100&&hh>=DET_HUE1)k=1;else if(r>160&&g>50&&g>0.3*r&&g<0.9*r&&b<0.8*g+8&&r-b>85&&hh>=DET_HUE5)k=5;else if(g>95&&g>1.22*r&&g>1.45*b)k=2;else if(mn>115&&sat<70)k=3;else if(mx<105&&r-g<32&&sat<50)k=4;else if(DET_DKR&&mx<125&&0.3*r+0.59*g+0.11*b<DET_DKR*fL&&g<0.6*r+20)k=4}
+    if(redFace){const hh=DET_HUEK?hue(r,g,b):99;if(r>195&&g>60&&g>0.3*r&&g<0.86*r&&b<0.75*g+8&&r-b>100&&hh>=DET_HUE1)k=1;else if(r>160&&g>50&&g>0.3*r&&g<0.9*r&&b<0.8*g+8&&r-b>85&&hh>=DET_HUE5)k=5;else if(g>95&&g>1.22*r&&g>1.45*b)k=2;else if(mn>115&&sat<70)k=3;else if(mx<105&&r-g<32&&sat<50)k=4;else if(DET_DKR&&mx<125&&0.3*r+0.59*g+0.11*b<DET_DKR*fL&&g<0.6*r+20)k=4;else if(DET_LIGHT&&mx>110&&g>0.62*r&&b>0.72*g&&mn<215)k=9}
     else{const h=hue(r,g,b),printed=faceHue[Math.floor(h/10)%36],far=(fS<40||hd(h,fH)>24)&&!printed;
       if(sat>95&&mx>150&&far)k=(g>95&&g>1.22*r&&g>1.45*b)?7:1;else if(sat>70&&mx>120&&(fS<40||hd(h,fH)>30)&&!printed)k=(g>95&&g>1.22*r&&g>1.45*b)?7:5;
       else if(!greenFace&&g>95&&g>1.22*r&&g>1.45*b)k=2;
@@ -469,19 +469,20 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
   const mgD=redFace?0.6:1.0,mgS=redFace?1.6:2.6;const ob=[];for(const b of ob0.sort((u,v)=>v.a-u.a)){const t=ob.find(o=>Math.hypot(o.cx-b.cx,o.cy-b.cy)<mgD*ppi&&Math.max(o.bw,o.bh)+Math.max(b.bw,b.bh)<mgS*ppi);
     if(t){const A=t.a+b.a;t.cx=(t.cx*t.a+b.cx*b.a)/A;t.cy=(t.cy*t.a+b.cy*b.a)/A;t.a=A;t.px=t.px.concat(b.px);t.strong+=b.strong}else ob.push(b)}
   void 0;
-  const isK=(x,y,v)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<rw&&y<rh&&K[y*rw+x]===v};
+  const isK=(x,y,v)=>{x=Math.round(x);y=Math.round(y);if(!(x>=0&&y>=0&&x<rw&&y<rh))return false;const q=K[y*rw+x];return v===9?(q===9||q===3):q===v};
   const isOr=(x,y)=>isK(x,y,1)||isK(x,y,5)||isK(x,y,6)||isK(x,y,7);
   const minRun=1.3*ppi,maxRun=16*ppi,gapMax=Math.max(2,0.2*ppi),leadMax=0.6*ppi,side=Math.max(3,0.32*ppi);
   /* a visible shaft is a long, thin, dark line leaving the fletching; its far end is where the arrow enters the foam */
   const shafts=[];
   ob.forEach((b,bi)=>{const P=b.px,np=P.length/2,step=Math.max(1,Math.floor(np/40));
     for(let i=0;i<np;i+=step){const sx=P[2*i],sy=P[2*i+1];
-      for(let ang=0;ang<360;ang+=2){const ux=Math.cos(ang*Math.PI/180),uy=Math.sin(ang*Math.PI/180),nx=-uy,ny=ux;let started=-1,last=-1,gap=0,lead=0,dkN=0,sideN=0,tot=0;
+      for(const SV of (DET_LIGHT&&redFace?[4,9]:[4]))for(let ang=0;ang<360;ang+=2){const ux=Math.cos(ang*Math.PI/180),uy=Math.sin(ang*Math.PI/180),nx=-uy,ny=ux;let started=-1,last=-1,gap=0,lead=0,dkN=0,sideN=0,tot=0;
         for(let r=1;r<maxRun;r++){const x=sx+ux*r,y=sy+uy*r;if(x<1||y<1||x>=rw-1||y>=rh-1)break;
-          const dk=isK(x,y,4)||isK(x+nx,y+ny,4)||isK(x-nx,y-ny,4);
+          const dk=isK(x,y,SV)||isK(x+nx,y+ny,SV)||isK(x-nx,y-ny,SV);
           if(started<0){if(dk){started=r;last=r}else if(isOr(x,y))continue;else if(++lead>leadMax)break;else continue}
-          else if(dk){last=r;gap=0}else if(++gap>gapMax)break;
-          tot++;if(dk)dkN++;if(isK(x+nx*side,y+ny*side,4))sideN++;if(isK(x-nx*side,y-ny*side,4))sideN++}
+          const sa=isK(x+nx*side,y+ny*side,SV),sb=isK(x-nx*side,y-ny*side,SV);if(SV===9&&sa&&sb)break; /* a light shaft disappears into a white pip: stop at its edge */
+          if(dk){last=r;gap=0}else if(++gap>gapMax)break;
+          tot++;if(dk)dkN++;if(sa)sideN++;if(sb)sideN++}
         if(started<0)continue;const len=last-started;if(len<minRun)continue;const n2=Math.max(1,tot-gap);
         if(dkN/n2<0.85||sideN/(2*n2)>0.3)continue;
         shafts.push({bi,ang,len,sx,sy,ex:sx+ux*last,ey:sy+uy*last})}}});
@@ -509,7 +510,7 @@ function detectTarget(d,W,H,faceIn,aspect,given){aspect=aspect||1;
       shafts.push({bi:-1,ang,len:best.len,sx:back[0],sy:back[1],ex:tip[0],ey:tip[1],hough:1})}}
   if(shafts.length){/* arrows in one photo are parallel: keep shafts near the dominant direction */
     const bins=new Float64Array(36);for(const q of shafts)bins[Math.floor(q.ang/10)%36]+=q.len;let bb=0;for(let i=1;i<36;i++){if(bins[i]+bins[(i+1)%36]+bins[(i+35)%36]>bins[bb]+bins[(bb+1)%36]+bins[(bb+35)%36])bb=i}
-    const dom=bb*10+5;for(let i=shafts.length-1;i>=0;i--){let da=Math.abs(shafts[i].ang-dom)%360;if(da>180)da=360-da;if(da>28)shafts.splice(i,1)}}
+    const dom=bb*10+5;for(let i=shafts.length-1;i>=0;i--){let da=Math.abs(shafts[i].ang-dom)%360;if(da>180)da=360-da;if(da>DET_DOMF)shafts.splice(i,1)}}
   const colSc=b=>{const cols=given&&given.colors;if(!cols||!cols.length||!b)return 0;let r=0,g=0,bl=0,n=0;const st=Math.max(2,Math.floor(b.px.length/400)*2);
     for(let i=0;i<b.px.length;i+=st){const o=((b.px[i+1]+ry0)*W+b.px[i]+rx0)*4;r+=d[o];g+=d[o+1];bl+=d[o+2];n++}if(!n)return 0;r/=n;g/=n;bl/=n;
     const dm=Math.min(...cols.map(c=>Math.hypot(c[0]-r,c[1]-g,c[2]-bl)));return Math.max(-30,40-dm*0.5)};
@@ -612,15 +613,15 @@ try{SHOT=+localStorage.getItem('grouplog-shot')||0}catch{}
 /* ---------- target camera: live view with a framing guide, a level, and sharpest-of-burst capture ---------- */
 const CAM={stream:null,track:null,g:null,tilt:null};
 function camGuide(){const v=$('#cam'),W=v.clientWidth,H=v.clientHeight,asp=faceH()/faceW(),gw=Math.min(W-100,(H-260)*0.84/asp),gh=gw*asp,r=$('#camR');
-  $('#camG').setAttribute('viewBox',`0 0 ${W} ${H}`);r.setAttribute('x',(W-gw)/2);r.setAttribute('y',(H-gh)/2-20);r.setAttribute('width',gw);r.setAttribute('height',gh)}
+  $('#camG').setAttribute('viewBox',`0 0 ${W} ${H}`);r.setAttribute('x',(W-gw)/2);r.setAttribute('y',(H-gh)/2-20);r.setAttribute('width',gw);r.setAttribute('height',gh);$('#camX2').setAttribute('transform',`translate(${W/2},${H/2})`)}
 function camMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.z==null)return;const g=Math.hypot(a.x,a.y,a.z)||9.8,t=Math.asin(Math.max(-1,Math.min(1,a.z/g)))*180/Math.PI;
   CAM.tilt=CAM.tilt==null?t:CAM.tilt*0.7+t*0.3;const sq=Math.abs(CAM.tilt)<4;$('#cam').classList.toggle('sq',sq);$('#cam').classList.remove('nolvl');
-  $('#camBub').style.top=(65+Math.max(-62,Math.min(62,CAM.tilt*4)))+'px';if(!CAM.lowRes)$('#camMsg').textContent=sq?'Square. Center your group, hold still, and tap':'Tilt until the dot is centered ('+Math.abs(CAM.tilt).toFixed(0)+'° off)'}
+  $('#camBub').style.top=(65+Math.max(-62,Math.min(62,CAM.tilt*4)))+'px';if(!CAM.lowRes)$('#camMsg').textContent=sq?'Square. Crosshair on the group, whole face in view, tap':'Tilt until the dot is centered ('+Math.abs(CAM.tilt).toFixed(0)+'° off)'}
 async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#hint').textContent='This browser can’t show a live camera. Use Phone camera instead.';return}
   try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch{}addEventListener('devicemotion',camMotion);
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
   catch(e){$('#hint').textContent='The camera is blocked'+(e&&e.name==='NotAllowedError'?' for this app. Allow camera access in Settings › Safari › Camera (or for the home-screen app), then try again.':'.')+' You can still use Phone camera.';return}
-  CAM.stream=st;CAM.track=st.getVideoTracks()[0];CAM.tilt=null;const c=$('#cam');c.hidden=false;c.classList.add('nolvl');c.classList.remove('sq');$('#camMsg').textContent='Stand back 6–10 ft, zoom in, and hold the phone level with your group';
+  CAM.stream=st;CAM.track=st.getVideoTracks()[0];CAM.tilt=null;const c=$('#cam');c.hidden=false;c.classList.add('nolvl');c.classList.remove('sq');$('#camMsg').textContent='Stand back, zoom in, put the crosshair on your group. Keep the whole face in view';
   const v=$('#camV');v.srcObject=st;try{await v.play()}catch{}camGuide();
   let cap={};try{cap=CAM.track.getCapabilities?CAM.track.getCapabilities():{}}catch{}const z=$('#camZ');z.innerHTML='';
   CAM.dz=1;$('#camV').style.transform='';
