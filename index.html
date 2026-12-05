@@ -155,7 +155,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
           <div class="ydbox"><div class="ydw" id="ydW" role="slider" aria-label="Distance in yards" aria-valuemin="5" aria-valuemax="150" aria-valuenow="20" tabindex="0"><div class="ydt" id="ydTape"><b style="left:0px">5</b><b style="left:60px">10</b><b style="left:120px">15</b><b style="left:180px">20</b><b style="left:240px">25</b><b style="left:300px">30</b><b style="left:360px">35</b><b style="left:420px">40</b><b style="left:480px">45</b><b style="left:540px">50</b><b style="left:600px">55</b><b style="left:660px">60</b><b style="left:720px">65</b><b style="left:780px">70</b><b style="left:840px">75</b><b style="left:900px">80</b><b style="left:960px">85</b><b style="left:1020px">90</b><b style="left:1080px">95</b><b style="left:1140px">100</b><b style="left:1200px">105</b><b style="left:1260px">110</b><b style="left:1320px">115</b><b style="left:1380px">120</b><b style="left:1440px">125</b><b style="left:1500px">130</b><b style="left:1560px">135</b><b style="left:1620px">140</b><b style="left:1680px">145</b><b style="left:1740px">150</b></div></div><i class="ydc" aria-hidden="true"></i></div></div>
         <div class="row" style="justify-content:space-between">
           <h2 style="margin:0" id="markTitle">Mark the group</h2>
-          <div class="row"><button type="button" class="pri" id="camBtn">Target camera</button><span class="btn pick">Phone camera<input class="fi" type="file" accept="image/*" capture="environment" aria-label="Take photo"></span><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
+          <div class="row"><button class="pri" id="save" disabled>Save group</button><span class="status" id="saveMsg"></span><button type="button" class="pri" id="camBtn">Target camera</button><span class="btn pick">Phone camera<input class="fi" type="file" accept="image/*" capture="environment" aria-label="Take photo"></span><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
         </div>
         <div class="photo" id="photo"><div class="empty" id="empty">No photo yet</div><div id="vp" hidden><canvas id="cv"></canvas></div><canvas id="loupe"></canvas></div>
         <div class="seg" role="group" aria-label="Marking mode" style="margin-top:10px">
@@ -208,8 +208,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
         <canvas id="rc" width="420" height="420"></canvas>
         <div class="grid" id="live" style="margin-top:14px"></div>
         <p class="note">Measured center to center at the shaft entry points; group center is relative to your aim point.</p>
-        <div class="row" style="margin-top:12px"><button class="pri" id="save" disabled>Save group</button><span class="status" id="saveMsg"></span></div>
-      </div>
+              </div>
     </div>
   </div>
 </section>
@@ -560,7 +559,7 @@ function setWork(c,keep){cur.work=c;cur.W=c.width;cur.H=c.height;cur.px=c.getCon
 function clearPhoto(){if(cur.src&&cur.src.img&&cur.src.img.close)cur.src.img.close();Object.assign(cur,{work:null,px:null,src:null,W:0,H:0,cands:[],corners:[],refCorners:[],aim:null,arrows:[],hist:[],sel:null,warp:null});
   $('#vp').hidden=true;$('#empty').hidden=false;update()}
 /* load a photo: find the block on a small copy, then crop the full-resolution photo around it */
-async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo…';
+async function loadPhoto(f){if(!f)return;const camAim=camShot;camShot=false;$('#hint').textContent='Loading photo…';
   let img;try{img=await decode(f)}catch{$('#hint').textContent='That photo couldn’t be opened'+(/heic|heif/i.test(f.type+f.name)?' (HEIC format). On iPhone, set Settings › Camera › Formats to “Most Compatible”, or use Take photo.':'. Try a JPEG or PNG, or use Take photo.');return}
   if(cur.src&&cur.src.img&&cur.src.img.close&&cur.src.img!==img)cur.src.img.close();
   const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};
@@ -571,7 +570,7 @@ async function loadPhoto(f){if(!f)return;$('#hint').textContent='Loading photo�
   if(!crop)crop=[0,0,iw,ih];
   const c=toCanvas(img,...crop,3000);cur.off={x:crop[0],y:crop[1],k:c.width/crop[2]};cur.srcFace=srcFace;cur.photoDirty=true;
   if(cur.measure){setWork(c);setMode('ref');update();return}
-  setWork(c);if(f.lastModified&&!cur.editId)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');update();
+  setWork(c);cur.camAim=camAim?[(iw/2-cur.off.x)*cur.off.k,(ih/2-cur.off.y)*cur.off.k]:null;if(cur.camAim)cur.aim=cur.camAim.slice();if(f.lastModified&&!cur.editId)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');update();
   if(!cur.editId){WX.auto=true;fetchWx(false)}askShot(()=>{$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),40)})}
 document.querySelectorAll('.fi').forEach(i=>i.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];loadPhoto(f).finally(()=>{e.target.value=''})}));
 /* crop to what is on screen, re-cut from the full-resolution photo */
@@ -639,10 +638,11 @@ function closeCam(){removeEventListener('devicemotion',camMotion);if(CAM.stream)
 function sharp(cv){const w=cv.width,h=cv.height,s=Math.min(w,h)*0.5,k=Math.min(1,360/s),t=document.createElement('canvas');t.width=t.height=Math.round(s*k);const x=t.getContext('2d',{willReadFrequently:true});
   x.drawImage(cv,(w-s)/2,(h-s)/2,s,s,0,0,t.width,t.height);const d=x.getImageData(0,0,t.width,t.height).data,n=t.width;let sum=0,sq=0,c=0;
   for(let y=1;y<n-1;y++)for(let i=1;i<n-1;i++){const p=(y*n+i)*4,L=q=>d[q]*0.3+d[q+1]*0.59+d[q+2]*0.11,l=4*L(p)-L(p-4)-L(p+4)-L(p-4*n)-L(p+4*n);sum+=l;sq+=l*l;c++}return sq/c-(sum/c)**2}
+let camShot=false;
 $('#camShoot').onclick=async()=>{const v=$('#camV'),b=$('#camShoot');if(!v.videoWidth)return;b.disabled=true;$('#camMsg').textContent='Hold still…';let best=null,bs=-1;
   const dz=CAM.dz||1,cw=Math.round(v.videoWidth/dz),ch=Math.round(v.videoHeight/dz),cx=Math.round((v.videoWidth-cw)/2),cy=Math.round((v.videoHeight-ch)/2);
   for(let i=0;i<6;i++){const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').drawImage(v,cx,cy,cw,ch,0,0,cw,ch);const q=sharp(cv);if(q>bs){bs=q;best=cv}await new Promise(r=>setTimeout(r,110))}
-  const blob=await new Promise(r=>best.toBlob(r,'image/jpeg',0.92));b.disabled=false;closeCam();if(blob)loadPhoto(new File([blob],'target.jpg',{type:'image/jpeg',lastModified:Date.now()}))};
+  const blob=await new Promise(r=>best.toBlob(r,'image/jpeg',0.92));b.disabled=false;closeCam();if(blob){camShot=true;loadPhoto(new File([blob],'target.jpg',{type:'image/jpeg',lastModified:Date.now()}))}};
 $('#camBtn').onclick=openCam;$('#camX').onclick=closeCam;$('#camT').onclick=()=>{CAM.torch=!CAM.torch;CAM.track&&CAM.track.applyConstraints({advanced:[{torch:CAM.torch}]}).catch(()=>{});$('#camT').setAttribute('aria-pressed',CAM.torch)};
 addEventListener('resize',()=>{if(!$('#cam').hidden)camGuide()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&CAM.stream)closeCam()});
 /* compass: hold the phone flat with its top pointed at the target */
@@ -672,7 +672,7 @@ $('#shotEdit').onclick=()=>askShot(null);
 function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const four=cur.corners.length===4;
   const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},byHand?{corners:cur.corners,red:canDetect()}:{red:canDetect()}))}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
   if(!r.corners){setMode('corners');$('#hint').textContent='Couldn’t find the '+(canDetect()?'red block':'target face')+' in this photo. Tap the 4 corners of the face and the arrows are found after that.';return}
-  cur.lastHand=byHand;if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.autoAll=r.arrows;cur.autoMode=true;cur.arrows=pickArrows();if(r.aim&&!(byHand&&cur.aim))cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
+  cur.lastHand=byHand;if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.autoAll=r.arrows;cur.autoMode=true;cur.arrows=pickArrows();if(r.aim&&!(byHand&&cur.aim)&&!cur.camAim)cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
   const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
   $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
 function resetZoom(){Z=1;applyZ()}
@@ -722,7 +722,7 @@ function loupe(p,sp){const d=devicePixelRatio||1,L=130;if(lp.width!==L*d){lp.wid
   lx.strokeStyle='#000';lx.lineWidth=3*d;lx.beginPath();lx.moveTo(c,c-24*d);lx.lineTo(c,c-6*d);lx.moveTo(c,c+6*d);lx.lineTo(c,c+24*d);lx.moveTo(c-24*d,c);lx.lineTo(c-6*d,c);lx.moveTo(c+6*d,c);lx.lineTo(c+24*d,c);lx.stroke();
   lx.strokeStyle='#ffc62e';lx.lineWidth=1.5*d;lx.stroke()}
 $('#undo').onclick=()=>{const h=cur.hist.pop();if(!h)return;[cur.corners,cur.aim,cur.arrows,cur.refCorners=[]]=JSON.parse(h);cur.sel=null;selUI();update()};
-$('#clr').onclick=()=>{if(!cur.work)return;snap();cur.cands=[];cur.corners=[];cur.refCorners=[];cur.aim=null;cur.arrows=[];cur.sel=null;selUI();setMode('corners');update()};
+$('#clr').onclick=()=>{if(!cur.work)return;snap();cur.camAim=null;cur.cands=[];cur.corners=[];cur.refCorners=[];cur.aim=null;cur.arrows=[];cur.sel=null;selUI();setMode('corners');update()};
 function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})}
 function paint(){if(!cur.work)return;const d=devicePixelRatio||1,s=SC(),u=1/s;cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#000';cx.fillRect(0,0,cv.width,cv.height);
   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.setTransform(d*s,0,0,d*s,d*TX,d*TY);cx.drawImage(cur.work,0,0);
