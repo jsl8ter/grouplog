@@ -21,7 +21,7 @@ nav,.scroll{touch-action:pan-x pan-y}button,.btn,select,a{touch-action:manipulat
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05}
 h2{font-size:28px;margin:0 0 12px;text-wrap:balance}h3{font-size:20px;margin:0 0 8px}
 header{background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left))}
-header h1{font-size:34px;margin:0}header p{margin:2px 0 10px;opacity:.9;font-size:15px}
+header h1{font-size:34px;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ver{font:600 13px/1 Barlow,system-ui,sans-serif;background:#0003;color:#fff;border:0;border-radius:99px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;min-height:0}.ver i{width:10px;height:10px;border-radius:50%;background:#bbb;box-shadow:0 0 0 2px #fff6}.ver.ok i{background:#3cc85a}.ver.old i{background:#ffc62e}.ver.old{background:#000a}header p{margin:2px 0 10px;opacity:.9;font-size:15px}
 nav{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
@@ -137,7 +137,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </div></div>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header>
-  <h1>ShotGroup</h1>
+  <h1>ShotGroup <button type="button" id="ver" class="ver" aria-live="polite"><i></i><span>checking…</span></button></h1>
   <p>Photograph a group, mark the arrows, track accuracy by bow, arrow build, distance and weather.</p>
   <nav><a href="#shoot">New group</a><a href="#log">Log</a><a href="#stats">Stats</a><a href="#gear">Gear</a></nav>
 </header>
@@ -575,7 +575,7 @@ async function loadPhoto(f){if(!f)return;const camAim=camShot;camShot=false;$('#
   const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};
   let crop=null,srcFace=0;
   if(!cur.measure)try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW(),faceH()/faceW(),{red:canDetect()});
-    if(r.corners&&r.foundRed){const xs=r.corners.map(p=>p[0]*k),ys=r.corners.map(p=>p[1]*k),fw=Math.max(...xs)-Math.min(...xs),m=0.3*fw;srcFace=fw;
+    if(r.corners&&r.foundRed){const xs=r.corners.map(p=>p[0]*k),ys=r.corners.map(p=>p[1]*k),fw=Math.max(...xs)-Math.min(...xs),m=0.6*fw;srcFace=fw;
       const x0=Math.max(0,Math.min(...xs)-m),y0=Math.max(0,Math.min(...ys)-m),x1=Math.min(iw,Math.max(...xs)+m),y1=Math.min(ih,Math.max(...ys)+m);if(x1-x0>40&&y1-y0>40)crop=[x0,y0,x1-x0,y1-y0]}}catch{}
   if(!crop)crop=[0,0,iw,ih];
   const c=toCanvas(img,...crop,3000);cur.off={x:crop[0],y:crop[1],k:c.width/crop[2]};cur.srcFace=srcFace;cur.photoDirty=true;
@@ -612,7 +612,7 @@ function faceSpan(){if(cur.corners.length===4){const xs=cur.corners.map(p=>p[0])
 const CRGB={orange:[255,120,20],white:[240,240,240],yellow:[250,220,40],green:[70,220,80],pink:[255,60,170],red:[230,30,40],blue:[40,110,230],black:[30,30,30],purple:[150,60,200],chartreuse:[190,240,40]};
 function buildColors(){const a=S.arrows.find(x=>x.id===$('#f-arrow').value);if(!a)return[];if(!a.vaneColors&&a.fletch){const t=a.fletch.toLowerCase();return Object.keys(CRGB).filter(c=>t.includes(c)).map(c=>CRGB[c])}return[...new Set([].concat(a.vaneColors||[],a.nockColor?[a.nockColor]:[]))].map(c=>CRGB[c]).filter(Boolean)}
 let SHOT=0;
-function pickArrows(){const a=cur.autoAll||[];return(SHOT>0?a.slice(0,SHOT):a).map(q=>[q.x,q.y])}
+function pickArrows(){const a=cur.autoAll||[];return(SHOT>0?a.slice(0,SHOT):a).map(q=>{const p=[q.x,q.y];if(!q.shaft)p.guess=1;return p})}
 function shotUI(){$('#shotN').textContent=SHOT||'—';const m=cur.arrows.length;$('#shotNote').textContent=SHOT&&cur.work&&cur.Hf&&m!==SHOT?(m<SHOT?(SHOT-m)+' not marked yet':(m-SHOT)+' extra mark'+(m-SHOT>1?'s':'')):''}
 function setShot(n){SHOT=Math.max(0,Math.min(24,n|0));try{localStorage.setItem('grouplog-shot',String(SHOT))}catch{}if(cur.work&&cur.autoMode){cur.arrows=pickArrows();cur.sel=null;selUI();clearTimeout(cur.reT);cur.reT=setTimeout(redetect,450)}update()}
 /* the count changes which marks are likely: re-run the finder with it, keeping the face as found */
@@ -684,7 +684,7 @@ function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const fo
   if(!r.corners){setMode('corners');$('#hint').textContent='Couldn’t find the '+(canDetect()?'red block':'target face')+' in this photo. Tap the 4 corners of the face and the arrows are found after that.';return}
   cur.lastHand=byHand;if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.autoAll=r.arrows;cur.autoMode=true;cur.arrows=pickArrows();if(r.aim&&!(byHand&&cur.aim)&&!cur.camAim)cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
   const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
-  $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
+  $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. '+(cur.arrows.some(q=>q.guess)?'Dashed yellow marks are on the fletching (no shaft found): drag each to its hole. ':'')+'Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
 function resetZoom(){Z=1;applyZ()}
 function zoomGroup(){const q=[...cur.arrows,...(cur.aim?[cur.aim]:[])];if(!q.length){const[w,h]=[VW,VH];zoomAt(Z*2,w/2,h/2);return}zoomTo(q,40,faceSpan()*0.25)}
 $('#zin').onclick=()=>zoomAt(Z*1.6,VW/2,VH/2);$('#zout').onclick=()=>zoomAt(Z/1.6,VW/2,VH/2);
@@ -744,8 +744,10 @@ function paint(){if(!cur.work)return;const d=devicePixelRatio||1,s=SC(),u=1/s;cx
   if(cur.mode==='aim')for(const c of cur.cands){cx.strokeStyle='#fff';cx.lineWidth=2*u;cx.beginPath();cx.arc(c.x,c.y,Math.max(c.r,10*u),0,7);cx.stroke()}
   if(cur.aim){const[a,b]=cur.aim;for(const[col,lw]of[['#000',4.5],[isSel('aim',0)?'#fff':'#ffc62e',2.2]]){cx.strokeStyle=col;cx.lineWidth=lw*u;cx.beginPath();cx.arc(a,b,8*u,0,7);cx.moveTo(a-15*u,b);cx.lineTo(a-3*u,b);cx.moveTo(a+3*u,b);cx.lineTo(a+15*u,b);cx.moveTo(a,b-15*u);cx.lineTo(a,b-3*u);cx.moveTo(a,b+3*u);cx.lineTo(a,b+15*u);cx.stroke()}}
   cur.arrows.forEach((q,i)=>{const on=isSel('arrows',i);if(on){cx.strokeStyle='#ffc62e';cx.lineWidth=3*u;cx.beginPath();cx.arc(q[0],q[1],15*u,0,7);cx.stroke()}
+    if(q.guess){/* no shaft found: this mark sits on the fletching, so it is drawn dashed and hollow to say "move me to the hole" */
+      cx.setLineDash([4*u,3*u]);cx.strokeStyle='#000';cx.lineWidth=4*u;cx.beginPath();cx.arc(q[0],q[1],9*u,0,7);cx.stroke();cx.strokeStyle='#ffc62e';cx.lineWidth=2.2*u;cx.beginPath();cx.arc(q[0],q[1],9*u,0,7);cx.stroke();cx.setLineDash([])}else{
     cx.strokeStyle='#000';cx.lineWidth=4*u;cx.beginPath();cx.arc(q[0],q[1],8*u,0,7);cx.stroke();cx.strokeStyle='#1ec8ff';cx.lineWidth=2*u;cx.beginPath();cx.arc(q[0],q[1],8*u,0,7);cx.stroke();
-    cx.fillStyle='#1ec8ff';cx.beginPath();cx.arc(q[0],q[1],1.4*u,0,7);cx.fill();
+    cx.fillStyle='#1ec8ff';cx.beginPath();cx.arc(q[0],q[1],1.4*u,0,7);cx.fill()}
     cx.font=`700 ${14*u}px Barlow,sans-serif`;cx.lineWidth=3*u;cx.strokeStyle='#000';cx.strokeText(i+1,q[0]+10*u,q[1]-9*u);cx.fillStyle='#fff';cx.fillText(i+1,q[0]+10*u,q[1]-9*u)})}
 function solve(){cur.Hf=cur.Hi=null;if(cur.corners.length!==4)return;const w=faceW(),h=faceH(),c=orderCorners(cur.corners);
   try{cur.Hf=homog([[0,0],[w,0],[w,h],[0,h]],c);cur.Hi=inv(cur.Hf);if(!cur.Hi.every(isFinite))cur.Hf=cur.Hi=null}catch{cur.Hf=cur.Hi=null}}
@@ -1197,6 +1199,13 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
   if(v==='stats')renderStats();else if(v==='log')renderLog()}
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
+const APP_V='gl-app-24',VER_N=APP_V.replace(/\D+/g,'');
+async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
+  if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
+  catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
+$('#ver').onclick=async()=>{if(!$('#ver').classList.contains('old')){verCheck();return}try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch{}location.reload()};
+verCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 route();renderAll();update();selUI();initStore();wxSum();fetchWx(false);
 }
 </script>
