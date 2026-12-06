@@ -21,6 +21,7 @@ nav,.scroll{touch-action:pan-x pan-y}button,.btn,select,a{touch-action:manipulat
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05}
 h2{font-size:28px;margin:0 0 12px;text-wrap:balance}h3{font-size:20px;margin:0 0 8px}
 header{background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left))}
+#status[hidden]{display:none}.qseg{margin:10px 0}.abrow button[aria-pressed=true]{background:var(--ink,#fff);color:var(--bg,#000)}
 header h1{font-size:34px;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ver{font:600 13px/1 Barlow,system-ui,sans-serif;background:#0003;color:#fff;border:0;border-radius:99px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;min-height:0}.ver i{width:10px;height:10px;border-radius:50%;background:#bbb;box-shadow:0 0 0 2px #fff6}.ver.ok i{background:#3cc85a}.ver.old i{background:#ffc62e}.ver.old{background:#000a}header p{margin:2px 0 10px;opacity:.9;font-size:15px}
 nav{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
@@ -131,6 +132,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <div id="shotSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shotQ"><div class="sheetbox">
   <h3 id="shotQ">How many arrows did you shoot?</h3>
   <div class="bigN"><b id="sheetN" class="num">—</b></div>
+  <div class="seg qseg" id="qSeg" role="group" aria-label="Arrow setups in this group"><button type="button" data-mx="0">One arrow setup</button><button type="button" data-mx="1">Mixed setups</button></div>
   <div class="quick"><button type="button" data-q="3">3</button><button type="button" data-q="4">4</button><button type="button" data-q="5">5</button><button type="button" data-q="6">6</button></div>
   <div class="pad" role="group" aria-label="Arrows shot"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="c">Clear</button><button type="button" data-k="0">0</button><button type="button" data-k="b" aria-label="Delete last digit">⌫</button></div>
   <div class="row sheetbtns"><button type="button" class="pri" id="shotGo">Find arrows</button><button type="button" id="shotSkip">Not sure</button></div>
@@ -155,7 +157,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
           <div class="ydbox"><div class="ydw" id="ydW" role="slider" aria-label="Distance in yards" aria-valuemin="5" aria-valuemax="150" aria-valuenow="20" tabindex="0"><div class="ydt" id="ydTape"><b style="left:0px">5</b><b style="left:60px">10</b><b style="left:120px">15</b><b style="left:180px">20</b><b style="left:240px">25</b><b style="left:300px">30</b><b style="left:360px">35</b><b style="left:420px">40</b><b style="left:480px">45</b><b style="left:540px">50</b><b style="left:600px">55</b><b style="left:660px">60</b><b style="left:720px">65</b><b style="left:780px">70</b><b style="left:840px">75</b><b style="left:900px">80</b><b style="left:960px">85</b><b style="left:1020px">90</b><b style="left:1080px">95</b><b style="left:1140px">100</b><b style="left:1200px">105</b><b style="left:1260px">110</b><b style="left:1320px">115</b><b style="left:1380px">120</b><b style="left:1440px">125</b><b style="left:1500px">130</b><b style="left:1560px">135</b><b style="left:1620px">140</b><b style="left:1680px">145</b><b style="left:1740px">150</b></div></div><i class="ydc" aria-hidden="true"></i></div></div>
         <div class="row" style="justify-content:space-between">
           <h2 style="margin:0" id="markTitle">Mark the group</h2>
-          <div class="row"><button class="pri" id="save" disabled>Save group</button><span class="status" id="saveMsg"></span><button type="button" class="pri" id="camBtn">Target camera</button><span class="btn pick">Phone camera<input class="fi" type="file" accept="image/*" capture="environment" aria-label="Take photo"></span><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
+          <div class="row"><button class="pri" id="save" disabled>Save</button><span class="status" id="saveMsg"></span><button type="button" class="pri" id="camBtn">Target camera</button><span class="btn pick">Choose photo<input class="fi" type="file" accept="image/*" aria-label="Choose photo"></span></div>
         </div>
         <div class="photo" id="photo"><div class="empty" id="empty">No photo yet</div><div id="vp" hidden><canvas id="cv"></canvas></div><canvas id="loupe"></canvas></div>
         <div class="seg" role="group" aria-label="Marking mode" style="margin-top:10px">
@@ -164,6 +166,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
           <button data-m="arrows" aria-pressed="false">Arrows <span id="aN">0</span></button>
           <button data-m="ref" aria-pressed="false" hidden>Reference <span id="rN">0/4</span></button>
         </div>
+        <div class="row abrow" id="abRow" style="margin-top:8px" hidden></div>
         <div class="row selbar" id="selbar" style="margin-top:8px" hidden><span class="status" id="selL" style="flex:1 0 100%"></span><button data-n="-1,0" aria-label="Nudge left">◀</button><button data-n="0,-1" aria-label="Nudge up">▲</button><button data-n="0,1" aria-label="Nudge down">▼</button><button data-n="1,0" aria-label="Nudge right">▶</button><button id="delm">Delete</button><button id="desel">Done</button></div>
         <div class="row tools" style="margin-top:8px"><button id="zout" aria-label="Zoom out">−</button><span id="zl" class="num" style="min-width:3ch;text-align:center">1×</span><button id="zin" aria-label="Zoom in">+</button><button id="zgrp">Group</button><button id="zfit">Fit</button><button id="crop">Crop</button><button id="undo">Undo</button></div>
         <p class="hint" id="hint" aria-live="polite">Shoot your group, leave the arrows in the foam, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.</p>
@@ -174,11 +177,13 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
       </div>
       <div class="card">
         <h3>Shot details</h3>
+        <p class="status" id="tsNote" style="margin:0 0 6px"></p>
+        <div class="shotrow"><span>Quiver</span><div class="seg qseg" id="qSeg2" role="group" aria-label="Arrow setups in this group"><button type="button" data-mx="0">One setup</button><button type="button" data-mx="1">Mixed</button></div></div>
         <div class="shotrow"><span>Arrows shot</span><b id="shotN" class="num">—</b><button type="button" id="shotEdit">Change</button><span class="status" id="shotNote"></span></div>
         <div class="grid">
-          <label class="full">Date &amp; time<input id="f-ts" type="datetime-local"></label>
-          <label>Bow<select id="f-bow"></select></label>
-          <label>Arrow build<select id="f-arrow"></select></label>
+          <input id="f-ts" type="datetime-local" hidden>
+          <label id="bowL">Bow<select id="f-bow"></select></label>
+          <label id="arrowL"><span>Arrow build</span><select id="f-arrow"></select></label>
           <label>Position<select id="f-pos"><option>Standing</option><option>Kneeling</option><option>Seated</option><option>Elevated / stand</option><option>Uphill</option><option>Downhill</option></select></label>
         </div>
         <details class="wxbox" id="wxBox"><summary><span class="wxh">Weather</span> <span id="wxSum" class="status">not set</span></summary>
@@ -348,7 +353,7 @@ async function initStore(){
   catch{idb=null;storeNote='This browser is blocking storage (private browsing?). Groups will be lost when you close the page.'}
   renderAll()}
 async function saveGear(){if(idb){try{await tx('kv','readwrite',s=>s.put({bows:S.bows,arrows:S.arrows,targets:S.targets,parts:S.parts},'gear'))}catch{alertMsg('Couldn’t save gear on this device.');return}}renderAll()}
-function alertMsg(m){storeNote=m;$('#status').textContent=m}
+function alertMsg(m){storeNote=m;$('#status').textContent=m;$('#status').hidden=!m}
 async function share(name,text,type){const f=new File([text],name,{type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return true}
@@ -569,6 +574,16 @@ function setWork(c,keep){cur.work=c;cur.W=c.width;cur.H=c.height;cur.px=c.getCon
 function clearPhoto(){if(cur.src&&cur.src.img&&cur.src.img.close)cur.src.img.close();Object.assign(cur,{work:null,px:null,src:null,W:0,H:0,cands:[],corners:[],refCorners:[],aim:null,arrows:[],hist:[],sel:null,warp:null});
   $('#vp').hidden=true;$('#empty').hidden=false;update()}
 /* load a photo: find the block on a small copy, then crop the full-resolution photo around it */
+/* when the photo was taken: the camera's own timestamp inside the JPEG (EXIF DateTimeOriginal) */
+async function photoTime(f){try{const b=new DataView(await f.slice(0,262144).arrayBuffer());if(b.getUint16(0)!==0xFFD8)return null;let o=2;
+  while(o+4<b.byteLength){const mk=b.getUint16(o),len=b.getUint16(o+2);
+    if(mk===0xFFE1&&b.getUint32(o+4)===0x45786966){const t=o+10,le=b.getUint16(t)===0x4949,u16=p=>b.getUint16(t+p,le),u32=p=>b.getUint32(t+p,le);
+      const ifd=(p,tag)=>{const n=u16(p);for(let i=0;i<n;i++){const e=p+2+i*12;if(u16(e)===tag)return e}return -1};
+      let e=ifd(u32(4),0x8769);if(e<0)return null;const ex=u32(e+8);e=ifd(ex,0x9003);if(e<0)e=ifd(ex,0x9004);if(e<0)return null;
+      const off=u32(e+8);let str='';for(let i=0;i<19;i++)str+=String.fromCharCode(b.getUint8(t+off+i));
+      const m=str.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]):null}
+    if((mk&0xFF00)!==0xFF00)break;o+=2+len}}catch{}return null}
+function tsNote(d,src){$('#tsNote').textContent=d?'Shot '+d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(src?' ('+src+')':''):''}
 async function loadPhoto(f){if(!f)return;const camAim=camShot;camShot=false;$('#hint').textContent='Loading photo…';
   let img;try{img=await decode(f)}catch{$('#hint').textContent='That photo couldn’t be opened'+(/heic|heif/i.test(f.type+f.name)?' (HEIC format). On iPhone, set Settings › Camera › Formats to “Most Compatible”, or use Take photo.':'. Try a JPEG or PNG, or use Take photo.');return}
   if(cur.src&&cur.src.img&&cur.src.img.close&&cur.src.img!==img)cur.src.img.close();
@@ -580,7 +595,7 @@ async function loadPhoto(f){if(!f)return;const camAim=camShot;camShot=false;$('#
   if(!crop)crop=[0,0,iw,ih];
   const c=toCanvas(img,...crop,3000);cur.off={x:crop[0],y:crop[1],k:c.width/crop[2]};cur.srcFace=srcFace;cur.photoDirty=true;
   if(cur.measure){setWork(c);setMode('ref');update();return}
-  setWork(c);cur.camAim=camAim?[(iw/2-cur.off.x)*cur.off.k,(ih/2-cur.off.y)*cur.off.k]:null;if(cur.camAim)cur.aim=cur.camAim.slice();if(f.lastModified&&!cur.editId)$('#f-ts').value=toLocal(new Date(f.lastModified));setMode('corners');update();
+  setWork(c);cur.camAim=camAim?[(iw/2-cur.off.x)*cur.off.k,(ih/2-cur.off.y)*cur.off.k]:null;if(cur.camAim)cur.aim=cur.camAim.slice();if(!cur.editId){const pt=await photoTime(f),when=pt||(f.lastModified?new Date(f.lastModified):new Date());$('#f-ts').value=toLocal(when);tsNote(when,pt?'from the photo':'')}setMode('corners');update();
   if(!cur.editId){WX.auto=true;fetchWx(false)}askShot(()=>{$('#hint').textContent='Looking for the target…';setTimeout(()=>autoDetect(false),40)})}
 document.querySelectorAll('.fi').forEach(i=>i.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];loadPhoto(f).finally(()=>{e.target.value=''})}));
 /* crop to what is on screen, re-cut from the full-resolution photo */
@@ -626,10 +641,10 @@ function camGuide(){const v=$('#cam'),W=v.clientWidth,H=v.clientHeight,asp=faceH
 function camMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.z==null)return;const g=Math.hypot(a.x,a.y,a.z)||9.8,t=Math.asin(Math.max(-1,Math.min(1,a.z/g)))*180/Math.PI;
   CAM.tilt=CAM.tilt==null?t:CAM.tilt*0.7+t*0.3;const sq=Math.abs(CAM.tilt)<4;$('#cam').classList.toggle('sq',sq);$('#cam').classList.remove('nolvl');
   $('#camBub').style.top=(65+Math.max(-62,Math.min(62,CAM.tilt*4)))+'px';if(!CAM.lowRes)$('#camMsg').textContent=sq?'Square. Crosshair on the group, whole face in view, tap':'Tilt until the dot is centered ('+Math.abs(CAM.tilt).toFixed(0)+'° off)'}
-async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#hint').textContent='This browser can’t show a live camera. Use Phone camera instead.';return}
+async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#hint').textContent='This browser can’t show a live camera. Use Choose photo instead.';return}
   try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch{}addEventListener('devicemotion',camMotion);
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
-  catch(e){$('#hint').textContent='The camera is blocked'+(e&&e.name==='NotAllowedError'?' for this app. Allow camera access in Settings › Safari › Camera (or for the home-screen app), then try again.':'.')+' You can still use Phone camera.';return}
+  catch(e){$('#hint').textContent='The camera is blocked'+(e&&e.name==='NotAllowedError'?' for this app. Allow camera access in Settings › Safari › Camera (or for the home-screen app), then try again.':'.')+' You can still take the photo in the Camera app and use Choose photo.';return}
   CAM.stream=st;CAM.track=st.getVideoTracks()[0];CAM.tilt=null;const c=$('#cam');c.hidden=false;c.classList.add('nolvl');c.classList.remove('sq');$('#camMsg').textContent='Stand back, zoom in, put the crosshair on your group. Keep the whole face in view';
   const v=$('#camV');v.srcObject=st;try{await v.play()}catch{}camGuide();
   let cap={};try{cap=CAM.track.getCapabilities?CAM.track.getCapabilities():{}}catch{}const z=$('#camZ');z.innerHTML='';
@@ -643,7 +658,7 @@ async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.get
   $('#camT').hidden=!cap.torch;CAM.torch=false}
 /* warn when the cropped frame would be too coarse to see arrow holes */
 function camRes(){const v=$('#camV');if(!v.videoWidth){setTimeout(camRes,300);return}const px=Math.min(v.videoWidth,v.videoHeight)/(CAM.dz||1);CAM.lowRes=px<900;
-  if(CAM.lowRes)$('#camMsg').textContent='Not enough detail at '+CAM.dz+'×. Step closer, or use Phone camera with its 2× or 3× lens.'}
+  if(CAM.lowRes)$('#camMsg').textContent='Not enough detail at '+CAM.dz+'×. Step closer, or take it in the Camera app with its 2× or 3× lens and use Choose photo.'}
 function closeCam(){removeEventListener('devicemotion',camMotion);if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=CAM.track=null;$('#camV').srcObject=null;$('#cam').hidden=true}
 function sharp(cv){const w=cv.width,h=cv.height,s=Math.min(w,h)*0.5,k=Math.min(1,360/s),t=document.createElement('canvas');t.width=t.height=Math.round(s*k);const x=t.getContext('2d',{willReadFrequently:true});
   x.drawImage(cv,(w-s)/2,(h-s)/2,s,s,0,0,t.width,t.height);const d=x.getImageData(0,0,t.width,t.height).data,n=t.width;let sum=0,sq=0,c=0;
@@ -694,9 +709,19 @@ new ResizeObserver(()=>{if(cur.work){sizeView();applyZ()}}).observe(document.que
 const HIT=26,hitR=()=>HIT/SC();
 function nearest(p){let best=null,bd=hitR();const chk=(k,i,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best={k,i}}};
   cur.corners.forEach((q,i)=>chk('corners',i,q));cur.refCorners.forEach((q,i)=>chk('refCorners',i,q));if(cur.aim)chk('aim',0,cur.aim);cur.arrows.forEach((q,i)=>chk('arrows',i,q));return best}
-const getM=h=>h.k==='aim'?cur.aim:cur[h.k][h.i],setM=(h,p)=>{if(h.k==='aim')cur.aim=p;else cur[h.k][h.i]=p};
+const getM=h=>h.k==='aim'?cur.aim:cur[h.k][h.i],setM=(h,p)=>{if(h.k==='aim')cur.aim=p;else{const o=cur[h.k][h.i];cur[h.k][h.i]=o&&o.length>2?[p[0],p[1],o[2]]:p}};
 const snap=()=>{cur.autoMode=false;cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows,cur.refCorners]));if(cur.hist.length>80)cur.hist.shift()};
-function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):h.k==='refCorners'?'Reference corner '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
+/* mixed quiver: each arrow mark carries its arrow build id as a third value; unset means the main build */
+let MIX=false;try{MIX=localStorage.getItem('grouplog-mix')==='1'}catch{}
+const abOf=q=>q[2]||$('#f-arrow').value,abLetter=id=>{const i=S.arrows.findIndex(a=>a.id===id);return i<0?'?':String.fromCharCode(65+i%26)};
+function mixUI(){document.querySelectorAll('.qseg button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mx==='1')===MIX)));$('#arrowL span').textContent=MIX?'Main arrow build':'Arrow build';selUI();draw();hint()}
+function setMix(v,keep){MIX=!!v;if(!keep)try{localStorage.setItem('grouplog-mix',MIX?'1':'0')}catch{}mixUI()}
+document.querySelectorAll('.qseg button').forEach(b=>b.onclick=()=>setMix(b.dataset.mx==='1'));
+function abUI(){const h=cur.sel,r=$('#abRow');if(!MIX||!h||h.k!=='arrows'||!cur.arrows[h.i]){r.hidden=true;return}r.hidden=false;
+  if(S.arrows.length<2){r.innerHTML='<span class="status">Add a second arrow build in Gear to tell setups apart.</span>';return}
+  const on=abOf(cur.arrows[h.i]);r.innerHTML='<span class="status" style="flex:1 0 100%">Which setup is arrow '+(h.i+1)+'?</span>'+S.arrows.map(a=>`<button type="button" data-ab="${esc(a.id)}" aria-pressed="${a.id===on}">${abLetter(a.id)} · ${esc(a.name)}</button>`).join('');
+  r.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const q=cur.arrows[h.i];if(!q)return;snap();const nq=[q[0],q[1],b.dataset.ab];if(q.guess)nq.guess=1;cur.arrows[h.i]=nq;abUI();draw()})}
+function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;abUI();if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):h.k==='refCorners'?'Reference corner '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
 $('#desel').onclick=()=>{cur.sel=null;selUI();draw()};
 function endDrag(){if(drag&&drag.snapped){const h=cur.hist.pop();if(h)[cur.corners,cur.aim,cur.arrows,cur.refCorners=[]]=JSON.parse(h)}drag=null;lp.style.display='none';update()}
 vp.addEventListener('pointerdown',e=>{if(!cur.work)return;e.preventDefault();vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,vpPt(e));
@@ -748,7 +773,7 @@ function paint(){if(!cur.work)return;const d=devicePixelRatio||1,s=SC(),u=1/s;cx
       cx.setLineDash([4*u,3*u]);cx.strokeStyle='#000';cx.lineWidth=4*u;cx.beginPath();cx.arc(q[0],q[1],9*u,0,7);cx.stroke();cx.strokeStyle='#ffc62e';cx.lineWidth=2.2*u;cx.beginPath();cx.arc(q[0],q[1],9*u,0,7);cx.stroke();cx.setLineDash([])}else{
     cx.strokeStyle='#000';cx.lineWidth=4*u;cx.beginPath();cx.arc(q[0],q[1],8*u,0,7);cx.stroke();cx.strokeStyle='#1ec8ff';cx.lineWidth=2*u;cx.beginPath();cx.arc(q[0],q[1],8*u,0,7);cx.stroke();
     cx.fillStyle='#1ec8ff';cx.beginPath();cx.arc(q[0],q[1],1.4*u,0,7);cx.fill()}
-    cx.font=`700 ${14*u}px Barlow,sans-serif`;cx.lineWidth=3*u;cx.strokeStyle='#000';cx.strokeText(i+1,q[0]+10*u,q[1]-9*u);cx.fillStyle='#fff';cx.fillText(i+1,q[0]+10*u,q[1]-9*u)})}
+    cx.font=`700 ${14*u}px Barlow,sans-serif`;cx.lineWidth=3*u;cx.strokeStyle='#000';const lb=MIX?(i+1)+abLetter(abOf(q)):i+1;cx.strokeText(lb,q[0]+10*u,q[1]-9*u);cx.fillStyle='#fff';cx.fillText(lb,q[0]+10*u,q[1]-9*u)})}
 function solve(){cur.Hf=cur.Hi=null;if(cur.corners.length!==4)return;const w=faceW(),h=faceH(),c=orderCorners(cur.corners);
   try{cur.Hf=homog([[0,0],[w,0],[w,h],[0,h]],c);cur.Hi=inv(cur.Hf);if(!cur.Hi.every(isFinite))cur.Hf=cur.Hi=null}catch{cur.Hf=cur.Hi=null}}
 function rcSize(){const w=faceW(),h=faceH(),m=Math.max(w,h),RW=Math.round(420*w/m),RH=Math.round(420*h/m);if(rc.width!==RW||rc.height!==RH){rc.width=RW;rc.height=RH}return[RW,RH]}
@@ -859,6 +884,10 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
     shotCount:SHOT||null,train:$('#f-train').checked||undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
     thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
     marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
+  {const nm=id=>{if(!id)return 'No arrow build';const a=S.arrows.find(x=>x.id===id);return a?a.name:'Deleted arrow build'};
+   const mix=cur.work?(MIX?cur.arrows.map(abOf):null):(E&&E.mix&&MIX?E.mix:null);
+   if(mix&&new Set(mix).size>1){doc.mix=mix;doc.arrowName='Mixed: '+[...new Set(mix)].map(nm).join(', ')}
+   else if(mix&&mix[0]){doc.arrowId=mix[0];doc.arrowName=nm(mix[0])}}
   const m=$('#saveMsg');$('#save').disabled=true;m.textContent='Saving…';
   try{doc.id=E?E.id:'g'+ts+'-'+Math.random().toString(36).slice(2,6);
     if(idb&&cur.work&&(cur.photoDirty||!E)){const pc=Math.max(cur.W,cur.H)>2400?toCanvas(cur.work,0,0,cur.W,cur.H,2400):cur.work,blob=await new Promise(r=>pc.toBlob(r,'image/jpeg',.86));
@@ -987,22 +1016,22 @@ $('#t-find').onclick=findTarget;$('#t-q').addEventListener('keydown',e=>{if(e.ke
 function setSel(id,v){const el=$(id);v=v==null?'':String(v);if(v&&![...el.options].some(o=>o.value===v||o.text===v)){const o=document.createElement('option');o.value=o.text=v;el.appendChild(o)}el.value=v}
 async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;clearPhoto();cur.editId=id;cur.editRec=g;cur.legacyImg=null;
   $('#editBar').hidden=false;$('#editL').textContent='Editing group from '+new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});$('#markTitle').textContent='Edit group';$('#save').textContent='Save changes';$('#saveMsg').textContent='';
-  $('#f-ts').value=toLocal(new Date(g.ts));setV('#f-dist',g.dist);const oldC=CAT.find(c=>c.old===g.target||c.id===g.tgtId),tg=g.tgtId&&g.tgtId!=='custom'?g.tgtId:oldC?oldC.id:'custom-'+g.id;
+  $('#f-ts').value=toLocal(new Date(g.ts));tsNote(new Date(g.ts),'');setV('#f-dist',g.dist);const oldC=CAT.find(c=>c.old===g.target||c.id===g.tgtId),tg=g.tgtId&&g.tgtId!=='custom'?g.tgtId:oldC?oldC.id:'custom-'+g.id;
   tempT=S.targets.some(t=>t.id===tg)?null:Object.assign(catT(tg)||{id:tg,name:g.target||'Old target',red:false,pips:false},{w:g.faceW||16,h:g.faceH||g.faceW||16});fillTargets(tg);$('#f-face-l').hidden=!curT().pips;
   setSel('#f-face',g.face);
   for(const[k,idk,nk]of[['#f-bow','bowId','bowName'],['#f-arrow','arrowId','arrowName']]){const el=$(k);if(g[idk]&&![...el.options].some(o=>o.value===g[idk])){const o=document.createElement('option');o.value=g[idk];o.text=(g[nk]||'Deleted item')+' (deleted)';el.appendChild(o)}el.value=g[idk]||''}
-  setSel('#f-pos',g.pos);$('#f-train').checked=!!g.train;trainUI();SHOT=g.shotCount||(g.shots||[]).length||SHOT;setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
+  setSel('#f-pos',g.pos);setMix(!!g.mix,true);$('#f-train').checked=!!g.train;trainUI();SHOT=g.shotCount||(g.shots||[]).length||SHOT;setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
   setV('#f-hum',g.hum);setV('#f-pres',g.pres);setSel('#f-sky',g.sky);$('#f-notes').value=g.notes||'';WX.auto=false;WX.fetched=false;WX.src=g.wxSrc||'';wxMsg('Weather as saved with this group. Tap Refresh weather to pull it again for this time.');wxSum();
   location.hash='#shoot';scrollTo(0,0);
   let ph=null;if(idb&&g.hasPhoto)try{ph=await tx('photos','readonly',st=>st.get(id))}catch{}
   if(cur.editId!==id)return;
   if(ph){try{const img=await decode(ph),iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};const c=toCanvas(img,0,0,iw,ih,3000);cur.off={x:0,y:0,k:c.width/iw};cur.srcFace=0;setWork(c);cur.photoDirty=false;
-      const mk=g.marks;if(mk){const k=cur.W/(mk.W||cur.W),S2=p=>[p[0]*k,p[1]*k];cur.corners=(mk.corners||[]).map(S2);cur.aim=mk.aim?S2(mk.aim):null;cur.arrows=(mk.arrows||[]).map(S2)}
+      const mk=g.marks;if(mk){const k=cur.W/(mk.W||cur.W),S2=p=>[p[0]*k,p[1]*k];cur.corners=(mk.corners||[]).map(S2);cur.aim=mk.aim?S2(mk.aim):null;cur.arrows=(mk.arrows||[]).map(S2);if(g.mix&&g.mix.length===cur.arrows.length)cur.arrows=cur.arrows.map((q,i)=>[q[0],q[1],g.mix[i]])}
       setMode('arrows');update();if(cur.corners.length===4)zoomTo(cur.corners,6);$('#hint').textContent='Adjust the marks or details, then tap Save changes.';return}catch{}}
   if(typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')){const im=new Image();im.onload=()=>drawRect();im.src=g.thumb;cur.legacyImg=im}
   $('#hint').textContent='This group’s photo wasn’t stored (saved with an older version or restored from a backup). You can edit its details, or add a new photo of the same target to re-mark it.';update()}
-function exitEdit(){cur.editId=null;cur.editRec=null;tempT=null;fillTargets();cur.legacyImg=null;$('#editBar').hidden=true;try{$('#f-train').checked=localStorage.getItem('grouplog-train')==='1'}catch{}trainUI();$('#save').textContent='Save group';clearPhoto();
-  $('#f-notes').value='';$('#f-ts').value=toLocal(new Date());$('#saveMsg').textContent='';WX.auto=true;fetchWx(false);hintEmpty()}
+function exitEdit(){cur.editId=null;cur.editRec=null;tempT=null;fillTargets();cur.legacyImg=null;$('#editBar').hidden=true;try{$('#f-train').checked=localStorage.getItem('grouplog-train')==='1'}catch{}trainUI();try{MIX=localStorage.getItem('grouplog-mix')==='1'}catch{}mixUI();$('#save').textContent='Save';clearPhoto();
+  $('#f-notes').value='';$('#f-ts').value=toLocal(new Date());tsNote(null);$('#saveMsg').textContent='';WX.auto=true;fetchWx(false);hintEmpty()}
 function hintEmpty(){$('#hint').textContent='Shoot your group, leave the arrows in, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.'}
 $('#editX').onclick=()=>{exitEdit();location.hash='#log'};
 
@@ -1011,7 +1040,8 @@ function gearForm(form,key,fields){form.onsubmit=e=>{e.preventDefault();const fd
   const arr=S[key],i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o);form.reset();delete form.dataset.edit;saveGear()};
   form.onreset=()=>delete form.dataset.edit}
 gearForm($('#bf'),'bows',['name','dw','dl','notes']);
-function gearList(el,key,form,desc){const a=S[key];el.innerHTML=a.length?a.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(x.name)}</b><div class="meta status">${desc(x)}</div></div><div class="row"><button data-e="${esc(x.id)}">Edit</button><button data-d="${esc(x.id)}">Delete</button></div></div>`).join(''):'<p class="status">None yet.</p>';
+function gearList(el,key,form,desc){const a=S[key];el.innerHTML=a.length?a.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(x.name)}</b><div class="meta status">${desc(x)}</div></div><div class="row">${key==='bows'?(priBow()===x?'<span class="ttag">★ Primary</span>':`<button data-p="${esc(x.id)}">Make primary</button>`):''}<button data-e="${esc(x.id)}">Edit</button><button data-d="${esc(x.id)}">Delete</button></div></div>`).join(''):'<p class="status">None yet.</p>';
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.bows.forEach(x=>x.primary=x.id===b.dataset.p);saveGear()});
   el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=a.find(x=>x.id===b.dataset.e);for(const k in x)if(form.elements[k])form.elements[k].value=x[k];form.dataset.edit=x.id;form.scrollIntoView({behavior:'smooth'})});
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S[key]=a.filter(x=>x.id!==b.dataset.d);saveGear()}else{b.dataset.c=1;b.textContent='Tap to confirm'}})}
 const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'—';
@@ -1050,8 +1080,11 @@ const UN=()=>SU.moa?' MOA':'″';
 const fu=v=>isFinite(v)?(SU.moa?v.toFixed(2)+' MOA':f1(v)+'″'):'—';
 const poiU=(x,y)=>`${f1(Math.abs(x))}${UN()} ${x>=0?'right':'left'}, ${f1(Math.abs(y))}${UN()} ${y>=0?'high':'low'}`;
 const okG=g=>(g.shots||[]).length>0&&!g.train;
+/* a mixed-quiver group counts as one group per arrow build in the stats */
+function SG(){return S.groups.flatMap(g=>{const m=g.mix;if(!m||!g.shots||m.length!==g.shots.length)return[g];
+  return[...new Set(m)].map(id=>{const a=S.arrows.find(x=>x.id===id);return Object.assign({},g,{id:g.id+'~'+id,arrowId:id,arrowName:a?a.name:id?'Deleted arrow build':'No arrow build',shots:g.shots.filter((_,i)=>m[i]===id),shotCount:null,mix:undefined})})})}
 function base(skip){const b=$('#s-bow').value,a=$('#s-arrow').value,p=$('#s-pos').value;
-  return S.groups.filter(g=>okG(g)&&(skip==='bow'||!b||g.bowId===b)&&(skip==='arrow'||!a||g.arrowId===a)&&(!p||g.pos===p))}
+  return SG().filter(g=>okG(g)&&(skip==='bow'||!b||g.bowId===b)&&(skip==='arrow'||!a||g.arrowId===a)&&(!p||g.pos===p))}
 const atDist=gs=>{const d=$('#s-dist').value;return d==='all'?gs:gs.filter(g=>String(g.dist)===d)};
 function pool(gs,forceInch){const r=[],cxs=[],cys=[];let es=0,ne=0,n=0;
   gs.forEach(g=>{const k=forceInch?1:fac(g),s=gstats(g.shots);n+=s.n;cxs.push(s.cx*k);cys.push(s.cy*k);if(s.n>=2){r.push(...s.r.map(v=>v*k));es+=s.es*k;ne++}});
@@ -1066,7 +1099,7 @@ function pT(t,df){t=Math.abs(t);if(!isFinite(t)||!isFinite(df)||df<1)return 1;co
   const Phi=x=>{const k=1/(1+0.2316419*x),d=0.3989423*Math.exp(-x*x/2);return 1-d*k*(0.3193815+k*(-0.3565638+k*(1.781478+k*(-1.821256+k*1.330274))))};return 2*(1-Phi(z))}
 function renderStats(){
   const ds=[...new Set(S.groups.filter(okG).map(g=>g.dist))].filter(v=>v!=null).sort((a,b)=>a-b);
-  const cnt={};S.groups.forEach(g=>{if(okG(g))cnt[g.dist]=(cnt[g.dist]||0)+g.shots.length});
+  const cnt={};SG().forEach(g=>{if(okG(g))cnt[g.dist]=(cnt[g.dist]||0)+g.shots.length});
   const dSel=$('#s-dist'),prev=dSel.value;dSel.innerHTML=ds.map(d=>`<option value="${esc(d)}">${esc(d)} yd · ${cnt[d]} arrows</option>`).join('')+'<option value="all">All distances, in MOA</option>';
   if(distChosen&&[...dSel.options].some(o=>o.value===prev))dSel.value=prev;else{const top=ds.slice().sort((a,b)=>cnt[b]-cnt[a])[0];dSel.value=top!=null?String(top):'all'}
   opts($('#s-bow'),S.bows.map(b=>[b.id,b.name]),'bows');opts($('#s-arrow'),S.arrows.map(a=>[a.id,a.name]),'arrows');opts($('#s-pos'),[...new Set(S.groups.map(g=>g.pos))].filter(Boolean).map(p=>[p,p]),'positions');
@@ -1186,11 +1219,12 @@ const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawMRD(mrdGs);drawT
 $('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
 
 /* ---------- render + routing ---------- */
+const priBow=()=>S.bows.find(b=>b.primary)||S.bows[0]||null;
 function fillSel(el,arr,none,keep){const v=el.value||keep||'';el.innerHTML=`<option value="">${none}</option>`+arr.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v}
-function renderAll(){fillTargets();targetList();$('#status').textContent=storeNote||(S.groups.length+' group'+(S.groups.length===1?'':'s')+' saved on this device.'+(S.groups.length>=5&&!bakRecent()?' Make a backup from the Log tab.':''));fillSel($('#f-bow'),S.bows,'Set up in Gear',lastVals['f-bow']);fillSel($('#f-arrow'),S.arrows,'Set up in Gear',lastVals['f-arrow']);
+function renderAll(){fillTargets();targetList();$('#status').textContent=storeNote||'';$('#status').hidden=!storeNote;fillSel($('#f-bow'),S.bows,'Set up in Gear',lastVals['f-bow']);if(!cur.editId){const pb=priBow();if(pb)$('#f-bow').value=pb.id}$('#bowL').hidden=S.bows.length<=1;fillSel($('#f-arrow'),S.arrows,'Set up in Gear',lastVals['f-arrow']);
   arrowList();partList();fillSlots();calcArrow();
   gearList($('#bList'),'bows',$('#bf'),x=>joinD([[x.dw,' lb'],[x.dl,'″ draw'],[x.notes,'']]));
-  const v=curView();if(v==='log')renderLog();else if(v==='stats')renderStats()}
+  mixUI();const v=curView();if(v==='log')renderLog();else if(v==='stats')renderStats()}
 for(const k of ['f-dist','f-face','f-pos','f-facing'])if(lastVals[k]!=null&&lastVals[k]!=='')$('#'+k).value=lastVals[k];
 const bakRecent=()=>{try{return Date.now()-(+localStorage.getItem('grouplog-bak')||0)<30*864e5}catch{return false}};
 const views=['shoot','log','stats','gear'],curView=()=>{const h=location.hash.slice(1);return views.includes(h)?h:'shoot'};
@@ -1200,7 +1234,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-24',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-25',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
