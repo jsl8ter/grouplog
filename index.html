@@ -168,6 +168,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
           <button data-m="corners" aria-pressed="true">Corners <span id="cN">0/4</span></button>
           <button data-m="aim" aria-pressed="false">Aim point</button>
           <button data-m="arrows" aria-pressed="false">Arrows <span id="aN">0</span></button>
+          <button data-m="fl" aria-pressed="false" id="flBtn" hidden>Fletch <span id="fN">0</span></button>
           <button data-m="ref" aria-pressed="false" hidden>Reference <span id="rN">0/4</span></button>
         </div>
         <div class="row abrow" id="abRow" style="margin-top:8px" hidden></div>
@@ -606,7 +607,7 @@ $('#crop').onclick=()=>{if(!cur.work||!cur.src)return;let[x0,y0]=toImg(0,0),[x1,
   cur.off={x:sx,y:sy,k:nk};cur.photoDirty=true;setWork(c,true);cur.hist=[];update()};
 function setMode(m){const ch=cur.mode!==m;cur.mode=m;if(ch)cur.sel=null;draw();selUI();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hint()}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='ref'?`Tap the 4 corners of the ${cur.measure?cur.measure.ref.name:'reference'} (${cur.refCorners.length}/4).`:cur.mode==='corners'?`Tap the 4 corners of the ${cur.measure?'target ':''}face${cur.measure?'':' you shot'} (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
+function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='ref'?`Tap the 4 corners of the ${cur.measure?cur.measure.ref.name:'reference'} (${cur.refCorners.length}/4).`:cur.mode==='corners'?`Tap the 4 corners of the ${cur.measure?'target ':''}face${cur.measure?'':' you shot'} (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':cur.mode==='fl'?(()=>{const i=cur.arrows.findIndex(q=>q[3]==null);return !cur.arrows.length?'Mark the arrows first, then come back to tap each fletching.':i<0?'Every arrow has its fletching marked. Drag any to adjust.':`Tap the fletching of arrow ${i+1}, where the vanes meet the shaft. This shows which way each shaft runs, for training the arrow finder.`})():`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
 /* view: the photo is drawn straight from the full-resolution crop at the current zoom, so it stays sharp */
 const vp=$('#vp');let Z=1,TX=0,TY=0,VW=300,VH=300;const pts=new Map();let drag=null,pinch=null,pinchLock=false,raf=0;
 function sizeView(){if(!cur.work)return;const w=vp.clientWidth||300,maxH=Math.max(260,innerHeight*0.66);VW=w;VH=Math.round(Math.min(maxH,w*cur.H/cur.W));vp.style.height=VH+'px';
@@ -680,7 +681,7 @@ $('#compassBtn').onclick=async()=>{const m=$('#compassMsg');try{if(window.Device
   $('#f-facing').value=pt;$('#f-facing').dispatchEvent(new Event('input'));m.textContent='Compass: '+Math.round(deg)+'° ('+pt+').'};
 
 /* training mode stays on between groups until turned off */
-function trainUI(){const on=$('#f-train').checked;$('#markTitle').innerHTML=(cur.editId?'Edit group':'Mark the group')+(on?' <span class="ttag">Training</span>':'')}
+function trainUI(){const on=$('#f-train').checked;$('#flBtn').hidden=!on;if(!on&&cur.mode==='fl')setMode('arrows');$('#markTitle').innerHTML=(cur.editId?'Edit group':'Mark the group')+(on?' <span class="ttag">Training</span>':'')}
 try{$('#f-train').checked=!cur.editId&&localStorage.getItem('grouplog-train')==='1'}catch{}trainUI();
 $('#f-train').addEventListener('change',()=>{if(!cur.editId)try{localStorage.setItem('grouplog-train',$('#f-train').checked?'1':'0')}catch{}trainUI()});
 
@@ -709,8 +710,8 @@ vp.addEventListener('wheel',e=>{if(!cur.work)return;e.preventDefault();zoomAt(Z*
 new ResizeObserver(()=>{if(cur.work){sizeView();applyZ()}}).observe(document.querySelector('#photo'));
 const HIT=26,hitR=()=>HIT/SC();
 function nearest(p){let best=null,bd=hitR();const chk=(k,i,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best={k,i}}};
-  cur.corners.forEach((q,i)=>chk('corners',i,q));cur.refCorners.forEach((q,i)=>chk('refCorners',i,q));if(cur.aim)chk('aim',0,cur.aim);cur.arrows.forEach((q,i)=>chk('arrows',i,q));return best}
-const getM=h=>h.k==='aim'?cur.aim:cur[h.k][h.i],setM=(h,p)=>{if(h.k==='aim')cur.aim=p;else{const o=cur[h.k][h.i];cur[h.k][h.i]=o&&o.length>2?[p[0],p[1],o[2]]:p}};
+  cur.corners.forEach((q,i)=>chk('corners',i,q));cur.refCorners.forEach((q,i)=>chk('refCorners',i,q));if(cur.aim)chk('aim',0,cur.aim);if(cur.mode==='fl')cur.arrows.forEach((q,i)=>{if(q[3]!=null)chk('fl',i,[q[3],q[4]])});else cur.arrows.forEach((q,i)=>chk('arrows',i,q));return best}
+const getM=h=>h.k==='aim'?cur.aim:h.k==='fl'?(cur.arrows[h.i]&&cur.arrows[h.i][3]!=null?[cur.arrows[h.i][3],cur.arrows[h.i][4]]:null):cur[h.k][h.i],setM=(h,p)=>{if(h.k==='aim')cur.aim=p;else if(h.k==='fl'){const o=cur.arrows[h.i];if(o){const n=o.slice();n[3]=p[0];n[4]=p[1];if(o.guess)n.guess=1;cur.arrows[h.i]=n}}else{const o=cur[h.k][h.i];if(o&&o.length>2){const n=o.slice();n[0]=p[0];n[1]=p[1];cur[h.k][h.i]=n}else cur[h.k][h.i]=p}};
 const snap=()=>{cur.autoMode=false;cur.hist.push(JSON.stringify([cur.corners,cur.aim,cur.arrows,cur.refCorners]));if(cur.hist.length>80)cur.hist.shift()};
 /* mixed quiver: each arrow mark carries its arrow build id as a third value; unset means the main build */
 let MIX=false;try{MIX=localStorage.getItem('grouplog-mix')==='1'}catch{}
@@ -721,8 +722,8 @@ document.querySelectorAll('.qseg button').forEach(b=>b.onclick=()=>setMix(b.data
 function abUI(){const h=cur.sel,r=$('#abRow');if(!MIX||!h||h.k!=='arrows'||!cur.arrows[h.i]){r.hidden=true;return}r.hidden=false;
   if(S.arrows.length<2){r.innerHTML='<span class="status">Add a second arrow build in Gear to tell setups apart.</span>';return}
   const on=abOf(cur.arrows[h.i]);r.innerHTML='<span class="status" style="flex:1 0 100%">Which setup is arrow '+(h.i+1)+'?</span>'+S.arrows.map(a=>`<button type="button" data-ab="${esc(a.id)}" aria-pressed="${a.id===on}">${abLetter(a.id)} · ${esc(a.name)}</button>`).join('');
-  r.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const q=cur.arrows[h.i];if(!q)return;snap();const nq=[q[0],q[1],b.dataset.ab];if(q.guess)nq.guess=1;cur.arrows[h.i]=nq;abUI();draw()})}
-function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;abUI();if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):h.k==='refCorners'?'Reference corner '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
+  r.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const q=cur.arrows[h.i];if(!q)return;snap();const nq=q.slice();nq[2]=b.dataset.ab;if(q.guess)nq.guess=1;cur.arrows[h.i]=nq;abUI();draw()})}
+function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;abUI();if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):h.k==='refCorners'?'Reference corner '+(h.i+1):h.k==='fl'?'Fletching of arrow '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
 $('#desel').onclick=()=>{cur.sel=null;selUI();draw()};
 function endDrag(){if(drag&&drag.snapped){const h=cur.hist.pop();if(h)[cur.corners,cur.aim,cur.arrows,cur.refCorners=[]]=JSON.parse(h)}drag=null;lp.style.display='none';update()}
 vp.addEventListener('pointerdown',e=>{if(!cur.work)return;e.preventDefault();vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,vpPt(e));
@@ -740,6 +741,7 @@ function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.si
   if(!moved&&!hit){
     if(cur.sel){cur.sel=null}
     else if(cur.mode==='arrows'){snap();cur.arrows.push(p);cur.sel={k:'arrows',i:cur.arrows.length-1}}
+    else if(cur.mode==='fl'){const i=cur.arrows.findIndex(q=>q[3]==null);if(i>=0){snap();const n=cur.arrows[i].slice();while(n.length<3)n.push(null);n[3]=p[0];n[4]=p[1];if(cur.arrows[i].guess)n.guess=1;cur.arrows[i]=n}}
     else if(cur.mode==='ref'){if(cur.refCorners.length<4){snap();cur.refCorners.push(p);if(cur.refCorners.length===4&&cur.corners.length<4)setMode('corners')}}
     else if(cur.mode==='corners'){if(cur.corners.length<4){snap();cur.corners.push(p);if(cur.corners.length===4&&!cur.measure){setMode(cur.aim?'arrows':'aim');if(!cur.arrows.length){$('#hint').textContent='Looking for arrows…';setTimeout(()=>autoDetect(false,true),30)}}else if(cur.corners.length===4&&cur.refCorners.length<4)setMode('ref')}}
     else if(cur.mode==='aim'){snap();let sn=null,sd=1e9;for(const c of cur.cands){const dd=Math.hypot(c.x-p[0],c.y-p[1]);if(dd<Math.max(c.r*1.3,hitR())&&dd<sd){sd=dd;sn=[c.x,c.y]}}cur.aim=sn||p;setMode('arrows')}}
@@ -747,7 +749,7 @@ function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.si
 vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)pinchLock=false;if(drag)endDrag()});
 function nudge(dx,dy){const h=cur.sel;if(!h||!getM(h))return;snap();const s=SC(),q=getM(h);setM(h,[q[0]+dx/s,q[1]+dy/s]);update()}
 document.querySelectorAll('#selbar [data-n]').forEach(b=>b.onclick=()=>{const[dx,dy]=b.dataset.n.split(',').map(Number);nudge(dx,dy)});
-function delMark(){const h=cur.sel;if(!h||!getM(h))return;snap();if(h.k==='aim')cur.aim=null;else cur[h.k].splice(h.i,1);cur.sel=null;selUI();update()}
+function delMark(){const h=cur.sel;if(!h||!getM(h))return;snap();if(h.k==='aim')cur.aim=null;else if(h.k==='fl'){const n=cur.arrows[h.i].slice(0,3);cur.arrows[h.i]=n}else cur[h.k].splice(h.i,1);cur.sel=null;selUI();update()}
 $('#delm').onclick=delMark;
 addEventListener('keydown',e=>{if(!cur.sel||$('#v-shoot').hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;
   const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();nudge(...m)}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();delMark()}});
@@ -769,6 +771,9 @@ function paint(){if(!cur.work)return;const d=devicePixelRatio||1,s=SC(),u=1/s;cx
     cur.refCorners.forEach((q,i)=>{cx.fillStyle='#fff';cx.strokeStyle=isSel('refCorners',i)?'#ffc62e':'#000';cx.lineWidth=(isSel('refCorners',i)?3:1.5)*u;cx.beginPath();cx.arc(q[0],q[1],5*u,0,7);cx.fill();cx.stroke()})}
   if(cur.mode==='aim')for(const c of cur.cands){cx.strokeStyle='#fff';cx.lineWidth=2*u;cx.beginPath();cx.arc(c.x,c.y,Math.max(c.r,10*u),0,7);cx.stroke()}
   if(cur.aim){const[a,b]=cur.aim;for(const[col,lw]of[['#000',4.5],[isSel('aim',0)?'#fff':'#ffc62e',2.2]]){cx.strokeStyle=col;cx.lineWidth=lw*u;cx.beginPath();cx.arc(a,b,8*u,0,7);cx.moveTo(a-15*u,b);cx.lineTo(a-3*u,b);cx.moveTo(a+3*u,b);cx.lineTo(a+15*u,b);cx.moveTo(a,b-15*u);cx.lineTo(a,b-3*u);cx.moveTo(a,b+3*u);cx.lineTo(a,b+15*u);cx.stroke()}}
+  if(cur.mode==='fl'||$('#f-train').checked)cur.arrows.forEach((q,i)=>{if(q[3]==null)return;const f=[q[3],q[4]],on=isSel('fl',i);
+    cx.setLineDash([5*u,4*u]);cx.strokeStyle='#000';cx.lineWidth=3.5*u;cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(f[0],f[1]);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=1.6*u;cx.beginPath();cx.moveTo(q[0],q[1]);cx.lineTo(f[0],f[1]);cx.stroke();cx.setLineDash([]);
+    const r=(on?9:7)*u;cx.beginPath();cx.moveTo(f[0],f[1]-r);cx.lineTo(f[0]+r,f[1]);cx.lineTo(f[0],f[1]+r);cx.lineTo(f[0]-r,f[1]);cx.closePath();cx.fillStyle=on?'#ffc62e':'#ff8a1e';cx.fill();cx.strokeStyle='#000';cx.lineWidth=2*u;cx.stroke()});
   cur.arrows.forEach((q,i)=>{const on=isSel('arrows',i);if(on){cx.strokeStyle='#ffc62e';cx.lineWidth=3*u;cx.beginPath();cx.arc(q[0],q[1],15*u,0,7);cx.stroke()}
     if(q.guess){/* no shaft found: this mark sits on the fletching, so it is drawn dashed and hollow to say "move me to the hole" */
       cx.setLineDash([4*u,3*u]);cx.strokeStyle='#000';cx.lineWidth=4*u;cx.beginPath();cx.arc(q[0],q[1],9*u,0,7);cx.stroke();cx.strokeStyle='#ffc62e';cx.lineWidth=2.2*u;cx.beginPath();cx.arc(q[0],q[1],9*u,0,7);cx.stroke();cx.setLineDash([])}else{
@@ -784,7 +789,7 @@ function warp(){const[RW,RH]=rcSize(),w=faceW(),img=rx.createImageData(RW,RH),sr
   const c=document.createElement('canvas');c.width=RW;c.height=RH;c.getContext('2d').putImageData(img,0,0);cur.warp=c}
 function shotsRel(){if(!cur.work&&cur.editRec)return{aim:cur.editRec.aim||[0,0],pts:cur.editRec.shots||[]};if(!cur.Hi||!cur.aim)return null;const[ax,ay]=ap(cur.Hi,...cur.aim);return{aim:[ax,ay],pts:cur.arrows.map(q=>{const[x,y]=ap(cur.Hi,...q);return[x-ax,-(y-ay)]})}}
 let lastKey='';
-function update(){shotUI();ydSync();$('#cN').textContent=cur.corners.length+'/4';$('#rN').textContent=cur.refCorners.length+'/4';measUI();$('#aN').textContent=cur.arrows.length;hint();draw();solve();
+function update(){shotUI();ydSync();$('#cN').textContent=cur.corners.length+'/4';$('#rN').textContent=cur.refCorners.length+'/4';measUI();$('#aN').textContent=cur.arrows.length;$('#fN').textContent=cur.arrows.filter(q=>q[3]!=null).length;hint();draw();solve();
   const key=JSON.stringify([cur.corners,faceW(),faceH()]);if(cur.Hf&&key!==lastKey){warp();lastKey=key}if(!cur.Hf)cur.warp=null;drawRect();live()}
 function drawRect(){const[RW,RH]=rcSize(),R=Math.min(RW,RH),w=faceW(),k=RW/w;rx.clearRect(0,0,RW,RH);
   if(!cur.work&&cur.editRec){if(cur.legacyImg&&cur.legacyImg.complete)rx.drawImage(cur.legacyImg,0,0,RW,RH);return}
@@ -884,7 +889,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
     shotCount:SHOT||null,train:$('#f-train').checked||undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
     thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
-    marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
+    marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),fletch:cur.arrows.some(q=>q[3]!=null)?cur.arrows.map(q=>q[3]!=null?RP([q[3],q[4]]):null):null,auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
   {const nm=id=>{if(!id)return 'No arrow build';const a=S.arrows.find(x=>x.id===id);return a?a.name:'Deleted arrow build'};
    const mix=cur.work?(MIX?cur.arrows.map(abOf):null):(E&&E.mix&&MIX?E.mix:null);
    if(mix&&new Set(mix).size>1){doc.mix=mix;doc.arrowName='Mixed: '+[...new Set(mix)].map(nm).join(', ')}
@@ -1027,7 +1032,7 @@ async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;cl
   let ph=null;if(idb&&g.hasPhoto)try{ph=await tx('photos','readonly',st=>st.get(id))}catch{}
   if(cur.editId!==id)return;
   if(ph){try{const img=await decode(ph),iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};const c=toCanvas(img,0,0,iw,ih,3000);cur.off={x:0,y:0,k:c.width/iw};cur.srcFace=0;setWork(c);cur.photoDirty=false;
-      const mk=g.marks;if(mk){const k=cur.W/(mk.W||cur.W),S2=p=>[p[0]*k,p[1]*k];cur.corners=(mk.corners||[]).map(S2);cur.aim=mk.aim?S2(mk.aim):null;cur.arrows=(mk.arrows||[]).map(S2);if(g.mix&&g.mix.length===cur.arrows.length)cur.arrows=cur.arrows.map((q,i)=>[q[0],q[1],g.mix[i]])}
+      const mk=g.marks;if(mk){const k=cur.W/(mk.W||cur.W),S2=p=>[p[0]*k,p[1]*k];cur.corners=(mk.corners||[]).map(S2);cur.aim=mk.aim?S2(mk.aim):null;cur.arrows=(mk.arrows||[]).map(S2);if(g.mix&&g.mix.length===cur.arrows.length)cur.arrows=cur.arrows.map((q,i)=>[q[0],q[1],g.mix[i]]);if(mk.fletch&&mk.fletch.length===cur.arrows.length)cur.arrows=cur.arrows.map((q,i)=>{const f=mk.fletch[i];if(!f)return q;const n=q.slice();while(n.length<3)n.push(null);n[3]=f[0]*k;n[4]=f[1]*k;return n})}
       setMode('arrows');update();if(cur.corners.length===4)zoomTo(cur.corners,6);$('#hint').textContent='Adjust the marks or details, then tap Save changes.';return}catch{}}
   if(typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')){const im=new Image();im.onload=()=>drawRect();im.src=g.thumb;cur.legacyImg=im}
   $('#hint').textContent='This group’s photo wasn’t stored (saved with an older version or restored from a backup). You can edit its details, or add a new photo of the same target to re-mark it.';update()}
@@ -1235,7 +1240,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-26',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-27',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
