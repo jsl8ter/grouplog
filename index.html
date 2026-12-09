@@ -168,7 +168,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
           <button data-m="corners" aria-pressed="true">Corners <span id="cN">0/4</span></button>
           <button data-m="aim" aria-pressed="false">Aim point</button>
           <button data-m="arrows" aria-pressed="false">Arrows <span id="aN">0</span></button>
-          <button data-m="fl" aria-pressed="false" id="flBtn" hidden>Fletch <span id="fN">0</span></button>
+          <button data-m="fl" aria-pressed="false" id="flBtn" hidden>Nock <span id="fN">0</span></button>
           <button data-m="ref" aria-pressed="false" hidden>Reference <span id="rN">0/4</span></button>
         </div>
         <div class="row abrow" id="abRow" style="margin-top:8px" hidden></div>
@@ -607,7 +607,7 @@ $('#crop').onclick=()=>{if(!cur.work||!cur.src)return;let[x0,y0]=toImg(0,0),[x1,
   cur.off={x:sx,y:sy,k:nk};cur.photoDirty=true;setWork(c,true);cur.hist=[];update()};
 function setMode(m){const ch=cur.mode!==m;cur.mode=m;if(ch)cur.sel=null;draw();selUI();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hint()}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='ref'?`Tap the 4 corners of the ${cur.measure?cur.measure.ref.name:'reference'} (${cur.refCorners.length}/4).`:cur.mode==='corners'?`Tap the 4 corners of the ${cur.measure?'target ':''}face${cur.measure?'':' you shot'} (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':cur.mode==='fl'?(()=>{const i=cur.arrows.findIndex(q=>q[3]==null);return !cur.arrows.length?'Mark the arrows first, then come back to tap each fletching.':i<0?'Every arrow has its fletching marked. Drag any to adjust.':`Tap the fletching of arrow ${i+1}, where the vanes meet the shaft. This shows which way each shaft runs, for training the arrow finder.`})():`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
+function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='ref'?`Tap the 4 corners of the ${cur.measure?cur.measure.ref.name:'reference'} (${cur.refCorners.length}/4).`:cur.mode==='corners'?`Tap the 4 corners of the ${cur.measure?'target ':''}face${cur.measure?'':' you shot'} (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':cur.mode==='fl'?(()=>{const i=cur.arrows.findIndex(q=>q[3]==null);return !cur.arrows.length?'Mark the arrows first, then come back to tap each nock.':i<0?'Every arrow has its nock marked. Drag any to adjust.':`Tap the nock of arrow ${i+1}, the back end of the arrow at the center of the vanes. This shows which way each shaft runs, for training the arrow finder.`})():`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
 /* view: the photo is drawn straight from the full-resolution crop at the current zoom, so it stays sharp */
 const vp=$('#vp');let Z=1,TX=0,TY=0,VW=300,VH=300;const pts=new Map();let drag=null,pinch=null,pinchLock=false,raf=0;
 function sizeView(){if(!cur.work)return;const w=vp.clientWidth||300,maxH=Math.max(260,innerHeight*0.66);VW=w;VH=Math.round(Math.min(maxH,w*cur.H/cur.W));vp.style.height=VH+'px';
@@ -723,7 +723,7 @@ function abUI(){const h=cur.sel,r=$('#abRow');if(!MIX||!h||h.k!=='arrows'||!cur.
   if(S.arrows.length<2){r.innerHTML='<span class="status">Add a second arrow build in Gear to tell setups apart.</span>';return}
   const on=abOf(cur.arrows[h.i]);r.innerHTML='<span class="status" style="flex:1 0 100%">Which setup is arrow '+(h.i+1)+'?</span>'+S.arrows.map(a=>`<button type="button" data-ab="${esc(a.id)}" aria-pressed="${a.id===on}">${abLetter(a.id)} · ${esc(a.name)}</button>`).join('');
   r.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const q=cur.arrows[h.i];if(!q)return;snap();const nq=q.slice();nq[2]=b.dataset.ab;if(q.guess)nq.guess=1;cur.arrows[h.i]=nq;abUI();draw()})}
-function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;abUI();if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):h.k==='refCorners'?'Reference corner '+(h.i+1):h.k==='fl'?'Fletching of arrow '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
+function selUI(){const h=cur.sel,ok=!!(h&&getM(h));if(!ok)cur.sel=null;$('#selbar').hidden=!ok;abUI();if(ok)$('#selL').textContent=(h.k==='aim'?'Aim point':h.k==='corners'?'Corner '+(h.i+1):h.k==='refCorners'?'Reference corner '+(h.i+1):h.k==='fl'?'Nock of arrow '+(h.i+1):'Arrow '+(h.i+1))+' selected: drag it, nudge it, or delete it.'}
 $('#desel').onclick=()=>{cur.sel=null;selUI();draw()};
 function endDrag(){if(drag&&drag.snapped){const h=cur.hist.pop();if(h)[cur.corners,cur.aim,cur.arrows,cur.refCorners=[]]=JSON.parse(h)}drag=null;lp.style.display='none';update()}
 vp.addEventListener('pointerdown',e=>{if(!cur.work)return;e.preventDefault();vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,vpPt(e));
@@ -889,7 +889,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
     shotCount:SHOT||null,train:$('#f-train').checked||undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
     thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
-    marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),fletch:cur.arrows.some(q=>q[3]!=null)?cur.arrows.map(q=>q[3]!=null?RP([q[3],q[4]]):null):null,auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
+    marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),nock:cur.arrows.some(q=>q[3]!=null)?cur.arrows.map(q=>q[3]!=null?RP([q[3],q[4]]):null):null,auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
   {const nm=id=>{if(!id)return 'No arrow build';const a=S.arrows.find(x=>x.id===id);return a?a.name:'Deleted arrow build'};
    const mix=cur.work?(MIX?cur.arrows.map(abOf):null):(E&&E.mix&&MIX?E.mix:null);
    if(mix&&new Set(mix).size>1){doc.mix=mix;doc.arrowName='Mixed: '+[...new Set(mix)].map(nm).join(', ')}
@@ -1032,7 +1032,7 @@ async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;cl
   let ph=null;if(idb&&g.hasPhoto)try{ph=await tx('photos','readonly',st=>st.get(id))}catch{}
   if(cur.editId!==id)return;
   if(ph){try{const img=await decode(ph),iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};const c=toCanvas(img,0,0,iw,ih,3000);cur.off={x:0,y:0,k:c.width/iw};cur.srcFace=0;setWork(c);cur.photoDirty=false;
-      const mk=g.marks;if(mk){const k=cur.W/(mk.W||cur.W),S2=p=>[p[0]*k,p[1]*k];cur.corners=(mk.corners||[]).map(S2);cur.aim=mk.aim?S2(mk.aim):null;cur.arrows=(mk.arrows||[]).map(S2);if(g.mix&&g.mix.length===cur.arrows.length)cur.arrows=cur.arrows.map((q,i)=>[q[0],q[1],g.mix[i]]);if(mk.fletch&&mk.fletch.length===cur.arrows.length)cur.arrows=cur.arrows.map((q,i)=>{const f=mk.fletch[i];if(!f)return q;const n=q.slice();while(n.length<3)n.push(null);n[3]=f[0]*k;n[4]=f[1]*k;return n})}
+      const mk=g.marks;if(mk){const k=cur.W/(mk.W||cur.W),S2=p=>[p[0]*k,p[1]*k];cur.corners=(mk.corners||[]).map(S2);cur.aim=mk.aim?S2(mk.aim):null;cur.arrows=(mk.arrows||[]).map(S2);if(g.mix&&g.mix.length===cur.arrows.length)cur.arrows=cur.arrows.map((q,i)=>[q[0],q[1],g.mix[i]]);const nk=mk.nock||mk.fletch;if(nk&&nk.length===cur.arrows.length)cur.arrows=cur.arrows.map((q,i)=>{const f=nk[i];if(!f)return q;const n=q.slice();while(n.length<3)n.push(null);n[3]=f[0]*k;n[4]=f[1]*k;return n})}
       setMode('arrows');update();if(cur.corners.length===4)zoomTo(cur.corners,6);$('#hint').textContent='Adjust the marks or details, then tap Save changes.';return}catch{}}
   if(typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')){const im=new Image();im.onload=()=>drawRect();im.src=g.thumb;cur.legacyImg=im}
   $('#hint').textContent='This group’s photo wasn’t stored (saved with an older version or restored from a backup). You can edit its details, or add a new photo of the same target to re-mark it.';update()}
@@ -1240,7 +1240,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-27',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-28',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
