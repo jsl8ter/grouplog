@@ -24,7 +24,8 @@ header{background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-
 #status[hidden]{display:none}.qseg{margin:10px 0}.actrow{display:flex;gap:8px;margin:10px 0 2px}.actrow>*{flex:1 1 0;min-width:0;padding-inline:6px;justify-content:center;text-align:center;white-space:nowrap}#saveMsg:empty{display:none}.sheet .setup{margin-bottom:6px}.sheetgrid{margin-top:4px}.abrow button[aria-pressed=true]{background:var(--ink,#fff);color:var(--bg,#000)}
 header h1{font-size:34px;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ver{font:600 13px/1 Barlow,system-ui,sans-serif;background:#0003;color:#fff;border:0;border-radius:99px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;min-height:0}.ver i{width:10px;height:10px;border-radius:50%;background:#bbb;box-shadow:0 0 0 2px #fff6}.ver.ok i{background:#3cc85a}.ver.old i{background:#ffc62e}.ver.old{background:#000a}header p{margin:2px 0 10px;opacity:.9;font-size:15px}
 nav{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
+@media(max-width:430px){nav{gap:2px}nav a{font-size:15px}}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px clamp(6px,2vw,16px);font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 main{max-width:1240px;margin:0 auto;padding:16px max(4vw,12px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(4vw,12px,env(safe-area-inset-left))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
@@ -147,7 +148,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 <header>
   <h1>ShotGroup <button type="button" id="ver" class="ver" aria-live="polite"><i></i><span>checking…</span></button></h1>
   <p>Photograph a group, mark the arrows, track accuracy by bow, arrow build, distance and weather.</p>
-  <nav><a href="#shoot">New group</a><a href="#log">Log</a><a href="#stats">Stats</a><a href="#gear">Gear</a></nav>
+  <nav><a href="#shoot">New group</a><a href="#log">Log</a><a href="#stats">Stats</a><a href="#gear">Gear</a><a href="#feedback">Feedback</a></nav>
 </header>
 <main>
 <p class="status" id="status">Loading saved groups…</p>
@@ -309,6 +310,23 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
       <div id="bList" style="margin-top:14px"></div></div>
   </div>
 </section>
+<section id="v-feedback" hidden>
+  <div class="two">
+    <div class="card"><h2>Feedback</h2>
+      <p class="status">Jot notes as you use the app: what confused you, what broke, what you'd want. They stay on this phone until you send them. When you're ready, tap Send feedback and text the file to whoever shared ShotGroup with you.</p>
+      <label>Your name<input id="fbName" autocomplete="name" placeholder="So they know who it's from"></label>
+      <label style="margin-top:10px">New note<textarea id="fbText" rows="4" placeholder="What happened, or what you'd change…"></textarea></label>
+      <div class="row" style="margin-top:10px"><span class="btn pick">Add screenshot<input id="fbPic" type="file" accept="image/*" aria-label="Add screenshot"></span><button type="button" id="fbPicX" hidden>Remove screenshot</button><button class="pri" id="fbAdd" type="button">Save note</button></div>
+      <p class="status" id="fbPicL"></p>
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 id="fbH">Notes</h2><button class="pri" id="fbSend" type="button">Send feedback</button></div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="fbTrain"> Include my training photos (bigger file)</label>
+      <p class="status" id="fbMsg"></p>
+      <div id="fbList"></div>
+      <button type="button" id="fbClear" hidden style="margin-top:10px">Clear sent notes</button>
+    </div>
+  </div>
+</section>
 </main>
 <script>
 {
@@ -358,11 +376,12 @@ async function share(name,text,type){const f=new File([text],name,{type});
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return true}
 
 /* photos + corrected marks (and what auto-detect first picked), for tuning the arrow finder */
-$('#train').onclick=async()=>{const m=$('#csvMsg'),gs=S.groups.filter(g=>g.hasPhoto&&g.marks&&g.marks.arrows&&g.marks.arrows.length);if(!idb||!gs.length){m.textContent='No saved groups with photos yet.';return}
-  m.textContent='Packing '+gs.length+' photo'+(gs.length===1?'':'s')+'…';const items=[];
-  for(const g of gs){let ph=null;try{ph=await tx('photos','readonly',st=>st.get(g.id))}catch{}if(!ph)continue;
+async function trainItems(gs){const items=[];  for(const g of gs){let ph=null;try{ph=await tx('photos','readonly',st=>st.get(g.id))}catch{}if(!ph)continue;
     const url=typeof ph==='string'?ph:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(ph)});if(!url)continue;
     items.push({id:g.id,ts:g.ts,target:g.target,faceW:g.faceW,faceH:g.faceH,dist:g.dist,shotCount:g.shotCount||null,arrow:g.arrowName||'',marks:g.marks,photo:url})}
+  return items}
+$('#train').onclick=async()=>{const m=$('#csvMsg'),gs=S.groups.filter(g=>g.hasPhoto&&g.marks&&g.marks.arrows&&g.marks.arrows.length);if(!idb||!gs.length){m.textContent='No saved groups with photos yet.';return}
+  m.textContent='Packing '+gs.length+' photo'+(gs.length===1?'':'s')+'…';const items=await trainItems(gs);
   const ok=await share('grouplog-training-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'grouplog-train',v:1,items}),'application/json');
   m.textContent=ok?'Exported '+items.length+' photo'+(items.length===1?'':'s')+' with your marks. Send the file to Claude to tune auto-detect.':''};
 
@@ -1233,14 +1252,37 @@ function renderAll(){fillTargets();targetList();$('#status').textContent=storeNo
   mixUI();const v=curView();if(v==='log')renderLog();else if(v==='stats')renderStats()}
 for(const k of ['f-dist','f-face','f-pos','f-facing'])if(lastVals[k]!=null&&lastVals[k]!=='')$('#'+k).value=lastVals[k];
 const bakRecent=()=>{try{return Date.now()-(+localStorage.getItem('grouplog-bak')||0)<30*864e5}catch{return false}};
-const views=['shoot','log','stats','gear'],curView=()=>{const h=location.hash.slice(1);return views.includes(h)?h:'shoot'};
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'shoot';views.forEach(x=>$('#v-'+x).hidden=x!==v);
+/* feedback notes: kept on the phone (IndexedDB, or localStorage without screenshots), sent as one file through the share sheet */
+let FB=[],fbPic=null;const VN={shoot:'New group',log:'Log',stats:'Stats',gear:'Gear'};
+let fbP=null;const fbReady=()=>fbP||(fbP=(async()=>{for(let i=0;i<40&&!idb;i++)await new Promise(r=>setTimeout(r,100));await fbLoad()})());
+async function fbLoad(){try{if(idb){FB=(await tx('kv','readonly',st=>st.get('feedback')))||[];return}}catch{}try{FB=JSON.parse(localStorage.getItem('grouplog-feedback')||'[]')}catch{FB=[]}}
+async function fbSave(){try{if(idb){await tx('kv','readwrite',st=>st.put(FB,'feedback'));return}}catch{}try{localStorage.setItem('grouplog-feedback',JSON.stringify(FB.map(n=>Object.assign({},n,{photo:null}))))}catch{$('#fbMsg').textContent='Couldn’t save notes on this device.'}}
+function fbRender(){const open=FB.filter(n=>!n.sent).length,sent=FB.length-open;$('#fbH').textContent=FB.length?'Notes ('+open+' unsent)':'Notes';$('#fbClear').hidden=!sent;$('#fbSend').disabled=!open;
+  $('#fbList').innerHTML=FB.length?FB.slice().reverse().map(n=>`<div style="border-top:1px solid var(--line);padding:10px 0"><div class="status">${esc(new Date(n.ts).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}))} · from ${esc(n.where||'')}${n.sent?' · sent':''}</div><div style="white-space:pre-wrap;margin:4px 0">${esc(n.text||'')}</div>${n.photo?`<img src="${n.photo}" alt="Screenshot" style="max-width:120px;border-radius:8px;display:block;margin:4px 0">`:''}<div class="row"><button type="button" data-fe="${esc(n.id)}">Edit</button><button type="button" data-fd="${esc(n.id)}">Delete</button></div></div>`).join(''):'<p class="status">No notes yet.</p>';
+  $('#fbList').querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{FB=FB.filter(n=>n.id!==b.dataset.fd);await fbSave();fbRender()});
+  $('#fbList').querySelectorAll('[data-fe]').forEach(b=>b.onclick=async()=>{const n=FB.find(x=>x.id===b.dataset.fe);if(!n)return;$('#fbText').value=n.text;fbPic=n.photo||null;fbPicUI();FB=FB.filter(x=>x!==n);await fbSave();fbRender();$('#fbText').focus()})}
+function fbPicUI(){$('#fbPicL').textContent=fbPic?'Screenshot attached.':'';$('#fbPicX').hidden=!fbPic}
+$('#fbPic').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);fbPic=c.toDataURL('image/jpeg',0.8)}catch{$('#fbPicL').textContent='Couldn’t read that image.';return}fbPicUI()};
+$('#fbPicX').onclick=()=>{fbPic=null;fbPicUI()};
+$('#fbAdd').onclick=async()=>{const t=$('#fbText').value.trim();if(!t&&!fbPic){$('#fbText').focus();return}await fbReady();FB.push({id:'f'+Date.now().toString(36),ts:Date.now(),text:t,where:VN[lastView]||'',photo:fbPic});$('#fbText').value='';fbPic=null;fbPicUI();await fbSave();fbRender();$('#fbMsg').textContent='Note saved.'};
+try{$('#fbName').value=localStorage.getItem('grouplog-fbname')||''}catch{}
+$('#fbName').addEventListener('change',()=>{try{localStorage.setItem('grouplog-fbname',$('#fbName').value.trim())}catch{}});
+$('#fbSend').onclick=async()=>{await fbReady();const notes=FB.filter(n=>!n.sent),m=$('#fbMsg');if(!notes.length)return;const who=$('#fbName').value.trim();
+  if(!who){m.textContent='Add your name first, so they know who it’s from.';$('#fbName').focus();return}
+  try{localStorage.setItem('grouplog-fbname',who)}catch{}
+  m.textContent='Packing…';let train=null;if($('#fbTrain').checked){const gs=S.groups.filter(g=>g.hasPhoto&&g.marks&&g.marks.arrows&&g.marks.arrows.length);train=idb&&gs.length?await trainItems(gs):[]}
+  const body={app:'shotgroup-feedback',v:1,version:APP_V,from:who,sent:new Date().toISOString(),device:navigator.userAgent,screen:innerWidth+'x'+innerHeight,notes:notes.map(n=>({ts:n.ts,where:n.where,text:n.text,photo:n.photo||null})),training:train};
+  const ok=await share('shotgroup-feedback-'+(who.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'user')+'-'+toLocal(new Date()).slice(0,10)+'.json',JSON.stringify(body),'application/json');
+  if(!ok){m.textContent='Not sent.';return}const now=Date.now();notes.forEach(n=>n.sent=now);await fbSave();fbRender();m.textContent='Sent '+notes.length+' note'+(notes.length===1?'':'s')+(train?' and '+train.length+' training photo'+(train.length===1?'':'s'):'')+'. Thanks!'};
+$('#fbClear').onclick=async()=>{FB=FB.filter(n=>!n.sent);await fbSave();fbRender()};
+let lastView='shoot';const views=['shoot','log','stats','gear','feedback'],curView=()=>{const h=location.hash.slice(1);return views.includes(h)?h:'shoot'};
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'shoot';if(v!=='feedback')lastView=v;else fbReady().then(fbRender);views.forEach(x=>$('#v-'+x).hidden=x!==v);
   document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='stats')renderStats();else if(v==='log')renderLog()}
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-28',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-29',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
