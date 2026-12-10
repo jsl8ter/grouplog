@@ -93,6 +93,7 @@ select{text-overflow:ellipsis}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:50;pointer-events:none}
 .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
 .found{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.found h4{margin:0 0 6px;font:700 17px 'Barlow Condensed',Barlow,sans-serif}.found p{margin:6px 0}
+.tkind{margin:6px 0 0 30px;display:grid;gap:2px}.tkind .chk{min-height:40px}.tkind input{flex:none}
 .ttag{display:inline-block;font:600 12px Barlow,sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;padding:1px 7px;vertical-align:2px}#markTitle .ttag{font-size:13px;vertical-align:4px}.setup{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:10px}.setup label{margin:0}#f-face-l[hidden]{display:none}.setup:has(#f-face-l[hidden]){grid-template-columns:1fr}
 .yd{margin:0 0 14px}.ydh{display:flex;align-items:baseline;gap:6px;font-weight:600;color:var(--mut)}.ydh b{font-size:30px;color:var(--ink);min-width:2ch;text-align:right}
 .ydbox{position:relative;margin-top:4px;background:var(--bg);border-radius:12px;overflow:hidden}
@@ -216,7 +217,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
         <div class="row" style="margin-top:10px"><button id="wxGo" type="button">Refresh weather</button><button id="locChange" type="button" hidden>Change location</button></div>
         <p class="note">Hourly values for your area from <a href="https://open-meteo.com/">Open-Meteo</a>. Wind is measured in the open at 10 m, so it often reads higher than what you feel at the target. Overwrite any field if you have a meter.</p>
         </details>
-        <label class="chk trainchk" style="margin-top:12px"><input type="checkbox" id="f-train"> Training photo only, leave out of stats</label>
+        <label class="chk trainchk" style="margin-top:12px"><input type="checkbox" id="f-train"> Training photo</label>
+        <div id="tKind" class="tkind" hidden><label class="chk"><input type="radio" name="tkind" value="shot" checked> Shot: also counts in stats</label><label class="chk"><input type="radio" name="tkind" value="staged"> Staged (arrows pushed in by hand): left out of stats</label></div>
         <label style="margin-top:12px">Notes<textarea id="f-notes" rows="2" placeholder="Form, release, sight changes…"></textarea></label>
       </div>
     </div>
@@ -445,7 +447,7 @@ async function share(name,text,type){const f=new File([text],name,{type});
 /* photos + corrected marks (and what auto-detect first picked), for tuning the arrow finder */
 async function trainItems(gs){const items=[];  for(const g of gs){let ph=null;try{ph=await tx('photos','readonly',st=>st.get(g.id))}catch{}if(!ph)continue;
     const url=typeof ph==='string'?ph:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(ph)});if(!url)continue;
-    items.push({id:g.id,ts:g.ts,target:g.target,faceW:g.faceW,faceH:g.faceH,dist:g.dist,shotCount:g.shotCount||null,arrow:g.arrowName||'',marks:g.marks,photo:url})}
+    items.push({id:g.id,ts:g.ts,target:g.target,faceW:g.faceW,faceH:g.faceH,dist:g.dist,shotCount:g.shotCount||null,arrow:g.arrowName||'',train:g.train==='shot'?'shot':g.train?'staged':null,marks:g.marks,photo:url})}
   return items}
 $('#train').onclick=async()=>{const m=$('#csvMsg'),gs=S.groups.filter(g=>g.hasPhoto&&g.marks&&g.marks.arrows&&g.marks.arrows.length);if(!idb||!gs.length){m.textContent='No saved groups with photos yet.';return}
   m.textContent='Packing '+gs.length+' photo'+(gs.length===1?'':'s')+'…';const items=await trainItems(gs);
@@ -766,9 +768,12 @@ $('#compassBtn').onclick=async()=>{const m=$('#compassMsg');try{if(window.Device
   let sx=0,sy=0;for(const h of hs){sx+=Math.sin(h*Math.PI/180);sy+=Math.cos(h*Math.PI/180)}const deg=(Math.atan2(sx,sy)*180/Math.PI+360)%360,pt=PTS[Math.round(deg/45)%8*2];
   $('#f-facing').value=pt;$('#f-facing').dispatchEvent(new Event('input'));m.textContent='Compass: '+Math.round(deg)+'° ('+pt+').'};
 
-/* training mode stays on between groups until turned off */
-function trainUI(){const on=$('#f-train').checked;$('#flBtn').hidden=!on;if(!on&&cur.mode==='fl')setMode('arrows');$('#markTitle').innerHTML=(cur.editId?'Edit group':'Mark the group')+(on?' <span class="ttag">Training</span>':'')}
-try{$('#f-train').checked=!cur.editId&&localStorage.getItem('grouplog-train')==='1'}catch{}trainUI();
+/* training mode stays on between groups until turned off. train: 'shot' = training + stats; true = staged, training only */
+const tKindV=()=>(document.querySelector('input[name=tkind]:checked')||{}).value||'shot';const setTKind=v=>{const r=document.querySelector(`input[name=tkind][value=${v}]`);if(r)r.checked=true};
+const tLabel=t=>t==='shot'?'Training · shot':t?'Training · staged':'';
+function trainUI(){const on=$('#f-train').checked;$('#tKind').hidden=!on;$('#flBtn').hidden=!on;if(!on&&cur.mode==='fl')setMode('arrows');$('#markTitle').innerHTML=(cur.editId?'Edit group':'Mark the group')+(on?` <span class="ttag">${tLabel(tKindV()==='shot'?'shot':true)}</span>`:'')}
+try{$('#f-train').checked=!cur.editId&&localStorage.getItem('grouplog-train')==='1';setTKind(localStorage.getItem('grouplog-tkind')||'shot')}catch{}trainUI();
+document.querySelectorAll('input[name=tkind]').forEach(r=>r.addEventListener('change',()=>{if(!cur.editId)try{localStorage.setItem('grouplog-tkind',tKindV())}catch{}trainUI()}));
 $('#f-train').addEventListener('change',()=>{if(!cur.editId)try{localStorage.setItem('grouplog-train',$('#f-train').checked?'1':'0')}catch{}trainUI()});
 
 /* arrow count sheet: opens after each photo, before the arrow finder runs */
@@ -973,7 +978,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
   const doc={ts,dist:num('#f-dist'),tgtId:t.id,target:t.name,faceW:t.w,faceH:t.h||t.w,face:t.pips?+$('#f-face').value:null,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
     pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
-    shotCount:SHOT||null,train:$('#f-train').checked||undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
+    shotCount:SHOT||null,train:$('#f-train').checked?(tKindV()==='shot'?'shot':true):undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
     thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
     marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),nock:cur.arrows.some(q=>q[3]!=null)?cur.arrows.map(q=>q[3]!=null?RP([q[3],q[4]]):null):null,auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
   {const nm=id=>{if(!id)return 'No arrow build';const a=S.arrows.find(x=>x.id===id);return a?a.name:'Deleted arrow build'};
@@ -1510,7 +1515,7 @@ async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;cl
   tempT=S.targets.some(t=>t.id===tg)?null:Object.assign(catT(tg)||{id:tg,name:g.target||'Old target',red:false,pips:false},{w:g.faceW||16,h:g.faceH||g.faceW||16});fillTargets(tg);$('#f-face-l').hidden=!curT().pips;
   setSel('#f-face',g.face);
   for(const[k,idk,nk]of[['#f-bow','bowId','bowName'],['#f-arrow','arrowId','arrowName']]){const el=$(k);if(g[idk]&&![...el.options].some(o=>o.value===g[idk])){const o=document.createElement('option');o.value=g[idk];o.text=(g[nk]||'Deleted item')+' (deleted)';el.appendChild(o)}el.value=g[idk]||''}
-  setSel('#f-pos',g.pos);setMix(!!g.mix,true);$('#f-train').checked=!!g.train;trainUI();SHOT=g.shotCount||(g.shots||[]).length||SHOT;setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
+  setSel('#f-pos',g.pos);setMix(!!g.mix,true);$('#f-train').checked=!!g.train;setTKind(g.train==='shot'?'shot':'staged');trainUI();SHOT=g.shotCount||(g.shots||[]).length||SHOT;setV('#f-temp',g.temp);setV('#f-wind',g.wind);setV('#f-gust',g.gust);$('#f-wcomp').value=g.wcomp||'';$('#f-facing').value=g.facing||'';setSel('#f-wdir',windLabel(g.wdir));
   setV('#f-hum',g.hum);setV('#f-pres',g.pres);setSel('#f-sky',g.sky);$('#f-notes').value=g.notes||'';WX.auto=false;WX.fetched=false;WX.src=g.wxSrc||'';wxMsg('Weather as saved with this group. Tap Refresh weather to pull it again for this time.');wxSum();
   location.hash='#shoot';scrollTo(0,0);
   let ph=null;if(idb&&g.hasPhoto)try{ph=await tx('photos','readonly',st=>st.get(id))}catch{}
@@ -1520,7 +1525,7 @@ async function editGroup(id){const g=S.groups.find(x=>x.id===id);if(!g)return;cl
       setMode('arrows');update();if(cur.corners.length===4)zoomTo(cur.corners,6);$('#hint').textContent='Adjust the marks or details, then tap Save changes.';return}catch{}}
   if(typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')){const im=new Image();im.onload=()=>drawRect();im.src=g.thumb;cur.legacyImg=im}
   $('#hint').textContent='This group’s photo wasn’t stored (saved with an older version or restored from a backup). You can edit its details, or add a new photo of the same target to re-mark it.';update()}
-function exitEdit(){cur.editId=null;cur.editRec=null;tempT=null;fillTargets();cur.legacyImg=null;$('#editBar').hidden=true;try{$('#f-train').checked=localStorage.getItem('grouplog-train')==='1'}catch{}trainUI();try{MIX=localStorage.getItem('grouplog-mix')==='1'}catch{}mixUI();$('#save').textContent='Save';clearPhoto();
+function exitEdit(){cur.editId=null;cur.editRec=null;tempT=null;fillTargets();cur.legacyImg=null;$('#editBar').hidden=true;try{$('#f-train').checked=localStorage.getItem('grouplog-train')==='1';setTKind(localStorage.getItem('grouplog-tkind')||'shot')}catch{}trainUI();try{MIX=localStorage.getItem('grouplog-mix')==='1'}catch{}mixUI();$('#save').textContent='Save';clearPhoto();
   $('#f-notes').value='';$('#f-ts').value=toLocal(new Date());tsNote(null);$('#saveMsg').textContent='';WX.auto=true;fetchWx(false);hintEmpty()}
 function hintEmpty(){$('#hint').textContent='Shoot your group, leave the arrows in, and photograph the face from where you shot or a few steps closer, zoomed in so the block fills a good part of the frame.'}
 $('#editX').onclick=()=>{exitEdit();location.hash='#log'};
@@ -1544,7 +1549,7 @@ const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'�
 /* ---------- log ---------- */
 function renderLog(){const el=$('#logList');if(!S.groups.length){el.innerHTML='<p class="status">No groups saved yet. Shoot one on the New group tab.</p>';return}
   el.innerHTML=S.groups.map(g=>{const s=gstats(g.shots||[]);const thumb=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')?`<img alt="Straightened target" loading="lazy" decoding="async" src="${esc(g.thumb)}">`:'<div></div>';
-    return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</b>${g.train?' <span class="ttag">Training</span>':''}
+    return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</b>${g.train?` <span class="ttag">${tLabel(g.train)}</span>`:''}
     <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${esc(g.dist)} yd · ${esc(g.target||'')}${g.face?' (face '+esc(g.face)+')':''} · ${esc(g.pos)}</div>
     ${s?`<div style="margin-top:4px"><span class="tag">${s.n} arrows</span><span class="tag">ES ${f1(s.es)}″</span><span class="tag">MR ${f1(s.mr)}″</span><span class="tag">POI ${esc(poi(s.cx,s.cy))}</span></div>`:''}
     <div class="meta" style="margin-top:4px">${joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[windLabel(g.wdir),''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']])}${g.notes?'<br>'+esc(g.notes):''}</div>
@@ -1574,7 +1579,7 @@ const fac=g=>SU.moa?k2m(+g.dist):1;
 const UN=()=>SU.moa?' MOA':'″';
 const fu=v=>isFinite(v)?(SU.moa?v.toFixed(2)+' MOA':f1(v)+'″'):'—';
 const poiU=(x,y)=>`${f1(Math.abs(x))}${UN()} ${x>=0?'right':'left'}, ${f1(Math.abs(y))}${UN()} ${y>=0?'high':'low'}`;
-const okG=g=>(g.shots||[]).length>0&&!g.train;
+const okG=g=>(g.shots||[]).length>0&&(!g.train||g.train==='shot');
 /* a mixed-quiver group counts as one group per arrow build in the stats */
 function SG(){return S.groups.flatMap(g=>{const m=g.mix;if(!m||!g.shots||m.length!==g.shots.length)return[g];
   return[...new Set(m)].map(id=>{const a=S.arrows.find(x=>x.id===id);return Object.assign({},g,{id:g.id+'~'+id,arrowId:id,arrowName:a?a.name:id?'Deleted arrow build':'No arrow build',shots:g.shots.filter((_,i)=>m[i]===id),shotCount:null,mix:undefined})})})}
@@ -1818,7 +1823,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-46',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-47',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
