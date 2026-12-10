@@ -117,6 +117,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .pad button:active{background:var(--ink);color:var(--bg)}
 .grid .slot{grid-column:1/-1}.slot .sl{display:flex;gap:6px;align-items:center}.slot select{flex:1 1 auto}.slot input{flex:0 0 5.2em;width:5.2em}.slot em{font-style:normal;color:var(--mut);font-size:13px;flex:0 0 auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{min-height:36px;padding:4px 10px;font-size:14px;border-radius:18px;display:inline-flex;align-items:center;gap:6px;text-transform:capitalize}.chip i{width:14px;height:14px;border-radius:50%;border:1px solid #888}.chip[aria-pressed=true]{border-color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
+.np{background:var(--bg);border:2px solid var(--yel,#ffc62e);border-radius:14px;padding:12px;margin:6px 0 12px;display:grid;gap:8px}.np[hidden]{display:none}.np .btn{justify-content:center;text-align:center}
 .abox fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0 12px}.abox legend{font-weight:700;padding:0;margin-bottom:6px;float:left;width:100%}.abox fieldset>*:not(legend){clear:both}
 .bl{display:flex;gap:8px;align-items:flex-end;margin-top:6px}.bl>select,.bl>input{flex:1 1 0;min-width:0}.bl>.mini:last-child:not(:first-child){flex:0 0 6.2em}.bl .nsel{flex:0 0 4.6em}.mini{flex:1 1 0;font-size:13px;color:var(--mut)}.mini input{margin-top:3px}.mini2{flex:0 0 auto;padding-bottom:10px}
 .radios{display:flex;gap:18px;margin:2px 0 4px}.radios label{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-weight:600;color:var(--ink)}.radios input{width:22px;height:22px;margin:0}
@@ -259,6 +260,16 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
       <div id="aList" style="margin-top:14px"></div></div>
 <div class="sheet" id="abSheet" role="dialog" aria-modal="true" aria-labelledby="abTitle" hidden><div class="sheetbox abox">
   <h3 id="abTitle" style="margin:0 0 6px">Build arrow</h3>
+  <div id="np" class="np" hidden>
+    <b id="npT">Add a part</b>
+    <label class="mini">Name (brand and model)<input id="npName" autocomplete="off" placeholder="e.g. Easton FMJ 5mm 340"></label>
+    <a id="npWeb" class="btn" href="#" target="_blank" rel="noopener">Search the web for its weight</a>
+    <div class="bl"><label class="mini"><span id="npWL">Weight (gr)</span><input id="npW" type="number" step="0.1" min="0" inputmode="decimal"></label><label class="mini npv">Length (in)<input id="npL" type="number" step="0.1" min="0" inputmode="decimal"></label><label class="mini npv">Height (in)<input id="npH" type="number" step="0.01" min="0" inputmode="decimal"></label></div>
+    <div class="bl nps"><label class="mini">Outside diameter (in, optional)<input id="npOD" type="number" step="0.001" min="0" inputmode="decimal"></label></div>
+    <div class="bl npc"><select id="npC" aria-label="Color"><option value="">Color (optional)</option></select><label class="chk mini2 npn"><input type="checkbox" id="npLit"> Lighted</label></div>
+    <p class="status" id="npMsg" style="margin:4px 0 0"></p>
+    <div class="row" style="margin-top:8px"><button class="pri" type="button" id="npSave">Save part</button><button type="button" id="npCancel">Cancel</button></div>
+  </div>
   <form id="af">
     <fieldset><legend>Arrow</legend>
       <div class="bl"><select name="shaftId" data-type="shaft" aria-label="Arrow shaft"></select></div>
@@ -965,16 +976,36 @@ const anyPart=id=>id?(S.parts.find(p=>p.id===id)||PCAT.find(p=>p.id===id)||null)
 const CT={insert:{n:'Insert',t:'insert',f:p=>true,pos:L=>L-0.5},outsert:{n:'Outsert',t:'outsert',f:p=>!/half-out/i.test(p.name),pos:L=>L+0.2},halfout:{n:'Half-out',t:'outsert',f:p=>/half-out/i.test(p.name),pos:L=>L+0.2},
   wrap:{n:'Wrap',t:'wrap',f:p=>true,pos:(L,l)=>0.4+(l||4)/2},collar:{n:'Impact collar',t:'collar',f:p=>true,pos:L=>L-0.15},other:{n:'Other weight',t:null,f:p=>false,pos:L=>L/2}};
 function partOpts(type,filt,sel,none){const a=[...S.parts.filter(p=>p.type===type&&(!filt||filt(p))),...PCAT.filter(p=>p.type===type&&(!filt||filt(p))&&!S.parts.some(q=>q.cat===p.id))];
-  return`<option value="">${none}</option>`+a.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(pLabel(p))}</option>`).join('')}
+  return`<option value="">${none}</option>`+a.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(pLabel(p))}</option>`).join('')+'<option value="__new">+ Not listed? Add it…</option>'}
 function tipFilt(){const bh=$('#af').elements.tip.value==='broadhead';return p=>bh?/broadhead/i.test(p.name):!/broadhead/i.test(p.name)}
 function fillSlots(){const f=$('#af').elements;
   f.shaftId.innerHTML=partOpts('shaft',null,f.shaftId.value,'Pick an arrow shaft (or type gpi below)');
   f.vaneId.innerHTML=partOpts('vane',null,f.vaneId.value,'Pick vanes (or type grains below)');
   f.nockId.innerHTML=partOpts('nock',null,f.nockId.value,'Pick a nock (or type grains below)');
   f.pointId.innerHTML=partOpts('point',tipFilt(),f.pointId.value,f.tip.value==='broadhead'?'Pick a broadhead (or type grains)':'Pick a field point (or type grains)')}
-let COMPS=[];
+let COMPS=[],NP=null;
+const NPW={shaft:'shaft',insert:'insert',outsert:'outsert',point:'point',vane:'vane',nock:'nock',wrap:'arrow wrap',collar:'impact collar'};
+function npLink(){const q=($('#npName').value.trim()||'')+' '+(NP&&NP.type==='shaft'?'grains per inch gpi':(NPW[NP&&NP.type]||'')+' weight grains');$('#npWeb').href='https://www.google.com/search?q='+encodeURIComponent(q.trim())}
+function openNP(type,sel,ci){const prevVal=ci!=null?(COMPS[ci]||{}).id||'':(sel.dataset.prev||'');NP={type,sel,ci,prev:prevVal};
+  $('#npT').textContent='Add '+(type==='shaft'?'an arrow shaft':type==='insert'?'an insert':type==='outsert'?'an outsert or half-out':type==='point'?($('#af').elements.tip.value==='broadhead'?'a broadhead':'a field point'):type==='vane'?'a vane':type==='nock'?'a nock':type==='wrap'?'a wrap':type==='collar'?'an impact collar':'a part');
+  $('#npName').value='';$('#npW').value='';$('#npL').value='';$('#npH').value='';$('#npOD').value='';$('#npLit').checked=false;$('#npMsg').textContent='';
+  $('#npWL').textContent=type==='shaft'?'Grains per inch (gpi)':type==='vane'?'Weight of one vane (gr)':'Weight (gr)';
+  document.querySelectorAll('#np .npv').forEach(e=>e.hidden=type!=='vane');$('#np .nps').hidden=type!=='shaft';$('#np .npc').hidden=!['vane','nock','wrap'].includes(type);$('#np .npn').hidden=type!=='nock';
+  $('#npC').innerHTML='<option value="">Color (optional)</option>'+Object.keys(CRGB).map(k=>`<option>${k}</option>`).join('');
+  npLink();$('#np').hidden=false;$('#abSheet .sheetbox').scrollTop=0;setTimeout(()=>$('#npName').focus(),50)}
+function closeNP(keep){if(NP&&!keep){NP.sel.value=NP.prev||''}NP=null;$('#np').hidden=true}
+$('#npName').addEventListener('input',npLink);
+$('#npCancel').onclick=()=>closeNP(false);
+$('#npSave').onclick=()=>{if(!NP)return;const name=$('#npName').value.trim(),w=parseFloat($('#npW').value),num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:null};
+  if(!name){$('#npMsg').textContent='Give it a name.';$('#npName').focus();return}if(!(w>0)){$('#npMsg').textContent=NP.type==='shaft'?'Enter its grains per inch.':'Enter its weight in grains.';$('#npW').focus();return}
+  const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),type:NP.type,name:NP.type==='point'&&$('#af').elements.tip.value==='broadhead'&&!/broadhead/i.test(name)?name+' broadhead':name,w,l:NP.type==='vane'?num('#npL'):null,h:NP.type==='vane'?num('#npH'):null,od:NP.type==='shaft'?num('#npOD'):null,color:$('#npC').value||'',lighted:NP.type==='nock'&&$('#npLit').checked,qty:null};
+  S.parts.push(p);const t=NP,f=$('#af').elements;closeNP(true);saveGear();
+  if(t.ci!=null){const c=COMPS[t.ci];if(c){c.id=p.id;c.gr=p.w;if(p.color&&c.t==='wrap')c.color=p.color}compUI()}
+  else{fillSlots();f[t.type+'Id'].value=p.id;f[t.type+'Gr'].value=p.w;if(p.type==='vane'&&p.color&&!chipVals('vane').length)setChips('vane',[p.color]);if(p.type==='nock'){if(p.color)setChips('nock',[p.color]);f.lighted.checked=!!p.lighted}}
+  calcArrow()};
 function compUI(){$('#compList').innerHTML=COMPS.map((c,i)=>{const d=CT[c.t]||CT.other;return`<div class="cwrap"><b>${esc(d.n)}</b><div class="crow">${d.t?`<select data-ci="${i}" data-cf="id" aria-label="${esc(d.n)}">${partOpts(d.t,d.f,c.id,'Other (type grains)')}</select>`:''}<input data-ci="${i}" data-cf="gr" type="number" step="0.1" min="0" inputmode="decimal" value="${c.gr??''}" aria-label="${esc(d.n)} grains" placeholder="gr">${c.t==='wrap'?`<select class="csel" data-ci="${i}" data-cf="color" aria-label="Wrap color"><option value="">color</option>${Object.keys(CRGB).map(k=>`<option${k===c.color?' selected':''}>${k}</option>`).join('')}</select>`:''}<button type="button" data-cx="${i}" aria-label="Remove ${esc(d.n)}">✕</button></div></div>`}).join('');
   $('#compList').querySelectorAll('[data-ci]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const c=COMPS[+el.dataset.ci];if(!c)return;const k=el.dataset.cf;
+    if(k==='id'&&el.value==='__new'){openNP((CT[c.t]||CT.other).t,el,+el.dataset.ci);return}
     if(k==='id'){c.id=el.value;const p=anyPart(el.value);if(p){c.gr=p.w;if(p.color&&c.t==='wrap')c.color=p.color;compUI()}}else if(k==='gr'){const v=parseFloat(el.value);c.gr=isFinite(v)?v:null}else c[k]=el.value;calcArrow()}));
   $('#compList').querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{COMPS.splice(+b.dataset.cx,1);compUI();calcArrow()})}
 $('#compAdd').onchange=e=>{const t=e.target.value;e.target.value='';if(!t)return;COMPS.push({t,id:'',gr:null});compUI();calcArrow()};
@@ -983,9 +1014,12 @@ function setChips(g,vals){document.querySelectorAll(`.chip[data-g=${g}]`).forEac
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const g=b.dataset.g,on=b.getAttribute('aria-pressed')!=='true';if(g==='nock')setChips('nock',[]);b.setAttribute('aria-pressed',on);calcArrow()});
 $('#af').addEventListener('change',e=>{const el=e.target,f=$('#af').elements;
   if(el.name==='tip'){f.pointId.value='';fillSlots()}
+  if(el.matches('select[data-type]')&&el.value==='__new'){openNP(el.dataset.type,el,null);return}
+  if(el.matches('select[data-type]'))el.dataset.prev=el.value;
   if(el.matches('select[data-type]')){const p=anyPart(el.value);if(p){f[el.dataset.type+'Gr'].value=p.w;
     if(p.type==='vane'&&p.color&&!chipVals('vane').length)setChips('vane',[p.color]);if(p.type==='nock'){if(p.color)setChips('nock',[p.color]);f.lighted.checked=!!p.lighted}}}calcArrow()});
 $('#af').addEventListener('input',e=>{if(!e.target.dataset.ci)calcArrow()});
+$('#af').addEventListener('focusin',e=>{if(e.target.matches('select[data-type]'))e.target.dataset.prev=e.target.value});
 /* older builds kept insert / outsert / wrap / other as fixed fields: read them as components */
 function compsOf(o){if(Array.isArray(o.comps))return o.comps;const c=[],n=k=>{const v=parseFloat(o[k]);return isFinite(v)&&v>0?v:null};
   if(n('insertGr'))c.push({t:'insert',id:o.insertId||'',gr:n('insertGr')});if(n('outsertGr')){const p=anyPart(o.outsertId);c.push({t:p&&/half-out/i.test(p.name)?'halfout':'outsert',id:o.outsertId||'',gr:n('outsertGr')})}
@@ -1011,7 +1045,7 @@ function openBuilder(x){const f=$('#af');f.reset();COMPS=[];setChips('vane',[]);
     COMPS=compsOf(x).map(c=>Object.assign({},c));f.dataset.edit=x.id;$('#abTitle').textContent='Edit arrow build'}
   else{fillSlots();$('#abTitle').textContent='Build arrow'}
   compUI();calcArrow();$('#abSheet').hidden=false;$('#abSheet .sheetbox').scrollTop=0}
-const closeBuilder=()=>{$('#abSheet').hidden=true};
+const closeBuilder=()=>{closeNP(false);$('#abSheet').hidden=true};
 $('#abNew').onclick=()=>openBuilder(null);$('#abCancel').onclick=closeBuilder;$('#abSheet').addEventListener('click',e=>{if(e.target.id==='abSheet')closeBuilder()});
 function editArrow(x){openBuilder(x)}
 $('#af').onsubmit=e=>{e.preventDefault();const f=e.target,o=formObj(),c=arrowCalc(o);o.id=f.dataset.edit||('i'+Date.now().toString(36));if(!o.name)o.name=autoName(o);
@@ -1353,7 +1387,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-30',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-31',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
