@@ -123,8 +123,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .np{background:var(--bg);border:2px solid var(--yel,#ffc62e);border-radius:14px;padding:12px;margin:6px 0 12px;display:grid;gap:8px}.np[hidden]{display:none}.np .btn{justify-content:center;text-align:center}
 .abox fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:10px 0 12px}.abox legend{font-weight:700;padding:0;margin-bottom:6px;float:left;width:100%}.abox fieldset>*:not(legend){clear:both}
 .bl{display:flex;gap:8px;align-items:flex-end;margin-top:6px}.bl>select,.bl>input{flex:1 1 0;min-width:0}.bl>.mini:last-child:not(:first-child){flex:0 0 6.2em}.bl .nsel{flex:0 0 4.6em}.mini{flex:1 1 0;font-size:13px;color:var(--mut)}.mini input{margin-top:3px}.mini2{flex:0 0 auto;padding-bottom:10px}
-.radios{display:flex;gap:18px;margin:2px 0 4px}.radios label{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-weight:600;color:var(--ink)}.radios input{width:22px;height:22px;margin:0}
-.crow{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.crow b{flex:0 0 100%;font-size:13px;color:var(--mut);font-weight:600}.crow{flex-wrap:nowrap}.crow b{display:none}.crow select{flex:1 1 0;min-width:0}.crow input{flex:0 0 4.4em;width:4.4em}.crow .csel{flex:0 0 5.6em}.crow button{flex:0 0 44px;padding:0}.cwrap{margin-bottom:8px}.cwrap>b{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:3px}
+.radios{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 4px}.radios label{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-weight:600;color:var(--ink)}.radios input{width:22px;height:22px;margin:0}
+.crow{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.crow b{flex:0 0 100%;font-size:13px;color:var(--mut);font-weight:600}.crow{flex-wrap:nowrap}.crow b{display:none}.crow select{flex:1 1 0;min-width:0}.crow>input{flex:0 0 4.4em;width:4.4em}.crow .csel{flex:0 0 5.6em}.crow button{flex:0 0 44px;padding:0}.cwrap{margin-bottom:8px}.cwrap>b{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:3px}
 .abpic svg,.apic svg{width:100%;height:auto;display:block}.abpic{margin:6px 0 10px;background:var(--bg);border-radius:12px;padding:8px}.apic{background:var(--bg);border-radius:10px;padding:6px;margin:6px 0}
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;background:var(--bg);border-radius:12px;padding:10px}.calc .stat{border-left-color:var(--red)}
 .ptype{margin:10px 0 2px;font:700 15px Barlow,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:0}
@@ -261,6 +261,34 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <div class="card"><h2>Arrow builds</h2>
       <button class="pri" type="button" id="abNew" style="margin-top:6px">Build arrow</button>
       <div id="aList" style="margin-top:14px"></div></div>
+
+<div class="sheet" id="tSheet" role="dialog" aria-modal="true" aria-labelledby="tTitle" hidden><div class="sheetbox abox">
+  <h3 id="tTitle" style="margin:0 0 6px">Add target</h3>
+      <form id="tf" class="grid">
+        <label class="full">Target<div class="bl" style="margin-top:3px"><select id="t-cat" aria-label="Known target"></select></div></label>
+        <label class="full">Name<input name="name" required placeholder="e.g. Big High Roller"></label>
+        <label>Face width (in)<input name="w" type="number" step="0.1" min="4" inputmode="decimal" required></label>
+        <label>Face height (in)<input name="h" type="number" step="0.1" min="4" inputmode="decimal" required></label>
+        <label class="chk"><input type="checkbox" name="red"> Red foam: auto-detect</label>
+        <label class="chk"><input type="checkbox" name="pips"> Dice-style pips</label>
+        <div class="row full sheetbtns" style="position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 4px"><button class="pri">Save target</button><button type="button" class="tcx">Cancel</button></div>
+      </form>
+      <details class="tnl"><summary class="status" style="min-height:44px;display:flex;align-items:center">Not in the list? Look it up or measure it</summary>
+      <div class="row"><input id="t-q" placeholder="Brand and model, e.g. Block Vault 22" aria-label="Target brand and model" style="flex:1 1 170px" enterkeyhint="search"><button id="t-find" class="pri" type="button">Find my target</button></div>
+      <div id="t-found"></div>
+      </details>
+      <p class="note">Sizes are the maker’s published dimensions. Foam and bag faces have rounded edges and can bulge, so it’s worth measuring yours edge to edge with a tape: every inch the app reports is scaled from this size.</p>
+</div></div>
+<div class="sheet" id="bSheet" role="dialog" aria-modal="true" aria-labelledby="bTitle" hidden><div class="sheetbox abox">
+  <h3 id="bTitle" style="margin:0 0 6px">Add bow</h3>
+      <form id="bf" class="grid">
+        <label class="full">Bow (make and model)<input name="name" required placeholder="e.g. Hoyt RX-8"></label>
+        <label>Draw weight (lb)<input name="dw" inputmode="decimal"></label><label>Draw length (in)<input name="dl" inputmode="decimal"></label>
+        <label class="full">Sight, rest, release and other notes<input name="notes" placeholder="e.g. Spot Hogg sight, QAD rest"></label>
+        <label class="chk full"><input type="checkbox" id="bPri"> Primary bow (picked automatically on New group)</label>
+        <div class="row full sheetbtns"><button class="pri">Save bow</button><button type="button" class="bcx">Cancel</button></div>
+      </form>
+</div></div>
 <div class="sheet" id="abSheet" role="dialog" aria-modal="true" aria-labelledby="abTitle" hidden><div class="sheetbox abox">
   <h3 id="abTitle" style="margin:0 0 6px">Build arrow</h3>
   <div id="np" class="np" hidden>
@@ -290,17 +318,25 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
       <div class="bl"><label class="mini">Nock (gr)<input name="nockGr" type="number" step="0.1" min="0" inputmode="decimal"></label><label class="chk mini2"><input type="checkbox" name="lighted"> Lighted</label></div>
       <div class="chips" aria-label="Nock color"><button type="button" class="chip" data-g="nock" data-c="orange" aria-pressed="false"><i style="background:var(--c-orange)"></i>orange</button><button type="button" class="chip" data-g="nock" data-c="white" aria-pressed="false"><i style="background:var(--c-white)"></i>white</button><button type="button" class="chip" data-g="nock" data-c="yellow" aria-pressed="false"><i style="background:var(--c-yellow)"></i>yellow</button><button type="button" class="chip" data-g="nock" data-c="green" aria-pressed="false"><i style="background:var(--c-green)"></i>green</button><button type="button" class="chip" data-g="nock" data-c="pink" aria-pressed="false"><i style="background:var(--c-pink)"></i>pink</button><button type="button" class="chip" data-g="nock" data-c="red" aria-pressed="false"><i style="background:var(--c-red)"></i>red</button><button type="button" class="chip" data-g="nock" data-c="blue" aria-pressed="false"><i style="background:var(--c-blue)"></i>blue</button><button type="button" class="chip" data-g="nock" data-c="black" aria-pressed="false"><i style="background:var(--c-black)"></i>black</button><button type="button" class="chip" data-g="nock" data-c="purple" aria-pressed="false"><i style="background:var(--c-purple)"></i>purple</button><button type="button" class="chip" data-g="nock" data-c="chartreuse" aria-pressed="false"><i style="background:var(--c-chartreuse)"></i>chartreuse</button></div>
     </fieldset>
+    <fieldset><legend>Wrap</legend>
+      <div class="bl"><select name="wrapId" data-type="wrap" aria-label="Wrap"></select></div>
+      <div class="bl"><label class="mini">Grains<input name="wrapGr" type="number" step="0.1" min="0" inputmode="decimal"></label><label class="mini">Length (in)<input name="wrapL" type="number" step="0.125" min="0" inputmode="decimal"></label></div>
+      <div class="chips" aria-label="Wrap color"><button type="button" class="chip" data-g="wrap" data-c="orange" aria-pressed="false"><i style="background:var(--c-orange)"></i>orange</button><button type="button" class="chip" data-g="wrap" data-c="white" aria-pressed="false"><i style="background:var(--c-white)"></i>white</button><button type="button" class="chip" data-g="wrap" data-c="yellow" aria-pressed="false"><i style="background:var(--c-yellow)"></i>yellow</button><button type="button" class="chip" data-g="wrap" data-c="green" aria-pressed="false"><i style="background:var(--c-green)"></i>green</button><button type="button" class="chip" data-g="wrap" data-c="pink" aria-pressed="false"><i style="background:var(--c-pink)"></i>pink</button><button type="button" class="chip" data-g="wrap" data-c="red" aria-pressed="false"><i style="background:var(--c-red)"></i>red</button><button type="button" class="chip" data-g="wrap" data-c="blue" aria-pressed="false"><i style="background:var(--c-blue)"></i>blue</button><button type="button" class="chip" data-g="wrap" data-c="black" aria-pressed="false"><i style="background:var(--c-black)"></i>black</button><button type="button" class="chip" data-g="wrap" data-c="purple" aria-pressed="false"><i style="background:var(--c-purple)"></i>purple</button><button type="button" class="chip" data-g="wrap" data-c="chartreuse" aria-pressed="false"><i style="background:var(--c-chartreuse)"></i>chartreuse</button></div>
+    </fieldset>
     <fieldset><legend>Tip</legend>
       <div class="radios"><label><input type="radio" name="tip" value="field" checked> Field point</label><label><input type="radio" name="tip" value="broadhead"> Broadhead</label></div>
       <div class="bl"><select name="pointId" data-type="point" aria-label="Tip"></select><label class="mini">Grains<input name="pointGr" type="number" step="1" min="0" inputmode="numeric"></label></div>
     </fieldset>
-    <fieldset><legend>Components</legend>
-      <div id="compList"></div>
-      <select id="compAdd" aria-label="Add a component"><option value="">+ Add a component…</option><option value="insert">Insert</option><option value="outsert">Outsert</option><option value="halfout">Half-out</option><option value="wrap">Wrap</option><option value="collar">Impact collar</option><option value="other">Other weight</option></select>
+    <fieldset><legend>Insert</legend>
+      <div class="radios"><label><input type="radio" name="ftype" value="insert" checked> Insert</label><label><input type="radio" name="ftype" value="outsert"> Outsert</label><label><input type="radio" name="ftype" value="halfout"> Half-out</label></div>
+      <div class="bl"><select name="frontId" data-type="front" aria-label="Insert"></select><label class="mini">Grains<input name="frontGr" type="number" step="0.1" min="0" inputmode="decimal"></label></div>
+    </fieldset>
+    <fieldset><legend>Impact collar</legend>
+      <div class="bl"><select name="collarId" data-type="collar" aria-label="Impact collar"></select><label class="mini">Grains<input name="collarGr" type="number" step="0.1" min="0" inputmode="decimal"></label></div>
     </fieldset>
     <fieldset><legend>Name</legend>
       <div class="bl"><input name="name" aria-label="Build name" placeholder="Named from the parts if left blank"></div>
-      <div class="bl"><label class="mini">Measured weight (gr, optional)<input name="measured" type="number" step="0.1" min="0" inputmode="decimal" placeholder="from your scale"></label></div>
+      <div class="bl"><label class="mini">Other weight (gr, glue etc.)<input name="otherGr" type="number" step="0.1" min="0" inputmode="decimal"></label><label class="mini">Measured weight (gr, optional)<input name="measured" type="number" step="0.1" min="0" inputmode="decimal" placeholder="from your scale"></label></div>
     </fieldset>
     <div id="abPic" class="abpic"></div>
     <div class="calc" id="aCalc"></div>
@@ -308,7 +344,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   </form>
 </div></div>
 
-    <div class="card" id="pcard"><h2>Parts</h2>
+    <div class="card" id="pcard" hidden><h2>Parts</h2>
       <div class="row"><input id="p-q" placeholder="Search parts, e.g. blazer, axis 300, lighted" aria-label="Search parts" style="flex:1 1 170px" enterkeyhint="search"><button id="p-find" class="pri" type="button">Find part</button></div>
       <div id="p-found"></div>
       <details id="pAdd"><summary class="status" style="min-height:44px;display:flex;align-items:center">Add your own part</summary>
@@ -326,26 +362,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
       </form></details>
       <div id="pList" style="margin-top:6px"></div></div>
     <div class="card" id="tcard"><h2>Targets</h2>
-      <div class="row"><input id="t-q" placeholder="Brand and model, e.g. Block Vault 22" aria-label="Target brand and model" style="flex:1 1 170px" enterkeyhint="search"><button id="t-find" class="pri" type="button">Find my target</button></div>
-      <div id="t-found"></div>
-      <form id="tf" class="grid">
-        <label class="full">Pick a known target<select id="t-cat"></select></label>
-        <label class="full">Name<input name="name" required placeholder="e.g. Big High Roller"></label>
-        <label>Face width (in)<input name="w" type="number" step="0.1" min="4" inputmode="decimal" required></label>
-        <label>Face height (in)<input name="h" type="number" step="0.1" min="4" inputmode="decimal" required></label>
-        <label class="chk"><input type="checkbox" name="red"> Red foam: auto-detect</label>
-        <label class="chk"><input type="checkbox" name="pips"> Dice-style pips</label>
-        <div class="row full"><button class="pri">Save target</button><button type="reset">Clear</button></div>
-      </form>
-      <p class="note">Sizes are the maker’s published dimensions. Foam and bag faces have rounded edges and can bulge, so it’s worth measuring yours edge to edge with a tape: every inch the app reports is scaled from this size.</p>
+      <button class="pri" type="button" id="tNew" style="margin-top:6px">Add target</button>
       <div id="tList" style="margin-top:6px"></div></div>
     <div class="card"><h2>Bows</h2>
-      <form id="bf" class="grid">
-        <label>Name<input name="name" required placeholder="e.g. Hoyt RX-8"></label>
-        <label>Draw weight (lb)<input name="dw" inputmode="decimal"></label><label>Draw length (in)<input name="dl" inputmode="decimal"></label>
-        <label>Notes<input name="notes" placeholder="sight, rest, peep…"></label>
-        <div class="row"><button class="pri">Save bow</button><button type="reset">Clear</button></div>
-      </form>
+      <button class="pri" type="button" id="bNew" style="margin-top:6px">Add bow</button>
       <div id="bList" style="margin-top:14px"></div></div>
   </div>
 </section>
@@ -879,7 +899,7 @@ let ydMd=null;ydW.addEventListener('mousedown',e=>{ydMd={x:e.clientX,l:ydW.scrol
 function ydSync(){if(ydT||ydDown)return;const v=Math.round(+$('#f-dist').value);if(v&&v!==ydCur&&ydW.offsetParent)ydSet(v,false)}
 new ResizeObserver(()=>{clearTimeout(ydT);ydT=0;ydCur=null;ydSync()}).observe(ydW);
 let prevT='';$('#f-tgt').addEventListener('focus',()=>{prevT=$('#f-tgt').value});
-$('#f-tgt').addEventListener('change',()=>{if($('#f-tgt').value==='__add'){$('#f-tgt').value=prevT||(S.targets[0]||{}).id||'';location.hash='#gear';setTimeout(()=>{$('#tcard').scrollIntoView({behavior:'smooth'});$('#t-cat').focus()},120);return}
+$('#f-tgt').addEventListener('change',()=>{if($('#f-tgt').value==='__add'){$('#f-tgt').value=prevT||(S.targets[0]||{}).id||'';location.hash='#gear';setTimeout(()=>openTarget(null),120);return}
   prevT=$('#f-tgt').value;$('#f-face-l').hidden=!curT().pips;lastKey='';update();if(cur.work&&!cur.corners.length&&$('#shotSheet').hidden)autoDetect(false);detUI()});
 
 const toLocal=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
@@ -1211,18 +1231,22 @@ function fillSlots(){const f=$('#af').elements;
   f.shaftId.innerHTML=partOpts('shaft',null,f.shaftId.value,'Pick an arrow shaft (or type gpi below)');
   f.vaneId.innerHTML=partOpts('vane',null,f.vaneId.value,'Pick vanes (or type grains below)');
   f.nockId.innerHTML=partOpts('nock',null,f.nockId.value,'Pick a nock (or type grains below)');
+  const ft=f.ftype.value,fd=CT[ft]||CT.insert,fn={insert:'an insert',outsert:'an outsert',halfout:'a half-out'}[ft]||'an insert';f.frontId.dataset.ptype=fd.t;f.frontId.setAttribute('aria-label',fd.n);
+  f.frontId.innerHTML=partOpts(fd.t,fd.f,f.frontId.value,'Pick '+fn+' (or type grains)');
+  f.collarId.dataset.ptype='collar';f.collarId.innerHTML=partOpts('collar',null,f.collarId.value,'None, or pick an impact collar');
+  f.wrapId.dataset.ptype='wrap';f.wrapId.innerHTML=partOpts('wrap',null,f.wrapId.value,'None, or pick a wrap (or type grains)');
   f.pointId.innerHTML=partOpts('point',tipFilt(),f.pointId.value,f.tip.value==='broadhead'?'Pick a broadhead (or type grains)':'Pick a field point (or type grains)')}
 /* every part dropdown in the builder is shown as a search box; the real select stays (hidden) and keeps the value */
 function combo(sel){if(sel._cb)return sel._cb;const w=document.createElement('div');w.className='cb';const inp=document.createElement('input');inp.type='search';inp.autocomplete='off';inp.setAttribute('enterkeyhint','search');inp.setAttribute('aria-label',(sel.getAttribute('aria-label')||'Part')+': type to search');
   const list=document.createElement('div');list.className='cbl';list.hidden=true;list.setAttribute('role','listbox');sel.before(w);w.append(inp,list,sel);sel.hidden=true;
-  const render=()=>{const q=inp.value.trim().toLowerCase(),ws=q.split(/\s+/).filter(Boolean),opts=[...sel.querySelectorAll('option')].filter(o=>o.value&&o.value!=='__new');
+  const render=()=>{const q=inp.value.trim().toLowerCase(),ws=q.split(/\s+/).filter(Boolean),opts=[...sel.querySelectorAll('option')].filter(o=>o.value&&o.value!=='__new'&&o.value!==sel.dataset.addv);
     const hits=opts.filter(o=>{const g=o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'',h=(g+' '+o.textContent).toLowerCase().replace(/[″"]/g,'');return ws.every(w=>h.includes(w))}).slice(0,80);
     let last=null,h=`<button type="button" data-v="" class="cbn">${esc(sel.options[0]?sel.options[0].textContent:'None')}</button>`;
     for(const o of hits){const g=o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'';if(g!==last){h+=`<div class="cbh">${esc(g)}</div>`;last=g}h+=`<button type="button" role="option" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`}
     if(!hits.length&&q)h+='<div class="cbh">No match in the catalog</div>';
-    h+=`<button type="button" data-v="__new" class="cbadd">+ Not listed? Add ${q?'“'+esc(inp.value.trim())+'”':'it'}…</button>`;list.innerHTML=h;list.hidden=false;
+    h+=`<button type="button" data-v="${sel.dataset.addv||'__new'}" class="cbadd">+ Not listed? Add ${q?'“'+esc(inp.value.trim())+'”':'it'}…</button>`;list.innerHTML=h;list.hidden=false;
     list.querySelectorAll('button').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const typed=inp.value.trim();sel.value=b.dataset.v;list.hidden=true;inp.blur();sel.dispatchEvent(new Event('change',{bubbles:true}));
-      if(b.dataset.v==='__new'&&typed&&typed!==(sel._cb.label||'')){$('#npName').value=typed;npLink()}sync()}})};
+      if(b.classList.contains('cbadd')&&typed&&typed!==(sel._cb.label||'')){if(sel.onAddTyped)sel.onAddTyped(typed);else{$('#npName').value=typed;npLink()}}sync()}})};
   const sync=()=>{if(document.activeElement===inp)return;const o=sel.selectedOptions[0],ok=o&&o.value&&o.value!=='__new';inp.value=ok?o.textContent:'';sel._cb.label=inp.value;inp.placeholder=(sel.options[0]||{}).textContent||'Search parts'};
   inp.addEventListener('focus',()=>{inp.select();inp.value='';render()});inp.addEventListener('input',render);
   inp.addEventListener('blur',()=>setTimeout(()=>{list.hidden=true;sync()},150));
@@ -1281,23 +1305,24 @@ $('#npSave').onclick=()=>{if(!NP)return;const name=$('#npName').value.trim(),w=p
   const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),type:NP.type,name:NP.type==='point'&&$('#af').elements.tip.value==='broadhead'&&!/broadhead/i.test(name)?name+' broadhead':name,w,l:NP.type==='vane'?num('#npL'):null,h:NP.type==='vane'?num('#npH'):null,od:NP.type==='shaft'?num('#npOD'):null,color:$('#npC').value||'',lighted:NP.type==='nock'&&$('#npLit').checked,qty:null};
   S.parts.push(p);const t=NP,f=$('#af').elements;closeNP(true);saveGear();
   if(t.ci!=null){const c=COMPS[t.ci];if(c){c.id=p.id;c.gr=p.w;if(p.color&&c.t==='wrap')c.color=p.color}compUI()}
-  else{fillSlots();f[t.type+'Id'].value=p.id;f[t.type+'Gr'].value=p.w;if(p.type==='vane'&&p.color&&!chipVals('vane').length)setChips('vane',[p.color]);if(p.type==='nock'){if(p.color)setChips('nock',[p.color]);f.lighted.checked=!!p.lighted}}
+  else{fillSlots();const nmId=t.sel.name,nmGr=nmId.replace(/Id$/,'Gr');f[nmId].value=p.id;if(f[nmGr])f[nmGr].value=p.w;if(p.type==='wrap'){if(p.l)f.wrapL.value=p.l;if(p.color)setChips('wrap',[p.color])}if(p.type==='vane'&&p.color&&!chipVals('vane').length)setChips('vane',[p.color]);if(p.type==='nock'){if(p.color)setChips('nock',[p.color]);f.lighted.checked=!!p.lighted}}
   calcArrow()};
-function compUI(){$('#compList').innerHTML=COMPS.map((c,i)=>{const d=CT[c.t]||CT.other;return`<div class="cwrap"><b>${esc(d.n)}</b><div class="crow">${d.t?`<select data-ci="${i}" data-cf="id" aria-label="${esc(d.n)}">${partOpts(d.t,d.f,c.id,'Other (type grains)')}</select>`:''}<input data-ci="${i}" data-cf="gr" type="number" step="0.1" min="0" inputmode="decimal" value="${c.gr??''}" aria-label="${esc(d.n)} grains" placeholder="gr">${c.t==='wrap'?`<select class="csel" data-ci="${i}" data-cf="color" aria-label="Wrap color"><option value="">color</option>${Object.keys(CRGB).map(k=>`<option${k===c.color?' selected':''}>${k}</option>`).join('')}</select>`:''}<button type="button" data-cx="${i}" aria-label="Remove ${esc(d.n)}">✕</button></div></div>`}).join('');
+function compUI(){if(!$('#compList'))return;$('#compList').innerHTML=COMPS.map((c,i)=>{const d=CT[c.t]||CT.other;return`<div class="cwrap"><b>${esc(d.n)}</b><div class="crow">${d.t?`<select data-ci="${i}" data-cf="id" aria-label="${esc(d.n)}">${partOpts(d.t,d.f,c.id,'Other (type grains)')}</select>`:''}<input data-ci="${i}" data-cf="gr" type="number" step="0.1" min="0" inputmode="decimal" value="${c.gr??''}" aria-label="${esc(d.n)} grains" placeholder="gr">${c.t==='wrap'?`<select class="csel" data-ci="${i}" data-cf="color" aria-label="Wrap color"><option value="">color</option>${Object.keys(CRGB).map(k=>`<option${k===c.color?' selected':''}>${k}</option>`).join('')}</select>`:''}<button type="button" data-cx="${i}" aria-label="Remove ${esc(d.n)}">✕</button></div></div>`}).join('');
   $('#compList').querySelectorAll('[data-ci]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{const c=COMPS[+el.dataset.ci];if(!c)return;const k=el.dataset.cf;
     if(k==='id'&&el.value==='__new'){openNP((CT[c.t]||CT.other).t,el,+el.dataset.ci);return}
     if(k==='id'){c.id=el.value;const p=anyPart(el.value);if(p){c.gr=p.w;if(p.color&&c.t==='wrap')c.color=p.color;compUI()}}else if(k==='gr'){const v=parseFloat(el.value);c.gr=isFinite(v)?v:null}else c[k]=el.value;calcArrow()}));
   $('#compList').querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{COMPS.splice(+b.dataset.cx,1);compUI();calcArrow()});comboAll()}
-$('#compAdd').onchange=e=>{const t=e.target.value;e.target.value='';if(!t)return;COMPS.push({t,id:'',gr:null});compUI();calcArrow()};
+if($('#compAdd'))$('#compAdd').onchange=e=>{const t=e.target.value;e.target.value='';if(!t)return;COMPS.push({t,id:'',gr:null});compUI();calcArrow()};
 const chipVals=g=>[...document.querySelectorAll(`.chip[data-g=${g}][aria-pressed=true]`)].map(b=>b.dataset.c);
 function setChips(g,vals){document.querySelectorAll(`.chip[data-g=${g}]`).forEach(b=>b.setAttribute('aria-pressed',vals.includes(b.dataset.c)))}
-document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const g=b.dataset.g,on=b.getAttribute('aria-pressed')!=='true';if(g==='nock')setChips('nock',[]);b.setAttribute('aria-pressed',on);calcArrow()});
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const g=b.dataset.g,on=b.getAttribute('aria-pressed')!=='true';if(g==='nock'||g==='wrap')setChips(g,[]);b.setAttribute('aria-pressed',on);calcArrow()});
 $('#af').addEventListener('change',e=>{const el=e.target,f=$('#af').elements;
   if(el.name==='tip'){f.pointId.value='';fillSlots()}
-  if(el.matches('select[data-type]')&&el.value==='__new'){openNP(el.dataset.type,el,null);return}
+  if(el.name==='ftype'){f.frontId.value='';f.frontGr.value='';fillSlots()}
+  if(el.matches('select[data-type]')&&el.value==='__new'){openNP(el.dataset.ptype||el.dataset.type,el,null);return}
   if(el.matches('select[data-type]'))el.dataset.prev=el.value;
   if(el.matches('select[data-type]')){const p=anyPart(el.value);if(p){f[el.dataset.type+'Gr'].value=p.w;
-    if(p.type==='vane'&&p.color&&!chipVals('vane').length)setChips('vane',[p.color]);if(p.type==='nock'){if(p.color)setChips('nock',[p.color]);f.lighted.checked=!!p.lighted}}}calcArrow()});
+    if(p.type==='vane'&&p.color&&!chipVals('vane').length)setChips('vane',[p.color]);if(p.type==='nock'){if(p.color)setChips('nock',[p.color]);f.lighted.checked=!!p.lighted}if(p.type==='wrap'){if(p.l)f.wrapL.value=p.l;if(p.color)setChips('wrap',[p.color])}}}calcArrow()});
 $('#af').addEventListener('input',e=>{if(!e.target.dataset.ci)calcArrow()});
 $('#af').addEventListener('focusin',e=>{if(e.target.matches('select[data-type]'))e.target.dataset.prev=e.target.value});
 /* older builds kept insert / outsert / wrap / other as fixed fields: read them as components */
@@ -1312,39 +1337,66 @@ function arrowCalc(o){const n=k=>{const v=parseFloat(o[k]);return isFinite(v)?v:
   const W=parts.reduce((a,p)=>a+p[0],0),bp=parts.reduce((a,p)=>a+p[0]*p[1],0)/W,foc=(bp-L/2)/L*100;
   return{W,foc,gpiTot:W/L,drag:vp&&vp.l&&vp.h?vn*vp.l*vp.h*0.6:null,od:(anyPart(o.shaftId)||{}).od,meas:n('measured')}}
 function formObj(){const f=$('#af'),o={};for(const el of f.elements)if(el.name&&el.type!=='radio')o[el.name]=el.type==='checkbox'?el.checked:el.value.trim();o.tip=f.elements.tip.value;
-  o.vaneColors=chipVals('vane');o.nockColor=chipVals('nock')[0]||'';o.comps=COMPS.filter(c=>c.id||c.gr).map(c=>({t:c.t,id:c.id||'',gr:c.gr??null,color:c.color||''}));return o}
+  o.vaneColors=chipVals('vane');o.nockColor=chipVals('nock')[0]||'';o.ftype=f.elements.ftype.value;
+  const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:null},c=[];
+  if(o.frontId||n(o.frontGr))c.push({t:o.ftype,id:o.frontId||'',gr:n(o.frontGr)});
+  if(o.collarId||n(o.collarGr))c.push({t:'collar',id:o.collarId||'',gr:n(o.collarGr)});
+  const wc=chipVals('wrap')[0]||'';if(o.wrapId||n(o.wrapGr)||wc)c.push({t:'wrap',id:o.wrapId||'',gr:n(o.wrapGr),color:wc,l:n(o.wrapL)});
+  if(n(o.otherGr))c.push({t:'other',id:'',gr:n(o.otherGr)});o.comps=c;return o}
 function autoName(o){const sh=anyPart(o.shaftId),tp=parseFloat(o.pointGr);return[(sh?sh.name.replace(/^(Easton|Victory|Gold Tip)\s+(5mm\s+)?/,''):''),isFinite(tp)&&tp?tp+' gr '+(o.tip==='broadhead'?'broadhead':'field'):''].filter(Boolean).join(', ')||'Arrow build'}
 function calcArrow(){comboAll();const o=formObj(),c=arrowCalc(o),el=$('#aCalc');$('#abPic').innerHTML=arrowSVG(o);$('#af').elements.name.placeholder=autoName(o)+' (if left blank)';
   if(!c){el.innerHTML='<p class="status" style="margin:0">Pick a shaft (or type its grains per inch) and enter the cut length to see expected weight and FOC.</p>';return}
   const d=c.meas?c.meas-c.W:null;el.innerHTML=tile(c.W.toFixed(1)+' gr','expected weight · '+c.gpiTot.toFixed(1)+' gr/in')+tile(c.foc.toFixed(1)+'%','FOC (front of center)')+(c.meas?tile(c.meas.toFixed(1)+' gr','measured · '+(d>=0?'+':'')+d.toFixed(1)+' gr vs expected'):'')}
-function openBuilder(x){const f=$('#af');f.reset();COMPS=[];setChips('vane',[]);setChips('nock',[]);delete f.dataset.edit;
+function openBuilder(x){const f=$('#af');f.reset();COMPS=[];setChips('vane',[]);setChips('nock',[]);setChips('wrap',[]);delete f.dataset.edit;
   if(x){f.elements.tip.value=tipOf(x);fillSlots();for(const el of f.elements){if(!el.name||el.type==='radio')continue;if(el.type==='checkbox')el.checked=!!x[el.name];else if(x[el.name]!=null&&el.name!=='tip')el.value=x[el.name]}
     fillSlots();for(const k of ['shaftId','vaneId','nockId','pointId'])if(x[k])f.elements[k].value=x[k];
     if(!x.measured&&x.total)f.elements.measured.value=parseFloat(x.total)||'';if(!x.pointGr&&x.point)f.elements.pointGr.value=parseFloat(x.point)||'';
     if(!x.vaneColors&&x.fletch){const t=x.fletch.toLowerCase();setChips('vane',Object.keys(CRGB).filter(c=>t.includes(c)))}else setChips('vane',x.vaneColors||[]);setChips('nock',x.nockColor?[x.nockColor]:[]);
-    COMPS=compsOf(x).map(c=>Object.assign({},c));f.dataset.edit=x.id;$('#abTitle').textContent='Edit arrow build'}
+    const cs=compsOf(x),fr=cs.find(c=>['insert','outsert','halfout'].includes(c.t)),co=cs.find(c=>c.t==='collar'),wr=cs.find(c=>c.t==='wrap'),ot=cs.filter(c=>c.t==='other').reduce((a,c)=>a+(+c.gr||0),0);
+    if(fr){f.elements.ftype.value=fr.t;fillSlots();f.frontId.value=fr.id||'';f.frontGr.value=fr.gr??''}if(co){f.collarId.value=co.id||'';f.collarGr.value=co.gr??''}
+    if(wr){f.wrapId.value=wr.id||'';f.wrapGr.value=wr.gr??'';const wp=anyPart(wr.id);f.wrapL.value=wr.l||(wp&&wp.l)||'';setChips('wrap',wr.color?[wr.color]:[])}f.otherGr.value=ot||'';
+    f.dataset.edit=x.id;$('#abTitle').textContent='Edit arrow build'}
   else{fillSlots();$('#abTitle').textContent='Build arrow'}
-  compUI();calcArrow();$('#abSheet').hidden=false;$('#abSheet .sheetbox').scrollTop=0}
+  calcArrow();$('#abSheet').hidden=false;$('#abSheet .sheetbox').scrollTop=0}
 const closeBuilder=()=>{closeNP(false);$('#abSheet').hidden=true};
 $('#abNew').onclick=()=>openBuilder(null);$('#abCancel').onclick=closeBuilder;$('#abSheet').addEventListener('click',e=>{if(e.target.id==='abSheet')closeBuilder()});
 function editArrow(x){openBuilder(x)}
 $('#af').onsubmit=e=>{e.preventDefault();const f=e.target,o=formObj(),c=arrowCalc(o);o.id=f.dataset.edit||('i'+Date.now().toString(36));if(!o.name)o.name=autoName(o);
-  for(const k of ['insertId','insertGr','outsertId','outsertGr','wrapId','wrapGr','otherGr'])delete o[k];if(c){o.expected=+c.W.toFixed(1);o.foc=+c.foc.toFixed(1)}
+  for(const k of ['insertId','insertGr','outsertId','outsertGr','wrapId','wrapGr','wrapL','otherGr','frontId','frontGr','collarId','collarGr','ftype'])delete o[k];if(c){o.expected=+c.W.toFixed(1);o.foc=+c.foc.toFixed(1)}
   const old=S.arrows.find(x=>x.id===o.id);if(old)for(const k of ['spine','point','total','fletch','notes'])if(old[k]&&!(k in o))o[k]=old[k];
   const i=S.arrows.findIndex(x=>x.id===o.id);if(i>=0)S.arrows[i]=o;else S.arrows.push(o);closeBuilder();saveGear()};
 /* picture of the build, drawn to scale along its length: nock left, tip right */
-function arrowSVG(o){const W=340,H=64,y=32,L=parseFloat(o.len)||29,x0=16,k=(W-x0-40)/L,X=i=>x0+i*k,C=c=>c?`var(--c-${c})`:null,vc=(o.vaneColors||[]).length?o.vaneColors:['white'],vp=anyPart(o.vaneId),vl=(vp&&vp.l)||2.2,vh=Math.min(22,((vp&&vp.h)||0.5)*38);
-  const comps=compsOf(o),wrap=comps.find(c=>c.t==='wrap'),wp=wrap&&anyPart(wrap.id),wl=(wp&&wp.l)||4,front=comps.some(c=>c.t==='outsert'||c.t==='halfout'),collar=comps.some(c=>c.t==='collar'),bh=tipOf(o)==='broadhead',nockC=C(o.nockColor)||'#3a3a3a',lit=o.lighted;
-  let g='';
-  g+=`<rect x="${X(0)}" y="${y-4}" width="${L*k}" height="8" rx="3" fill="#26282c" stroke="#000a"/><rect x="${X(0)}" y="${y-3}" width="${L*k}" height="2.5" rx="1" fill="#6a6e76" opacity=".7"/>`;
-  if(wrap)g+=`<rect x="${X(0.3)}" y="${y-5}" width="${wl*k}" height="10" rx="2" fill="${C(wrap.color||(wp&&wp.color))||'#d8d8d8'}" stroke="#0006"/>`;
-  const v0=X(1.0),v1=X(1.0+vl),vane=(dir,col,op)=>`<path d="M${v0} ${y+dir*3} L${v0+(v1-v0)*0.18} ${y+dir*(3+vh)} Q${v0+(v1-v0)*0.55} ${y+dir*(3+vh*0.95)} ${v1} ${y+dir*3} Z" fill="${col}" stroke="#0007" stroke-width="1" opacity="${op}"/>`;
-  g+=vane(1,C(vc[1%vc.length]),1)+vane(-1,C(vc[0]),1)+`<rect x="${v0}" y="${y-2.5}" width="${v1-v0}" height="5" fill="${C(vc[(vc.length>2?2:0)%vc.length])}" opacity=".9"/>`;
-  g+=`${lit?`<circle cx="${X(0)-5}" cy="${y}" r="12" fill="${nockC}" opacity=".35"/>`:''}<path d="M${X(0)+4} ${y-5.5} L${X(0)-10} ${y-5.5} L${X(0)-10} ${y-1.5} L${X(0)-4} ${y} L${X(0)-10} ${y+1.5} L${X(0)-10} ${y+5.5} L${X(0)+4} ${y+5.5} Z" fill="${nockC}" stroke="#0008"/>`;
-  let tx=X(L);if(front){g+=`<rect x="${tx-0.6*k}" y="${y-4.8}" width="${0.9*k}" height="9.6" rx="1.5" fill="#b9bec6" stroke="#0006"/>`;tx+=0.3*k}
-  if(collar)g+=`<rect x="${X(L)-0.35*k}" y="${y-6.5}" width="${0.3*k}" height="13" rx="1.5" fill="#c9a24a" stroke="#0006"/>`;
-  if(bh){const bl=1.7*k;g+=`<rect x="${tx}" y="${y-3.5}" width="${bl*0.5}" height="7" fill="#8d9299"/><path d="M${tx+bl*0.12} ${y-15} L${tx+bl} ${y} L${tx+bl*0.12} ${y+15} L${tx+bl*0.32} ${y} Z" fill="#c8ccd2" stroke="#0007"/>`}
-  else{const pl=1.0*k;g+=`<path d="M${tx} ${y-4.6} L${tx+pl*0.5} ${y-4.6} Q${tx+pl} ${y-4} ${tx+pl} ${y} Q${tx+pl} ${y+4} ${tx+pl*0.5} ${y+4.6} L${tx} ${y+4.6} Z" fill="#c8ccd2" stroke="#0007"/>`}
+function vaneShape(p){const n=(p&&p.name||'').toLowerCase();return /sabre/.test(n)?'sabre':/shield/.test(n)?'shield':/trad|phnx|plastifletch (40|50)|hybrid 40/.test(n)?'long':/blazer|hunter|pro max|airazr pro|hybrid hp|wav/.test(n)?'tall':'para'}
+/* the build drawn to scale along its length (nock left, tip right); heights are drawn 4.6x so thin parts stay visible */
+function arrowSVG(o){const W=340,H=86,y=43,EX=4.6,L=parseFloat(o.len)||29,uid='a'+Math.random().toString(36).slice(2,7),C=c=>c?`var(--c-${c})`:null;
+  const sp=anyPart(o.shaftId),od=(sp&&sp.od)||0.27,comps=compsOf(o),front=comps.find(c=>c.t==='outsert'||c.t==='halfout'),collar=comps.some(c=>c.t==='collar'),bh=tipOf(o)==='broadhead';
+  const tipL=bh?1.6:0.95,frontL=front?0.55:0,k=(W-16)/(0.5+L+frontL+tipL),x0=8+0.5*k,X=i=>x0+i*k,r=Math.max(2.6,od*k*EX/2);
+  const vp=anyPart(o.vaneId),vl=((vp&&vp.l)||2.2)*k,vh=Math.max(7,((vp&&vp.h)||0.5)*k*EX),vn=parseInt(o.vaneN)||3,vc=(o.vaneColors||[]).length?o.vaneColors:['white'],shape=vaneShape(vp);
+  const wrap=comps.find(c=>c.t==='wrap'),wp=wrap&&anyPart(wrap.id),wl=((wrap&&+wrap.l)||(wp&&wp.l)||4)*k,nockC=C(o.nockColor)||'#3a3d42',lit=o.lighted;
+  let g=`<defs><linearGradient id="${uid}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c727c"/><stop offset=".35" stop-color="#2b2e33"/><stop offset="1" stop-color="#121316"/></linearGradient>
+    <linearGradient id="${uid}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f5f7"/><stop offset=".45" stop-color="#a9afb7"/><stop offset="1" stop-color="#5d636b"/></linearGradient>
+    <linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>`;
+  /* one vane in side view: base on the shaft from xr (rear) to xr+l, height h, drawn upward (s=-1) or downward (s=1) */
+  const vane=(xr,l,h,s,col,op)=>{const b=y+s*r*0.9,t=v=>b+s*v,xf=xr+l;let d;
+    if(shape==='sabre')d=`M${xr+l*0.14} ${b} L${xr-l*0.06} ${t(h)} Q${xr+l*0.18} ${t(h*1.02)} ${xr+l*0.42} ${t(h*0.8)} Q${xr+l*0.75} ${t(h*0.5)} ${xf} ${b} Z`;
+    else if(shape==='shield')d=`M${xr} ${b} L${xr+l*0.02} ${t(h*0.86)} Q${xr+l*0.1} ${t(h*0.7)} ${xr+l*0.2} ${t(h)} C${xr+l*0.45} ${t(h*0.98)} ${xf-l*0.25} ${t(h*0.45)} ${xf} ${b} Z`;
+    else if(shape==='tall')d=`M${xr} ${b} L${xr+l*0.05} ${t(h)} C${xr+l*0.3} ${t(h*1.02)} ${xf-l*0.3} ${t(h*0.62)} ${xf} ${b} Z`;
+    else if(shape==='long')d=`M${xr} ${b} L${xr+l*0.04} ${t(h*0.95)} C${xr+l*0.25} ${t(h*1.05)} ${xf-l*0.35} ${t(h*0.55)} ${xf} ${b} Z`;
+    else d=`M${xr} ${b} L${xr+l*0.06} ${t(h)} C${xr+l*0.38} ${t(h)} ${xf-l*0.22} ${t(h*0.5)} ${xf} ${b} Z`;
+    return`<path d="${d}" fill="${col}" opacity="${op}" stroke="#000" stroke-opacity=".55" stroke-width=".8"/><path d="${d}" fill="url(#${uid}g)" opacity="${op*0.8}"/>`};
+  const vx=X(1.0),cock=C(vc[0]),hen=C(vc[1%vc.length]),hen2=C(vc[(vc.length>2?2:1)%vc.length]);
+  /* far-side vanes first so the shaft and near vanes sit over them */
+  if(vn===4)g+=vane(vx,vl,vh*0.71,1,hen2,0.75);else if(vn>=3)g+=vane(vx,vl,vh*0.5,1,hen2,0.7);
+  g+=`<rect x="${X(0)}" y="${y-r}" width="${L*k}" height="${2*r}" rx="${r}" fill="url(#${uid}s)" stroke="#000" stroke-opacity=".6" stroke-width=".6"/>`;
+  if(wrap)g+=`<rect x="${X(0.15)}" y="${y-r*1.12}" width="${wl}" height="${r*2.24}" rx="${r}" fill="${C(wrap.color||(wp&&wp.color))||'#e5e5e5'}" stroke="#000" stroke-opacity=".45" stroke-width=".6"/><rect x="${X(0.15)}" y="${y-r*1.12}" width="${wl}" height="${r*2.24}" rx="${r}" fill="url(#${uid}g)"/>`;
+  if(vn===4){g+=vane(vx,vl,vh*0.71,-1,cock,1);g+=vane(vx+1.5,vl,vh*0.71,1,hen,1)}else if(vn===2){g+=vane(vx,vl,vh,-1,cock,1);g+=vane(vx,vl,vh,1,hen,1)}else{g+=vane(vx,vl,vh,-1,cock,1);g+=vane(vx+1.5,vl,vh*0.5,1,hen,1)}
+  /* nock: a short body a little wider than the shaft, with the string throat at the back */
+  const nr=r*1.12,nx=X(0),nl=0.42*k;g+=(lit?`<ellipse cx="${nx-nl*0.4}" cy="${y}" rx="${nl*1.1}" ry="${nr*3.2}" fill="${nockC}" opacity=".3"/>`:'')+`<path d="M${nx+3} ${y-nr} L${nx-nl} ${y-nr} L${nx-nl} ${y-nr*0.35} L${nx-nl*0.55} ${y} L${nx-nl} ${y+nr*0.35} L${nx-nl} ${y+nr} L${nx+3} ${y+nr} Z" fill="${nockC}" stroke="#000" stroke-opacity=".6" stroke-width=".7"/><path d="M${nx+3} ${y-nr} L${nx-nl} ${y-nr} L${nx-nl} ${y+nr} L${nx+3} ${y+nr} Z" fill="url(#${uid}g)"/>`;
+  let tx=X(L);
+  if(front){const fl=frontL*k;g+=`<rect x="${tx-0.45*k}" y="${y-r*1.12}" width="${fl+0.45*k}" height="${r*2.24}" rx="1.5" fill="url(#${uid}m)" stroke="#000" stroke-opacity=".5" stroke-width=".6"/>`;tx+=fl}
+  if(collar)g+=`<rect x="${X(L)-0.42*k}" y="${y-r*1.35}" width="${0.32*k}" height="${r*2.7}" rx="1.5" fill="#c9a24a" stroke="#000" stroke-opacity=".5" stroke-width=".6"/><rect x="${X(L)-0.42*k}" y="${y-r*1.35}" width="${0.32*k}" height="${r*2.7}" rx="1.5" fill="url(#${uid}g)"/>`;
+  if(bh){const bl=tipL*k,bw=Math.max(vh*0.85,r*4);g+=`<rect x="${tx}" y="${y-r*1.05}" width="${bl*0.55}" height="${r*2.1}" fill="url(#${uid}m)"/><path d="M${tx+bl*0.12} ${y-bw} L${tx+bl} ${y} L${tx+bl*0.12} ${y+bw*0.5} L${tx+bl*0.3} ${y} Z" fill="url(#${uid}m)" stroke="#000" stroke-opacity=".55" stroke-width=".7"/><path d="M${tx+bl*0.12} ${y-bw} L${tx+bl} ${y} L${tx+bl*0.3} ${y} Z" fill="#fff" opacity=".18"/>`}
+  else{const pl=tipL*k,pr=r*1.15;g+=`<path d="M${tx} ${y-pr} L${tx+pl*0.42} ${y-pr} C${tx+pl*0.8} ${y-pr} ${tx+pl} ${y-pr*0.35} ${tx+pl} ${y} C${tx+pl} ${y+pr*0.35} ${tx+pl*0.8} ${y+pr} ${tx+pl*0.42} ${y+pr} L${tx} ${y+pr} Z" fill="url(#${uid}m)" stroke="#000" stroke-opacity=".55" stroke-width=".7"/>`}
   return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Drawing of the arrow build">${g}</svg>`}
 function arrowList(){const el=$('#aList'),a=S.arrows;
   el.innerHTML=a.length?a.map(x=>{const c=arrowCalc(x),nm=id=>{const p=anyPart(id);return p?p.name:''},comps=compsOf(x),lines=[];
@@ -1391,9 +1443,18 @@ $('#tf').onsubmit=e=>{e.preventDefault();const f=e.target,E=f.elements,w=+E.w.va
   const o={id,name:E.name.value.trim()||'Target',w,h,red:E.red.checked,pips:E.pips.checked},i=S.targets.findIndex(t=>t.id===id);if(i>=0)S.targets[i]=o;else S.targets.push(o);
   f.reset();delete f.dataset.edit;saveGear()};
 $('#tf').onreset=()=>{delete $('#tf').dataset.edit};
+/* small to-scale picture of the face */
+function tgtSVG(t){const s=40/Math.max(t.w,t.h),w=t.w*s,h=t.h*s,red=t.red;return`<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="${22-w/2}" y="${22-h/2}" width="${w}" height="${h}" rx="3" fill="${red?'#c8102e':'#d9c7a0'}" stroke="#0006"/>${t.pips?`<circle cx="22" cy="22" r="${Math.max(2,1.2*s)}" fill="#fff"/>`:`<circle cx="22" cy="22" r="${Math.max(2,1.5*s)}" fill="none" stroke="#fff" stroke-width="1.2"/>`}</svg>`}
+$('#t-cat').dataset.addv='other';$('#t-cat').onAddTyped=v=>{$('#tf').elements.name.value=v;$('#t-q').value=v;$('#tf').elements.w.focus()};
+function openTarget(t){const f=$('#tf');f.reset();delete f.dataset.edit;$('#t-cat').value='';$('#t-found').innerHTML='';
+  if(t){f.elements.name.value=t.name;f.elements.w.value=t.w;f.elements.h.value=t.h;f.elements.red.checked=!!t.red;f.elements.pips.checked=!!t.pips;f.dataset.edit=t.id;$('#tTitle').textContent='Edit target'}else $('#tTitle').textContent='Add target';
+  combo($('#t-cat')).sync();$('#tSheet').hidden=false;$('#tSheet .sheetbox').scrollTop=0}
+const closeTarget=()=>{$('#tSheet').hidden=true};
+$('#tNew').onclick=()=>openTarget(null);document.querySelectorAll('.tcx').forEach(b=>b.onclick=closeTarget);$('#tSheet').addEventListener('click',e=>{if(e.target.id==='tSheet')closeTarget()});
+$('#tf').addEventListener('submit',()=>setTimeout(()=>{if(!$('#tf').dataset.edit)closeTarget()},0));
 function targetList(){const el=$('#tList'),a=S.targets;
-  el.innerHTML=a.length?a.map(t=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(t.name)}</b><div class="status">${esc(t.w)}″ × ${esc(t.h)}″ face${t.red?' · auto-detect':''}${t.pips?' · pips':''}</div></div><div class="row"><button data-te="${esc(t.id)}">Edit</button><button data-td="${esc(t.id)}">Delete</button></div></div>`).join(''):'<p class="status">No targets yet. Pick one above.</p>';
-  el.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>{const t=a.find(x=>x.id===b.dataset.te),f=$('#tf');f.elements.name.value=t.name;f.elements.w.value=t.w;f.elements.h.value=t.h;f.elements.red.checked=!!t.red;f.elements.pips.checked=!!t.pips;f.dataset.edit=t.id;$('#t-cat').value='';f.scrollIntoView({behavior:'smooth'})});
+  el.innerHTML=a.length?a.map(t=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;gap:10px;align-items:center">${tgtSVG(t)}<div><b>${esc(t.name)}</b><div class="status">${esc(t.w)}″ × ${esc(t.h)}″ face${t.red?' · auto-detect':''}${t.pips?' · pips':''}</div></div></div><div class="row"><button data-te="${esc(t.id)}">Edit</button><button data-td="${esc(t.id)}">Delete</button></div></div>`).join(''):'<p class="status">No targets yet. Tap Add target.</p>';
+  el.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>openTarget(a.find(x=>x.id===b.dataset.te)));
   el.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S.targets=a.filter(x=>x.id!==b.dataset.td);saveGear()}else{b.dataset.c=1;b.textContent='Tap to confirm'}})}
 
 /* ---------- find my target / measure a face from a photo ---------- */
@@ -1409,7 +1470,7 @@ function startMeasure(key){if(cur.editId)exitEdit();clearPhoto();cur.measure={re
 function exitMeasure(){cur.measure=null;document.querySelectorAll('.seg [data-m=aim],.seg [data-m=arrows]').forEach(b=>b.hidden=false);$('.seg [data-m=ref]').hidden=true;$('#markTitle').textContent='Mark the group';clearPhoto();setMode('corners');hintEmpty();measUI()}
 $('#measX').onclick=()=>{exitMeasure();location.hash='#gear'};
 $('#measUse').onclick=()=>{const r=measureFace(),m=cur.measure;if(!r)return;const f=$('#tf');if(m.name)f.elements.name.value=m.name;f.elements.w.value=r[0].toFixed(1);f.elements.h.value=r[1].toFixed(1);
-  exitMeasure();location.hash='#gear';$('#t-found').innerHTML='<p class="verdict">Measured <b>'+esc(r[0].toFixed(1))+'″ × '+esc(r[1].toFixed(1))+'″</b>. Check the name below, then tap <b>Save target</b>.</p>';setTimeout(()=>f.scrollIntoView({behavior:'smooth'}),120)};
+  const nm=f.elements.name.value,ww=f.elements.w.value,hh=f.elements.h.value;exitMeasure();location.hash='#gear';setTimeout(()=>{openTarget(null);f.elements.name.value=nm;f.elements.w.value=ww;f.elements.h.value=hh;$('#tf').scrollIntoView({block:'start'})},120)};
 function findTarget(){const q=$('#t-q').value.trim(),out=$('#t-found');if(!q){$('#t-q').focus();return}
   const words=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
   const hits=CAT.map(c=>{const t=(c.brand+' '+c.name).toLowerCase(),sc=words.filter(w=>t.includes(w)).length;return{c,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,5);
@@ -1418,7 +1479,7 @@ function findTarget(){const q=$('#t-q').value.trim(),out=$('#t-found');if(!q){$(
     <h4 style="margin-top:12px">Look it up online</h4><p><a href="${esc(web)}" target="_blank" rel="noopener">Search the web for its dimensions ›</a></p><p class="note">Listings usually say width × height × depth; the first two numbers are the shooting face. Type them into the form below.</p>
     <h4 style="margin-top:12px">Or measure it from a photo</h4><p class="note">Most accurate, and needs no internet. Hold something of known size flat against the face and take one photo.</p>
     <div class="row"><select id="t-ref" aria-label="Reference object" style="flex:1 1 170px"><option value="letter">Letter paper (8.5 × 11″)</option><option value="a4">A4 paper</option><option value="bill">Dollar bill</option><option value="card">Credit card</option></select><button type="button" id="t-meas">Measure from a photo</button></div></div>`;
-  out.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{$('#t-cat').value=b.dataset.use;$('#t-cat').onchange();$('#tf').scrollIntoView({behavior:'smooth'})});
+  out.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{$('#t-cat').value=b.dataset.use;$('#t-cat').onchange();combo($('#t-cat')).sync();$('#tSheet .sheetbox').scrollTop=0});
   $('#t-meas').onclick=()=>startMeasure($('#t-ref').value)}
 $('#t-find').onclick=findTarget;$('#t-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findTarget()}});
 
@@ -1447,12 +1508,17 @@ $('#editX').onclick=()=>{exitEdit();location.hash='#log'};
 
 /* ---------- gear ---------- */
 function gearForm(form,key,fields){form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form),o={id:form.dataset.edit||('i'+Date.now().toString(36))};fields.forEach(f=>o[f]=String(fd.get(f)||'').trim());
-  const arr=S[key],i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=o;else arr.push(o);form.reset();delete form.dataset.edit;saveGear()};
+  const arr=S[key],i=arr.findIndex(x=>x.id===o.id);if(i>=0)arr[i]=Object.assign({},arr[i],o);else arr.push(o);form.reset();delete form.dataset.edit;saveGear()};
   form.onreset=()=>delete form.dataset.edit}
 gearForm($('#bf'),'bows',['name','dw','dl','notes']);
+function openBow(x){const f=$('#bf');f.reset();delete f.dataset.edit;$('#bPri').checked=x?priBow()===x:!S.bows.length;$('#bTitle').textContent=x?'Edit bow':'Add bow';
+  if(x){for(const k of ['name','dw','dl','notes'])f.elements[k].value=x[k]||'';f.dataset.edit=x.id}$('#bSheet').hidden=false;$('#bSheet .sheetbox').scrollTop=0}
+const closeBow=()=>{$('#bSheet').hidden=true};
+$('#bNew').onclick=()=>openBow(null);document.querySelectorAll('.bcx').forEach(b=>b.onclick=closeBow);$('#bSheet').addEventListener('click',e=>{if(e.target.id==='bSheet')closeBow()});
+$('#bf').addEventListener('submit',()=>{const nm=$('#bf').elements.name.value.trim(),pri=$('#bPri').checked,id=$('#bf').dataset.edit;setTimeout(()=>{const b=id?S.bows.find(x=>x.id===id):S.bows.filter(x=>x.name===nm).pop();if(b&&pri){S.bows.forEach(x=>x.primary=x===b);saveGear()}closeBow()},0)},true);
 function gearList(el,key,form,desc){const a=S[key];el.innerHTML=a.length?a.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><div><b>${esc(x.name)}</b><div class="meta status">${desc(x)}</div></div><div class="row">${key==='bows'?(priBow()===x?'<span class="ttag">★ Primary</span>':`<button data-p="${esc(x.id)}">Make primary</button>`):''}<button data-e="${esc(x.id)}">Edit</button><button data-d="${esc(x.id)}">Delete</button></div></div>`).join(''):'<p class="status">None yet.</p>';
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.bows.forEach(x=>x.primary=x.id===b.dataset.p);saveGear()});
-  el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=a.find(x=>x.id===b.dataset.e);for(const k in x)if(form.elements[k])form.elements[k].value=x[k];form.dataset.edit=x.id;form.scrollIntoView({behavior:'smooth'})});
+  el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=a.find(x=>x.id===b.dataset.e);if(key==='bows'){openBow(x);return}for(const k in x)if(form.elements[k])form.elements[k].value=x[k];form.dataset.edit=x.id;form.scrollIntoView({behavior:'smooth'})});
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S[key]=a.filter(x=>x.id!==b.dataset.d);saveGear()}else{b.dataset.c=1;b.textContent='Tap to confirm'}})}
 const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'—';
 
@@ -1667,7 +1733,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-37',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-38',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
