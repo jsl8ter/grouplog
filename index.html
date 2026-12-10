@@ -243,7 +243,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   </div><p class="note" id="unitNote"></p></div>
   <div class="grid tiles3" id="tiles"></div>
   <div class="card"><div class="bhead"><h3>Group size by distance</h3><div class="seg bseg" id="binSeg" role="group" aria-label="Distance bin size"><button type="button" data-b="5">5 yd</button><button type="button" data-b="10">10 yd</button><button type="button" data-b="20">20 yd</button></div><div class="seg bseg" id="binU" role="group" aria-label="Units"><button type="button" data-u="in">Inches</button><button type="button" data-u="moa">MOA</button></div></div>
-    <p class="verdict" id="binOut" hidden></p><div class="scroll"><div class="fig" id="bins" style="min-height:240px"></div></div><div class="legend" id="lg4"></div>
+    <p class="verdict" id="binOut" style="white-space:pre-line" hidden></p><div class="scroll"><div class="fig" id="bins" style="min-height:240px"></div></div><div class="legend" id="lg4"></div>
     <p class="note" id="binNote"></p></div>
   <div class="two">
     <div class="card"><h3>Every arrow, relative to aim</h3><div class="sq" id="ovl"></div><div class="legend" id="lg1"></div><p class="note" id="ovlNote"></p></div>
@@ -1683,7 +1683,7 @@ function renderWind(gs){const el=$('#windOut'),rows=[];
   el.innerHTML=h}
 /* ----- group size by distance, binned ----- */
 let binW=+(localStorage.getItem('grouplog-binw')||10);if(![5,10,20].includes(binW))binW=10;let binGs=[];const binsEl=$('#bins');
-let binM=localStorage.getItem('grouplog-binu')==='moa';
+let KN=[];let binM=localStorage.getItem('grouplog-binu')==='moa';
 const binSegUI=()=>{document.querySelectorAll('#binSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===binW));document.querySelectorAll('#binU button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.u==='moa')===binM))};
 document.querySelectorAll('#binU button').forEach(b=>b.onclick=e=>{e.stopPropagation();binM=b.dataset.u==='moa';try{localStorage.setItem('grouplog-binu',binM?'moa':'in')}catch{};binSegUI();drawBins(binGs)});
 document.querySelectorAll('#binSeg button').forEach(b=>b.onclick=e=>{e.stopPropagation();binW=+b.dataset.b;try{localStorage.setItem('grouplog-binw',binW)}catch{};binSegUI();drawBins(binGs)});
@@ -1695,7 +1695,7 @@ function drawBins(gs){binGs=gs;const el=binsEl,w=binW;
   ok.forEach(g=>{const lo=Math.floor(+g.dist/w)*w,k=keyOf(g);names[k]=multi?arrowName(g):'All';const b=bins[lo]=bins[lo]||{};(b[k]=b[k]||[]).push(gstats(g.shots).es*(binM?k2m(+g.dist):1))});
   const los=Object.keys(bins).map(Number).sort((a,b)=>a-b),keys=Object.keys(names).sort((a,b)=>ok.filter(g=>keyOf(g)===b).length-ok.filter(g=>keyOf(g)===a).length);
   if(!los.length){$('#binOut').hidden=true;el.innerHTML='<p class="status">Shoot groups of 2+ arrows to see this chart.</p>';$('#lg4').innerHTML='';$('#binNote').textContent='';return}
-  const nk=keys.length,L=40,R=8,T=22,B=44,vw=el.parentElement.clientWidth||600,H=el.clientHeight||240;
+  const nk=keys.length,L=40,R=8,T=34,B=44,vw=el.parentElement.clientWidth||600,H=el.clientHeight||240;
   const fitSlot=(vw-L-R)/los.length,slot=Math.max(fitSlot,nk*12+(nk-1)*3+12,46),W=Math.max(vw,L+R+los.length*slot),bw=Math.min(44,(slot-14-(nk-1)*3)/nk);
   el.style.width=W+'px';
   const vals=[];los.forEach(lo=>keys.forEach(k=>{const a=bins[lo][k];if(a)vals.push(a.reduce((x,y)=>x+y,0)/a.length)}));
@@ -1710,12 +1710,20 @@ function drawBins(gs){binGs=gs;const el=binsEl,w=binW;
       if(bw>=24||nk===1)s+=`<text x="${(x+bw/2).toFixed(1)}" y="${(Y(m)-5).toFixed(1)}" text-anchor="middle" font-size="${bw<30?11:13}" font-weight="600" fill="var(--ink)">${f1(m)}${binM?'':'″'}</text>`});
     const lab=`${lo}–${lo+w-1}`+(sw>=70?' yd':''),cnt=sw>=64?`${n} group${n===1?'':'s'}`:`${n}`;
     s+=`<text x="${cx.toFixed(1)}" y="${H-B+17}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${lab}</text><text x="${cx.toFixed(1)}" y="${H-B+33}" text-anchor="middle" font-size="11" fill="var(--mut)">${cnt}</text>`});
+  /* where does accuracy start to drop off? baseline = closest range with 2+ groups; knee = first range 20%+ worse in MOA that stays 10%+ worse after */
+  KN=[];if(binM)keys.forEach(k=>{const q=los.map(lo=>{const v=bins[lo][k];return v&&v.length>=2?{lo,m:v.reduce((x,y)=>x+y,0)/v.length,n:v.length}:null}).filter(Boolean);
+    if(q.length<3){KN.push({k,few:true});return}const two=q.length>=4&&q[1].m<=q[0].m*1.2,base=two?(q[0].m+q[1].m)/2:q[0].m;let ki=-1;
+    for(let i=two?2:1;i<q.length;i++)if(q[i].m>base*1.2&&q.slice(i+1).every(x=>x.m>base*1.1)){ki=i;break}
+    if(ki<0){KN.push({k,base,lo:null,max:q[q.length-1].lo+w-1});return}
+    const after=q.slice(ki),am=after.reduce((x,y)=>x+y.m,0)/after.length;KN.push({k,base,lo:q[ki].lo,pct:Math.round((am/base-1)*100)})});
+  if(binM&&!multi&&KN[0]&&!KN[0].few){const k=KN[0],y=Y(k.base).toFixed(1);
+    s+=`<path d="M${L} ${y}H${W-R}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".6"/>`;
+    if(k.lo!=null){const i=los.indexOf(k.lo),x=(L+sw*i).toFixed(1);s+=`<path d="M${x} ${T-20}V${H-B}" stroke="var(--yel)" stroke-width="3"/><text x="${+x+5}" y="${T-8}" font-size="11" font-weight="700" fill="var(--ink)">drops off</text>`}}
   el.innerHTML=s+'</svg>';
   $('#lg4').innerHTML=multi?keys.map(k=>`<span><i style="background:${arrowColor(k)}"></i>${esc(names[k])}</span>`).join(''):'';
-  let tr='';if(binM&&los.length>1){const all=los.map(lo=>{const a=Object.values(bins[lo]).flat();return a.reduce((x,y)=>x+y,0)/a.length}),f=all[0],l=all[all.length-1],ch=(l/f-1)*100;
-    tr=Math.abs(ch)<10?' Your accuracy holds about the same as distance grows.':ch>0?` Your MOA grows about ${ch.toFixed(0)}% from the closest to the farthest range, so your groups open up faster than distance alone explains.`:` Your MOA shrinks about ${(-ch).toFixed(0)}% from the closest to the farthest range, so you hold accuracy well at distance.`}
+  let tr='';if(binM&&KN.length){tr=multi?KN.map(k=>`${names[k.k]}: `+(k.few?'needs 3+ ranges':k.lo==null?`steady out to ${k.max} yd`:`holds to about ${k.lo} yd, then ${k.pct}% bigger`)).join('\n'):(k=>k.few?'Shoot groups at 3 or more ranges (2+ groups each) to find where your accuracy starts to drop off.':k.lo==null?`Accuracy holds steady out to ${k.max} yd. No drop-off yet.`:`Accuracy holds to about ${k.lo} yd, then groups run ${k.pct}% bigger in MOA. That’s where distance starts to cost you.`)(KN[0])}
   const bo=$('#binOut');bo.hidden=!tr;bo.textContent=tr.trim();
-  $('#binNote').textContent=(binM?'Bars show average group size in MOA, so every distance is on equal footing: 1 MOA ≈ 1″ at 100 yd, 0.5″ at 50 yd, 0.2″ at 20 yd. Flat bars mean equal accuracy at every range; lower is better.':'Bars show average group size in inches (widest spread between two arrows).')+' The number under each bar is how many groups. Distances in yards; uses the bow, arrow and position filters above.'}
+  $('#binNote').textContent=(binM?'Bars show average group size in MOA, so every distance is on equal footing: 1 MOA ≈ 1″ at 100 yd, 0.5″ at 50 yd, 0.2″ at 20 yd. Flat bars mean equal accuracy at every range; lower is better.'+(!multi&&KN[0]&&!KN[0].few?' The dashed line is your close-range accuracy; the yellow line marks where it drops off.':''):'Bars show average group size in inches (widest spread between two arrows).')+' The number under each bar is how many groups. Distances in yards; uses the bow, arrow and position filters above.'}
 const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawTrend(trendGs)}});mro.observe(trendEl);
 const bro=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawBins(binGs)});bro.observe(binsEl.parentElement);
 $('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
@@ -1759,7 +1767,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-43',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-44',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
