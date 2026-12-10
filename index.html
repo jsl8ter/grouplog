@@ -258,6 +258,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 
 <section id="v-gear" hidden>
   <div class="two">
+    <div class="card"><h2>Bows</h2>
+      <button class="pri" type="button" id="bNew" style="margin-top:6px">Add bow</button>
+      <div id="bList" style="margin-top:14px"></div></div>
     <div class="card"><h2>Arrow builds</h2>
       <button class="pri" type="button" id="abNew" style="margin-top:6px">Build arrow</button>
       <div id="aList" style="margin-top:14px"></div></div>
@@ -364,9 +367,6 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <div class="card" id="tcard"><h2>Targets</h2>
       <button class="pri" type="button" id="tNew" style="margin-top:6px">Add target</button>
       <div id="tList" style="margin-top:6px"></div></div>
-    <div class="card"><h2>Bows</h2>
-      <button class="pri" type="button" id="bNew" style="margin-top:6px">Add bow</button>
-      <div id="bList" style="margin-top:14px"></div></div>
   </div>
 </section>
 <section id="v-feedback" hidden>
@@ -1744,7 +1744,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-40',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-41',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
