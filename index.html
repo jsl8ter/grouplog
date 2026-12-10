@@ -55,9 +55,10 @@ button:disabled{opacity:.45;cursor:default}
 #loupe{position:absolute;top:8px;left:8px;width:130px;height:130px;z-index:2;border-radius:50%;border:3px solid var(--yel);display:none;pointer-events:none;background:#000}
 .hint{font-size:15px;color:var(--mut);margin:8px 0}
 .wxbox{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}.wxbox summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.wxh{font:700 20px 'Barlow Condensed',Barlow,sans-serif}
+.aopts{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 4px}.aopt{display:flex;align-items:center;gap:8px}.aopt>span{font-size:14px;color:var(--mut);min-width:3.2em}.aopt .bseg button{padding:6px 10px;min-height:38px;font-size:15px}.dgrad{display:inline-block;width:120px;height:10px;border-radius:5px;vertical-align:-1px;margin:0 6px}
 .bhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}.bhead h3{margin:0}.bseg button{padding:8px 12px;min-height:40px}#bins{min-width:100%}
 .sx summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}.sx summary::-webkit-details-marker{display:none}.sx summary h3{margin:0;flex:1}.sx summary::after{content:"Show";color:var(--mut);font-size:15px}.sx[open] summary::after{content:"Hide"}.sx[open] summary{margin-bottom:8px}
-.tiles3{margin-bottom:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles3 .num{font-size:26px}.tiles3 small{display:block;line-height:1.25}.sfil .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#unitNote{margin-bottom:0}
+.tiles3{margin-bottom:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles3 .num{font-size:26px}.tu{font-size:15px}.tiles3 small{display:block;line-height:1.25}.sfil .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#unitNote{margin-bottom:0}
 .stat{border-left:4px solid var(--yel);padding:2px 0 2px 10px}
 .stat .num{font-size:30px}.stat small{display:block;color:var(--mut);font-size:14px}
 #rc{width:auto;max-width:100%;height:auto;max-height:420px;display:block;border-radius:10px;margin:0 auto;background:var(--bg)}
@@ -237,17 +238,23 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </section>
 
 <section id="v-stats" hidden>
-  <div class="card sfil"><div class="grid">
-    <label>Distance<select id="s-dist"></select></label><label id="sBowL">Bow<select id="s-bow"></select></label>
-    <label>Arrow build<select id="s-arrow"></select></label><label id="sPosL">Position<select id="s-pos"></select></label>
-  </div><p class="note" id="unitNote"></p></div>
-  <div class="grid tiles3" id="tiles"></div>
+  <div class="card sfil" id="sFil"><div class="grid"><label id="sBowL">Bow<select id="s-bow"></select></label><label id="sPosL">Position<select id="s-pos"></select></label></div></div>
   <div class="card"><div class="bhead"><h3>Group size by distance</h3><div class="seg bseg" id="binSeg" role="group" aria-label="Distance bin size"><button type="button" data-b="5">5 yd</button><button type="button" data-b="10">10 yd</button><button type="button" data-b="20">20 yd</button></div><div class="seg bseg" id="binU" role="group" aria-label="Units"><button type="button" data-u="in">Inches</button><button type="button" data-u="moa">MOA</button></div></div>
     <p class="verdict" id="binOut" style="white-space:pre-line" hidden></p><div class="scroll"><div class="fig" id="bins" style="min-height:240px"></div></div><div class="legend" id="lg4"></div>
     <p class="note" id="binNote"></p></div>
-  <div class="two">
-    <div class="card"><h3>Every arrow, relative to aim</h3><div class="sq" id="ovl"></div><div class="legend" id="lg1"></div><p class="note" id="ovlNote"></p></div>
-    <div class="card"><h3>Progress over time</h3><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
+  <div class="card" id="aimCard"><h3>Where arrows hit</h3>
+    <div class="grid"><label>Distance<select id="s-dist"></select></label><label>Arrow build<select id="s-arrow"></select></label></div>
+    <div class="aopts">
+      <div class="aopt"><span>Show</span><div class="seg bseg" id="aShow"><button type="button" data-v="all">Every arrow</button><button type="button" data-v="walk">By distance</button></div></div>
+      <div class="aopt"><span>Bins</span><div class="seg bseg" id="aBin"><button type="button" data-v="5">5 yd</button><button type="button" data-v="10">10 yd</button><button type="button" data-v="20">20 yd</button></div></div>
+      <div class="aopt"><span>Color</span><div class="seg bseg" id="aCol"><button type="button" data-v="arrow">Arrow build</button><button type="button" data-v="dist">Distance</button></div></div>
+      <div class="aopt"><span>Units</span><div class="seg bseg" id="aUnit"><button type="button" data-v="in">Inches</button><button type="button" data-v="moa">MOA</button></div></div>
+    </div>
+    <p class="verdict" id="aimOut" style="white-space:pre-line" hidden></p>
+    <div class="sq" id="ovl"></div><div class="legend" id="lg1"></div>
+    <div class="grid tiles3" id="tiles" style="margin:14px 0 0"></div>
+    <p class="note" id="ovlNote"></p></div>
+  <div class="card"><h3>Progress over time</h3><div class="card"><h3>Progress over time</h3><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
       <p class="note">Each dot is one group, sized in MOA so different distances compare fairly. Lower is tighter.</p></div>
   </div>
   <details class="card sx"><summary><h3>Compare two setups</h3></summary>
@@ -369,7 +376,6 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <div class="card" id="tcard"><h2>Targets</h2>
       <button class="pri" type="button" id="tNew" style="margin-top:6px">Add target</button>
       <div id="tList" style="margin-top:6px"></div></div>
-  </div>
 </section>
 <section id="v-feedback" hidden>
   <div class="two">
@@ -1574,7 +1580,7 @@ function SG(){return S.groups.flatMap(g=>{const m=g.mix;if(!m||!g.shots||m.lengt
   return[...new Set(m)].map(id=>{const a=S.arrows.find(x=>x.id===id);return Object.assign({},g,{id:g.id+'~'+id,arrowId:id,arrowName:a?a.name:id?'Deleted arrow build':'No arrow build',shots:g.shots.filter((_,i)=>m[i]===id),shotCount:null,mix:undefined})})})}
 function base(skip){const b=$('#s-bow').value,a=$('#s-arrow').value,p=$('#s-pos').value;
   return SG().filter(g=>okG(g)&&(skip==='bow'||!b||g.bowId===b)&&(skip==='arrow'||!a||g.arrowId===a)&&(!p||g.pos===p))}
-const atDist=gs=>{const d=$('#s-dist').value;return d==='all'?gs:gs.filter(g=>String(g.dist)===d)};
+const atDist=gs=>{const d=$('#s-dist').value;return!d||d==='all'?gs:gs.filter(g=>g.dist!=null&&binLo(g.dist)===+d)};
 function pool(gs,forceInch){const r=[],cxs=[],cys=[];let es=0,ne=0,n=0;
   gs.forEach(g=>{const k=forceInch?1:fac(g),s=gstats(g.shots);n+=s.n;cxs.push(s.cx*k);cys.push(s.cy*k);if(s.n>=2){r.push(...s.r.map(v=>v*k));es+=s.es*k;ne++}});
   const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,sd=a=>{if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
@@ -1586,26 +1592,30 @@ const arrowName=g=>g.arrowName||'No arrow set';
 /* two-sided p-value for Welch's t (Hill's approximation, good enough for a plain-language verdict) */
 function pT(t,df){t=Math.abs(t);if(!isFinite(t)||!isFinite(df)||df<1)return 1;const z=t*(1-1/(4*df))/Math.sqrt(1+t*t/(2*df));
   const Phi=x=>{const k=1/(1+0.2316419*x),d=0.3989423*Math.exp(-x*x/2);return 1-d*k*(0.3193815+k*(-0.3565638+k*(1.781478+k*(-1.821256+k*1.330274))))};return 2*(1-Phi(z))}
+const AO=(()=>{try{return Object.assign({show:'all',bin:5,col:'arrow',unit:'in'},JSON.parse(localStorage.getItem('grouplog-aim')||'{}'))}catch{return{show:'all',bin:5,col:'arrow',unit:'in'}}})();
+const aoSave=()=>{try{localStorage.setItem('grouplog-aim',JSON.stringify(AO))}catch{}};
+const aoUI=()=>[['#aShow','show'],['#aBin','bin'],['#aCol','col'],['#aUnit','unit']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',String(AO[k])===b.dataset.v)));
+[['#aShow','show'],['#aBin','bin'],['#aCol','col'],['#aUnit','unit']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=e=>{e.stopPropagation();AO[k]=k==='bin'?+b.dataset.v:b.dataset.v;aoSave();renderStats()}));
+const binLo=d=>Math.floor(+d/AO.bin)*AO.bin;
 function renderStats(){
-  const ds=[...new Set(S.groups.filter(okG).map(g=>g.dist))].filter(v=>v!=null).sort((a,b)=>a-b);
-  const cnt={};SG().forEach(g=>{if(okG(g))cnt[g.dist]=(cnt[g.dist]||0)+g.shots.length});
-  const dSel=$('#s-dist'),prev=dSel.value;dSel.innerHTML=ds.map(d=>`<option value="${esc(d)}">${esc(d)} yd</option>`).join('')+'<option value="all">All distances</option>';
-  if(distChosen&&[...dSel.options].some(o=>o.value===prev))dSel.value=prev;else{const top=ds.slice().sort((a,b)=>cnt[b]-cnt[a])[0];dSel.value=top!=null?String(top):'all'}
   opts($('#s-bow'),S.bows.map(b=>[b.id,b.name]),'bows');opts($('#s-arrow'),S.arrows.map(a=>[a.id,a.name]),'arrows');opts($('#s-pos'),[...new Set(S.groups.map(g=>g.pos))].filter(Boolean).map(p=>[p,p]),'positions');
-  const dv=dSel.value;SU.moa=dv==='all';
-  $('#unitNote').textContent=SU.moa?'Sizes in MOA so near and far groups compare fairly (1 MOA ≈ 1″ at 100 yd).':'';
-  $('#sBowL').hidden=S.bows.length<=1&&!$('#s-bow').value;$('#sPosL').hidden=$('#s-pos').options.length<=2&&!$('#s-pos').value;
-  const gs=atDist(base()),P=pool(gs);
-  $('#tiles').innerHTML=gs.length?tile(P.groups,'groups · '+P.n+' arrows')+tile(fu(P.es),'avg group size'+(!SU.moa&&isFinite(P.es)?' · '+f1(P.es*k2m(+dv))+' MOA':''))+tile(isFinite(P.px)?fu(Math.hypot(P.px,P.py)):'—',isFinite(P.px)?'avg impact, '+poiU(P.px,P.py):'avg impact from aim')
-    :'<p class="status">No groups match these filters yet.</p>';
-  renderH2H();renderOverlay(gs);drawTrend(gs);renderSight();renderWind(gs);renderBins()}
+  $('#sBowL').hidden=S.bows.length<=1&&!$('#s-bow').value;$('#sPosL').hidden=$('#s-pos').options.length<=2&&!$('#s-pos').value;$('#sFil').hidden=$('#sBowL').hidden&&$('#sPosL').hidden;
+  aoUI();SU.moa=AO.unit==='moa';
+  const cnt={};base().forEach(g=>{if(isFinite(+g.dist)&&g.dist!=null){const lo=binLo(g.dist);cnt[lo]=(cnt[lo]||0)+1}});
+  const los=Object.keys(cnt).map(Number).sort((a,b)=>a-b),dSel=$('#s-dist'),prev=dSel.value;
+  dSel.innerHTML='<option value="all">All distances</option>'+los.map(lo=>`<option value="${lo}">${AO.bin===1?lo:lo+'–'+(lo+AO.bin-1)} yd · ${cnt[lo]} group${cnt[lo]===1?'':'s'}</option>`).join('');
+  if([...dSel.options].some(o=>o.value===prev))dSel.value=prev;else if(prev&&prev!=='all'){const n=binLo(+prev);dSel.value=los.includes(n)?String(n):'all'}else dSel.value='all';
+  const gs=atDist(base()),P=pool(gs),one=dSel.value!=='all';
+  const tu=v=>String(v).replace(' MOA','<span class="tu"> MOA</span>');
+  $('#tiles').innerHTML=gs.length?tile(P.groups,'groups · '+P.n+' arrows')+tile(tu(fu(P.es)),'avg group size')+tile(isFinite(P.px)?tu(fu(Math.hypot(P.px,P.py))):'—',isFinite(P.px)?'avg impact, '+poiU(P.px,P.py):'avg impact from aim'):'';
+  renderH2H();renderAim(gs);drawTrend(base('arrow'));renderSight();renderWind(gs);renderBins()}
 /* ----- head to head ----- */
 function renderH2H(){const kind=$('#h-kind').value,key=kind==='arrow'?'arrowId':'bowId',nk=kind==='arrow'?'arrowName':'bowName',col=kind==='arrow'?arrowColor:bowColor;
   const gs=atDist(base(kind)),items={};gs.forEach(g=>{const id=g[key]||'';(items[id]=items[id]||{id,name:g[nk]||(kind==='arrow'?'No arrow set':'No bow set'),gs:[],n:0}).gs.push(g);items[id].n+=g.shots.length});
   const list=Object.values(items).sort((a,b)=>b.n-a.n),o=$('#h-out'),selA=$('#h-a'),selB=$('#h-b');
   const fill=(el,def)=>{const v=el.value;el.innerHTML=list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');el.value=list.some(x=>x.id===v)?v:def};
   fill(selA,list[0]&&list[0].id);fill(selB,list[1]&&list[1].id);if(selA.value===selB.value&&list.length>1)selB.value=list.find(x=>x.id!==selA.value).id;
-  const where=SU.moa?'across all distances':'at '+$('#s-dist').value+' yd';
+  const dsv=$('#s-dist').value,where=dsv==='all'?'across all distances':'at '+dsv+'–'+(+dsv+AO.bin-1)+' yd';
   if(list.length<2){o.innerHTML=`<p class="status">To compare, shoot at least two different ${kind==='arrow'?'arrow builds':'bows'} ${esc(where)}. Groups only count if their ${kind==='arrow'?'arrow build':'bow'} is set.</p>`;return}
   const A=items[selA.value],B=items[selB.value];if(!A||!B||A===B){o.innerHTML='<p class="status">Pick two different ones to compare.</p>';return}
   const pa=pool(A.gs),pb=pool(B.gs);
@@ -1620,19 +1630,48 @@ function renderH2H(){const kind=$('#h-kind').value,key=kind==='arrow'?'arrowId':
   const dy=pa.py-pb.py,dx=pa.px-pb.px,imp=Math.hypot(dx,dy)>=(SU.moa?0.25:0.3)?`They also hit in different places: <b>${esc(A.name)}</b> lands ${f1(Math.abs(dy))}${UN()} ${dy>=0?'higher':'lower'} and ${f1(Math.abs(dx))}${UN()} ${dx>=0?'right':'left'} of ${esc(B.name)}, so check your sight when switching.`:'Both hit in about the same place.';
   o.innerHTML=`<p class="verdict">${verdict} ${conf}</p>${bar(A,pa)}${bar(B,pb)}<p class="note">${imp} Bars show mean radius (shorter is tighter); the dark band is the margin of error.</p>`}
 ['#h-kind','#h-a','#h-b'].forEach(s=>$(s).addEventListener('change',renderH2H));
-/* ----- arrow plot ----- */
-function renderOverlay(gs){const sc=g=>g.shots.map(p=>[p[0]*fac(g),p[1]*fac(g)]);let ext=1;gs.forEach(g=>sc(g).forEach(p=>ext=Math.max(ext,Math.abs(p[0]),Math.abs(p[1]))));ext=Math.ceil(ext+.3);
-  const step=ext>12?Math.ceil(ext/8):1,V=400,c=V/2,k=(V/2-14)/ext;
-  let svg=`<svg viewBox="0 0 ${V} ${V}" role="img" aria-label="All arrows relative to aim point"><rect width="${V}" height="${V}" rx="12" fill="var(--bg)"/>`;
+/* ----- where arrows hit: every arrow, or average impact by distance (does it walk?) ----- */
+const DRAMP=['#f2c200','#f08a00','#e0402a','#b0207a','#5a2a9a'];
+function dcol(d,d0,d1){const t=d1>d0?Math.min(1,Math.max(0,(d-d0)/(d1-d0))):0,x=t*(DRAMP.length-1),i=Math.min(DRAMP.length-2,Math.floor(x)),f=x-i;
+  const h=c=>[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)),a=h(DRAMP[i]),b=h(DRAMP[i+1]);return'#'+a.map((v,j)=>Math.round(v+(b[j]-v)*f).toString(16).padStart(2,'0')).join('')}
+function walkFit(gs){const by={};gs.forEach(g=>{if(g.dist!=null&&isFinite(+g.dist))(by[binLo(g.dist)]=by[binLo(g.dist)]||[]).push(g)});
+  const pts=Object.keys(by).map(Number).sort((a,b)=>a-b).map(lo=>{const q=pool(by[lo],true),d=by[lo].reduce((s,g)=>s+ +g.dist,0)/by[lo].length;return{lo,d,x:q.px,y:q.py,n:by[lo].length}}).filter(p=>isFinite(p.x));
+  if(pts.length<3)return{pts,few:true};const n=pts.length,md=pts.reduce((s,p)=>s+p.d,0)/n,sl=k=>{const m=pts.reduce((s,p)=>s+p[k],0)/n;let a=0,b=0;pts.forEach(p=>{a+=(p.d-md)*(p[k]-m);b+=(p.d-md)**2});return b?a/b:0};
+  const d0=pts[0].d,d1=pts[n-1].d;return{pts,d0,d1,dy:sl('y')*(d1-d0),dx:sl('x')*(d1-d0)}}
+function renderAim(gs){const V=400,c=V/2,walk=AO.show==='walk',byDist=AO.col==='dist';
+  const dl=gs.map(g=>+g.dist).filter(isFinite),d0=Math.min(...dl),d1=Math.max(...dl);
+  const byA={};gs.forEach(g=>{(byA[g.arrowId]=byA[g.arrowId]||{name:arrowName(g),gs:[]}).gs.push(g)});const ids=Object.keys(byA).sort((a,b)=>byA[b].gs.length-byA[a].gs.length);
+  if(!gs.length){$('#ovl').innerHTML='<p class="status">No groups match these choices.</p>';$('#lg1').innerHTML='';$('#ovlNote').textContent='';$('#aimOut').hidden=true;return}
+  /* walk series: per build, per distance bin */
+  const W={};if(walk)ids.forEach(id=>{const by={};byA[id].gs.forEach(g=>{if(g.dist!=null)(by[binLo(g.dist)]=by[binLo(g.dist)]||[]).push(g)});
+    W[id]=Object.keys(by).map(Number).sort((a,b)=>a-b).map(lo=>{const q=pool(by[lo]);return{lo,x:q.px,y:q.py,es:q.es,n:by[lo].length}}).filter(p=>isFinite(p.x))});
+  let ext=1;if(walk)ids.forEach(id=>W[id].forEach(p=>ext=Math.max(ext,(Math.abs(p.x)+(p.es||0)/4)*1.15,(Math.abs(p.y)+(p.es||0)/4)*1.15)));
+  else gs.forEach(g=>g.shots.forEach(p=>ext=Math.max(ext,Math.abs(p[0]*fac(g)),Math.abs(p[1]*fac(g)))));
+  ext=Math.ceil(ext+.3);const step=ext>12?Math.ceil(ext/8):1,k=(V/2-14)/ext;
+  let svg=`<svg viewBox="0 0 ${V} ${V}" role="img" aria-label="Arrow impacts relative to aim point"><rect width="${V}" height="${V}" rx="12" fill="var(--bg)"/>`;
   for(let r=step;r<=ext;r+=step)svg+=`<circle cx="${c}" cy="${c}" r="${r*k}" fill="none" stroke="var(--line)"/>`;
   svg+=`<path d="M${c} 8V${V-8}M8 ${c}H${V-8}" stroke="var(--line)"/><circle cx="${c}" cy="${c}" r="5" fill="#ffc62e" stroke="#000" stroke-width="1"/>`;
-  const byA={};gs.forEach(g=>{(byA[g.arrowId]=byA[g.arrowId]||{name:arrowName(g),gs:[]}).gs.push(g)});
-  for(const id in byA){const col=arrowColor(id);byA[id].gs.forEach(g=>sc(g).forEach(p=>svg+=`<circle cx="${(c+p[0]*k).toFixed(1)}" cy="${(c-p[1]*k).toFixed(1)}" r="4" fill="${col}" fill-opacity=".75"/>`))}
-  for(const id in byA){const col=arrowColor(id),q=pool(byA[id].gs),x=c+q.px*k,y=c-q.py*k;svg+=`<path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="#fff" stroke-width="6"/><path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="${col}" stroke-width="3.5"/>`}
+  const X=v=>(c+v*k).toFixed(1),Y=v=>(c-v*k).toFixed(1);
+  if(!walk){ids.forEach(id=>{const col=arrowColor(id);byA[id].gs.forEach(g=>{const f=fac(g),cc=byDist?dcol(+g.dist,d0,d1):col;g.shots.forEach(p=>svg+=`<circle cx="${X(p[0]*f)}" cy="${Y(p[1]*f)}" r="4" fill="${cc}" fill-opacity=".8"/>`)})});
+    if(!byDist)ids.forEach(id=>{const col=arrowColor(id),q=pool(byA[id].gs),x=+X(q.px),y=+Y(q.py);svg+=`<path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="#fff" stroke-width="6"/><path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="${col}" stroke-width="3.5"/>`})}
+  else{ids.forEach(id=>{const col=arrowColor(id),p=W[id];
+      p.forEach(q=>{if(isFinite(q.es)&&q.es>0)svg+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${(q.es/2*k).toFixed(1)}" fill="${byDist?dcol(q.lo+AO.bin/2,d0,d1):col}" fill-opacity=".10" stroke="${byDist?dcol(q.lo+AO.bin/2,d0,d1):col}" stroke-opacity=".45" stroke-dasharray="4 3"/>`});
+      if(p.length>1)svg+=`<path d="${p.map((q,i)=>(i?'L':'M')+X(q.x)+' '+Y(q.y)).join('')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-opacity="${byDist?.5:.9}"/>`});
+    ids.forEach(id=>{const col=arrowColor(id);W[id].forEach(q=>{const cc=byDist?dcol(q.lo+AO.bin/2,d0,d1):col;svg+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="9" fill="${cc}" stroke="#fff" stroke-width="2"/><text x="${X(q.x)}" y="${(+Y(q.y)+3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${q.lo}</text>`})})}
   svg+=`<text x="${c+step*k+3}" y="${c-4}" font-size="12" fill="var(--mut)">${step}${SU.moa?' MOA':'″'}</text></svg>`;
-  $('#ovl').innerHTML=gs.length?svg:'<p class="status">No groups match these filters.</p>';
-  $('#lg1').innerHTML=Object.keys(byA).map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(byA[id].name)}</span>`).join('');
-  $('#ovlNote').textContent=`Dots are arrows; crosses are each build’s average impact. Rings every ${SU.moa?step+' MOA':step>1?step+' inches':'inch'} from the aim point.`}
+  $('#ovl').innerHTML=svg;
+  const lgA=ids.map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(byA[id].name)}</span>`).join('');
+  $('#lg1').innerHTML=byDist?`<span>${isFinite(d0)?d0:''} yd<i class="dgrad" style="background:linear-gradient(90deg,${DRAMP.join(',')})"></i>${isFinite(d1)?d1:''} yd</span>`+(walk&&ids.length>1?lgA:''):lgA;
+  const ring=SU.moa?step+' MOA':step>1?step+' inches':'inch';
+  $('#ovlNote').textContent=walk?`Each numbered dot is the average impact for one ${AO.bin}-yd range (the number is where the range starts, in yards), joined from near to far. The dashed circle around it is the average group size there. Rings every ${ring} from the aim point.`
+    :`Dots are arrows${byDist?', colored by distance':''}${byDist?'':'; crosses are each build’s average impact'}. Rings every ${ring} from the aim point.`;
+  /* does impact walk with distance? */
+  const out=$('#aimOut');if($('#s-dist').value!=='all'){out.hidden=true;return}
+  const lines=ids.map(id=>{const f=walkFit(byA[id].gs),pre=ids.length>1?byA[id].name+': ':'';if(f.few)return pre+(ids.length>1?'needs 3+ ranges':'Shoot at 3 or more ranges to see whether your impact walks with distance.');
+    const parts=[];if(Math.abs(f.dy)>=1)parts.push(`${f1(Math.abs(f.dy))}″ ${f.dy<0?'lower':'higher'}`);if(Math.abs(f.dx)>=1)parts.push(`${f1(Math.abs(f.dx))}″ ${f.dx<0?'left':'right'}`);
+    const rng=`${Math.round(f.d0)} to ${Math.round(f.d1)} yd`;
+    return pre+(parts.length?(ids.length>1?'':'Impact ')+`walks ${parts.join(' and ')} from ${rng}`:(ids.length>1?'':'Impact ')+`stays put from ${rng}`)+(ids.length>1?'':'.')});
+  out.textContent=lines.join('\n');out.hidden=!lines.length}
 /* ----- progress over time ----- */
 let trendGs=[];const trendEl=$('#trend');
 function drawTrend(gs){trendGs=gs;const pts=gs.map(g=>{const s=gstats(g.shots);return s.n>=2?{t:g.ts,v:s.mr*k2m(+g.dist),id:g.arrowId,name:arrowName(g)}:null}).filter(p=>p&&isFinite(p.v)).sort((a,b)=>a.t-b.t);
@@ -1653,7 +1692,7 @@ function drawTrend(gs){trendGs=gs;const pts=gs.map(g=>{const s=gstats(g.shots);r
   const ch=v0>0?(v1/v0-1)*100:0;out.innerHTML=Math.abs(ch)<5?`Holding steady from ${esc(fmt(t0))} to ${esc(fmt(t1))}.`:`Your groups have <b>${ch<0?'tightened':'opened up'} about ${Math.abs(ch).toFixed(0)}%</b> from ${esc(fmt(t0))} to ${esc(fmt(t1))}.`}
 /* ----- sight check ----- */
 function renderSight(){const gs=base(),builds=new Set(gs.map(g=>g.arrowId)),bows=new Set(gs.map(g=>g.bowId));
-  $('#sightNote').textContent=builds.size>1||bows.size>1?'Showing more than one '+(builds.size>1?'arrow build':'bow')+'. Pick one bow and one arrow build in the filters above for an accurate sight check; different setups can hit at different heights.':'Average impact at each distance, measured from your aim point.';
+  $('#sightNote').textContent=builds.size>1||bows.size>1?'Showing more than one '+(builds.size>1?'arrow build':'bow')+'. Pick one arrow build on Where arrows hit (and one bow) for an accurate sight check; different setups can hit at different heights.':'Average impact at each distance, measured from your aim point.';
   const by={};gs.forEach(g=>{(by[g.dist]=by[g.dist]||[]).push(g)});const dsx=Object.keys(by).map(Number).sort((a,b)=>a-b);
   const el=$('#sight');if(!dsx.length){el.innerHTML='<tbody><tr><td>No groups yet.</td></tr></tbody>';return}
   const sig=(m,se)=>Math.abs(m)>0.5&&(!isFinite(se)||Math.abs(m)>2*se)&&isFinite(se);
@@ -1675,7 +1714,7 @@ function renderWind(gs){const el=$('#windOut'),rows=[];
   h+='</div>';
   const xs=cls.filter(c=>c.cross!=null),withX=xs.filter(c=>c.cross!==0);
   if(xs.length>=5&&withX.length>=3){const n=xs.length,mx2=xs.reduce((s,c)=>s+c.cross,0)/n,my=xs.reduce((s,c)=>s+c.x,0)/n;let sxy=0,sxx=0;xs.forEach(c=>{sxy+=(c.cross-mx2)*(c.x-my);sxx+=(c.cross-mx2)**2});const slope=sxx?sxy/sxx:0;
-    h+=`<p class="verdict">Each 5 mph of full crosswind moves your groups about <b>${f1(Math.abs(slope*5))}${UN()}</b>${SU.moa?'':' at '+esc($('#s-dist').value)+' yd'}${slope*5<0?' (against the wind?)':' downwind'}.</p>`}
+    h+=`<p class="verdict">Each 5 mph of full crosswind moves your groups about <b>${f1(Math.abs(slope*5))}${UN()}</b>${slope*5<0?' (against the wind?)':' downwind'}.</p>`}
   else h+='<p class="note">Log a few more groups in a crosswind to estimate drift per mph.</p>';
   const wb=[['Calm (0–4 mph)',0,4],['Light (4–9 mph)',4,10],['Moderate (10–14 mph)',10,15],['Strong (15+ mph)',15,1e9]];
   const wr=wb.map(([l,a,b])=>[l,pool(gs.filter(g=>g.wind!=null&&g.wind>=a&&g.wind<b))]).filter(x=>x[1].groups);
@@ -1687,10 +1726,10 @@ let KN=[];let binM=localStorage.getItem('grouplog-binu')==='moa';
 const binSegUI=()=>{document.querySelectorAll('#binSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===binW));document.querySelectorAll('#binU button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.u==='moa')===binM))};
 document.querySelectorAll('#binU button').forEach(b=>b.onclick=e=>{e.stopPropagation();binM=b.dataset.u==='moa';try{localStorage.setItem('grouplog-binu',binM?'moa':'in')}catch{};binSegUI();drawBins(binGs)});
 document.querySelectorAll('#binSeg button').forEach(b=>b.onclick=e=>{e.stopPropagation();binW=+b.dataset.b;try{localStorage.setItem('grouplog-binw',binW)}catch{};binSegUI();drawBins(binGs)});
-function renderBins(){binSegUI();drawBins(base())}
+function renderBins(){binSegUI();drawBins(base('arrow'))}
 function drawBins(gs){binGs=gs;const el=binsEl,w=binW;
   const ok=gs.filter(g=>g.shots.length>=2&&isFinite(+g.dist)&&+g.dist>0);
-  const multi=!$('#s-arrow').value&&new Set(ok.map(g=>g.arrowId)).size>1;
+  const multi=new Set(ok.map(g=>g.arrowId)).size>1;
   const keyOf=g=>multi?(g.arrowId||''):'all',bins={},names={};
   ok.forEach(g=>{const lo=Math.floor(+g.dist/w)*w,k=keyOf(g);names[k]=multi?arrowName(g):'All';const b=bins[lo]=bins[lo]||{};(b[k]=b[k]||[]).push(gstats(g.shots).es*(binM?k2m(+g.dist):1))});
   const los=Object.keys(bins).map(Number).sort((a,b)=>a-b),keys=Object.keys(names).sort((a,b)=>ok.filter(g=>keyOf(g)===b).length-ok.filter(g=>keyOf(g)===a).length);
@@ -1723,7 +1762,7 @@ function drawBins(gs){binGs=gs;const el=binsEl,w=binW;
   $('#lg4').innerHTML=multi?keys.map(k=>`<span><i style="background:${arrowColor(k)}"></i>${esc(names[k])}</span>`).join(''):'';
   let tr='';if(binM&&KN.length){tr=multi?KN.map(k=>`${names[k.k]}: `+(k.few?'needs 3+ ranges':k.lo==null?`steady out to ${k.max} yd`:`holds to about ${k.lo} yd, then ${k.pct}% bigger`)).join('\n'):(k=>k.few?'Shoot groups at 3 or more ranges (2+ groups each) to find where your accuracy starts to drop off.':k.lo==null?`Accuracy holds steady out to ${k.max} yd. No drop-off yet.`:`Accuracy holds to about ${k.lo} yd, then groups run ${k.pct}% bigger in MOA. That’s where distance starts to cost you.`)(KN[0])}
   const bo=$('#binOut');bo.hidden=!tr;bo.textContent=tr.trim();
-  $('#binNote').textContent=(binM?'Bars show average group size in MOA, so every distance is on equal footing: 1 MOA ≈ 1″ at 100 yd, 0.5″ at 50 yd, 0.2″ at 20 yd. Flat bars mean equal accuracy at every range; lower is better.'+(!multi&&KN[0]&&!KN[0].few?' The dashed line is your close-range accuracy; the yellow line marks where it drops off.':''):'Bars show average group size in inches (widest spread between two arrows).')+' The number under each bar is how many groups. Distances in yards; uses the bow, arrow and position filters above.'}
+  $('#binNote').textContent=(binM?'Bars show average group size in MOA, so every distance is on equal footing: 1 MOA ≈ 1″ at 100 yd, 0.5″ at 50 yd, 0.2″ at 20 yd. Flat bars mean equal accuracy at every range; lower is better.'+(!multi&&KN[0]&&!KN[0].few?' The dashed line is your close-range accuracy; the yellow line marks where it drops off.':''):'Bars show average group size in inches (widest spread between two arrows).')+' The number under each bar is how many groups. Distances in yards.'}
 const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawTrend(trendGs)}});mro.observe(trendEl);
 const bro=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawBins(binGs)});bro.observe(binsEl.parentElement);
 $('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
@@ -1767,7 +1806,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-44',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-45',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
