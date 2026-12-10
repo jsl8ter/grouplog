@@ -267,9 +267,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <b id="npT">Add a part</b>
     <label class="mini">Name (brand and model)<input id="npName" autocomplete="off" placeholder="e.g. Easton FMJ 5mm 340"></label>
     <a id="npWeb" class="btn" href="#" target="_blank" rel="noopener">Search the web for its specs</a>
-    <div class="np-paste"><div class="status" style="margin:0">Found the product page? Select all its text, copy it, then come back and paste it here. The app picks out the specs for you to tap.</div>
+    <div class="np-paste"><div class="status" style="margin:0">Found the product page? Copy its link (Share → Copy in Safari), come back and tap Paste. The app reads the page and picks out the specs for you to tap. Pasting the page’s text works too.</div>
       <button type="button" id="npPaste" class="btn">Paste copied page</button>
-      <textarea id="npTxt" rows="3" placeholder="…or long-press here and choose Paste"></textarea>
+      <textarea id="npTxt" rows="3" placeholder="…or long-press here and paste a link or the page’s text"></textarea>
       <div id="npFound"></div></div>
     <div class="bl"><label class="mini"><span id="npWL">Weight (gr)</span><input id="npW" type="number" step="0.1" min="0" inputmode="decimal"></label><label class="mini npv">Length (in)<input id="npL" type="number" step="0.1" min="0" inputmode="decimal"></label><label class="mini npv">Height (in)<input id="npH" type="number" step="0.01" min="0" inputmode="decimal"></label></div>
     <div class="bl nps"><label class="mini">Outside diameter (in, optional)<input id="npOD" type="number" step="0.001" min="0" inputmode="decimal"></label></div>
@@ -1204,15 +1204,16 @@ const NPW={shaft:'shaft',insert:'insert',outsert:'outsert',point:'point',vane:'v
 function npLink(){const q=($('#npName').value.trim()||'')+' '+(NP&&NP.type==='shaft'?'grains per inch gpi':(NPW[NP&&NP.type]||'')+' weight grains');$('#npWeb').href='https://www.google.com/search?q='+encodeURIComponent(q.trim())}
 function openNP(type,sel,ci){const prevVal=ci!=null?(COMPS[ci]||{}).id||'':(sel.dataset.prev||'');NP={type,sel,ci,prev:prevVal};
   $('#npT').textContent='Add '+(type==='shaft'?'an arrow shaft':type==='insert'?'an insert':type==='outsert'?'an outsert or half-out':type==='point'?($('#af').elements.tip.value==='broadhead'?'a broadhead':'a field point'):type==='vane'?'a vane':type==='nock'?'a nock':type==='wrap'?'a wrap':type==='collar'?'an impact collar':'a part');
-  $('#npName').value='';$('#npTxt').value='';$('#npFound').innerHTML='';$('#npW').value='';$('#npL').value='';$('#npH').value='';$('#npOD').value='';$('#npLit').checked=false;$('#npMsg').textContent='';
+  $('#npName').value='';$('#npTxt').value='';NPPAGE='';npSeq++;$('#npFound').innerHTML='';$('#npW').value='';$('#npL').value='';$('#npH').value='';$('#npOD').value='';$('#npLit').checked=false;$('#npMsg').textContent='';
   $('#npWL').textContent=type==='shaft'?'Grains per inch (gpi)':type==='vane'?'Weight of one vane (gr)':'Weight (gr)';
   document.querySelectorAll('#np .npv').forEach(e=>e.hidden=type!=='vane');$('#np .nps').hidden=type!=='shaft';$('#np .npc').hidden=!['vane','nock','wrap'].includes(type);$('#np .npn').hidden=type!=='nock';
   $('#npC').innerHTML='<option value="">Color (optional)</option>'+Object.keys(CRGB).map(k=>`<option>${k}</option>`).join('');
   npLink();$('#np').hidden=false;$('#abSheet .sheetbox').scrollTop=0;setTimeout(()=>$('#npName').focus(),50)}
 function closeNP(keep){if(NP&&!keep){NP.sel.value=NP.prev||''}NP=null;$('#np').hidden=true}
 $('#npName').addEventListener('input',npLink);
-function npParse(){const t=$('#npTxt').value,out=$('#npFound');if(!t.trim()){out.innerHTML='';return}const T=t.replace(/ /g,' ').replace(/[″”“]/g,'"'),type=NP&&NP.type,F=[],seen=new Set(),add=(f,v,label)=>{const k=f+'|'+v;if(seen.has(k))return;seen.add(k);F.push({f,v,label})};
-  const nm=T.split(/\n/).map(x=>x.trim()).filter(x=>/[a-z]/i.test(x)&&x.length>3&&x.length<90&&!/^(home|menu|search|cart|sign in|log in|skip)/i.test(x));if(nm[0])add('name',nm[0],nm[0]);
+function npParse(){const t=NPPAGE||$('#npTxt').value,out=$('#npFound');if(!t.trim()){out.innerHTML='';return}const T=t.replace(/ /g,' ').replace(/[″”“]/g,'"'),type=NP&&NP.type,F=[],seen=new Set(),add=(f,v,label)=>{const k=f+'|'+v;if(seen.has(k))return;seen.add(k);F.push({f,v,label})};
+  const tl=T.match(/^Title:\s*(.+)$/m);if(tl)add('name',tl[1].replace(/\s*[|–-]\s*[^|–-]{2,40}$/,'').trim(),tl[1].trim());
+  const nm=T.replace(/^(Title|URL Source|Published Time|Markdown Content):.*$/gm,'').split(/\n/).map(x=>x.trim()).filter(x=>/[a-z]/i.test(x)&&x.length>3&&x.length<90&&!/^(home|menu|search|cart|sign in|log in|skip)/i.test(x));if(nm[0])add('name',nm[0],nm[0]);
   if(type==='shaft'){let m;const pr=/\b(1[5-9]\d|[2-9]\d\d|1000)\b[^0-9\n]{0,14}?(\d{1,2}\.\d{1,2})\s*(?:gpi|grains?\s*per\s*inch|gr\/in)?/gi;
     while((m=pr.exec(T))){const g=parseFloat(m[2]);if(g>=3&&g<=25)add('spine',m[1]+'|'+g,m[1]+' spine · '+g+' gpi')}
     const gp=/(\d{1,2}(?:\.\d{1,2})?)\s*(?:gpi|grains?\s*per\s*inch|gr\.?\s*\/\s*in|grains?\b)/gi;if(/gpi|grains?\s*per\s*inch|gr\.?\s*\/\s*in/i.test(T))while((m=gp.exec(T))){const g=parseFloat(m[1]);if(g>=3&&g<=25)add('w',g,g+' gpi')}
@@ -1233,8 +1234,17 @@ function npParse(){const t=$('#npTxt').value,out=$('#npFound');if(!t.trim()){out
     if(x.f==='name'){$('#npName').value=x.v;npLink()}else if(x.f==='spine'){const[sp,g]=String(x.v).split('|');$('#npW').value=g;const n=$('#npName');if(n.value&&!new RegExp('\\b'+sp+'\\b').test(n.value))n.value=n.value.trim()+' '+sp;else if(!n.value)n.value=sp}
     else if(x.f==='w')$('#npW').value=x.v;else if(x.f==='od')$('#npOD').value=x.v;else if(x.f==='l')$('#npL').value=x.v;else if(x.f==='h')$('#npH').value=x.v;else if(x.f==='lit')$('#npLit').checked=true;else if(x.f==='c')$('#npC').value=x.v;
     b.setAttribute('aria-pressed','true')})}
-$('#npTxt').addEventListener('input',npParse);
-$('#npPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('#npTxt').value=t;npParse();return}}catch{}$('#npMsg').textContent='Long-press the box below and choose Paste.';$('#npTxt').focus()};
+let npSeq=0;
+async function npFetch(url){const id=++npSeq,out=$('#npFound');out.innerHTML='<div class="fh">Reading the page…</div>';
+  const tries=[async()=>{const r=await fetch('https://r.jina.ai/'+url,{headers:{Accept:'text/plain'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw 0;return r.text()},
+    async()=>{const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{signal:AbortSignal.timeout(20000)});if(!r.ok)throw 0;const h=await r.text(),d=new DOMParser().parseFromString(h,'text/html');
+      const ld=[...d.querySelectorAll('script[type="application/ld+json"]')].map(x=>x.textContent).join('\n');d.querySelectorAll('script,style,noscript,svg').forEach(x=>x.remove());
+      d.querySelectorAll('td,th').forEach(c=>c.append(' | '));d.querySelectorAll('tr,li,p,div,h1,h2,h3,br').forEach(e=>e.append('\n'));return'Title: '+(d.title||'')+'\n'+d.body.textContent.replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n')+'\n'+ld}];
+  for(const t of tries){try{const txt=await t();if(id!==npSeq)return;if(txt&&txt.replace(/\s+/g,"").length>60){NPPAGE=txt;npParse();return}}catch{}}
+  if(id===npSeq)out.innerHTML='<div class="fh">Couldn’t read that page from here. Some sites block it. Copy the page’s text instead (press and hold on the specs, Select All, Copy) and paste it.</div>'}
+let NPPAGE='';
+$('#npTxt').addEventListener('input',()=>{const v=$('#npTxt').value.trim();NPPAGE='';if(/^https?:\/\/\S+$/i.test(v))npFetch(v);else npParse()});
+$('#npPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){$('#npTxt').value=t;$('#npTxt').dispatchEvent(new Event('input'));return}}catch{}$('#npMsg').textContent='Long-press the box below and choose Paste.';$('#npTxt').focus()};
 $('#npCancel').onclick=()=>closeNP(false);
 $('#npSave').onclick=()=>{if(!NP)return;const name=$('#npName').value.trim(),w=parseFloat($('#npW').value),num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:null};
   if(!name){$('#npMsg').textContent='Give it a name.';$('#npName').focus();return}if(!(w>0)){$('#npMsg').textContent=NP.type==='shaft'?'Enter its grains per inch.':'Enter its weight in grains.';$('#npW').focus();return}
@@ -1627,7 +1637,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-34',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-35',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
