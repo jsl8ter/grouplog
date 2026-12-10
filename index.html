@@ -41,7 +41,7 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;flex:1;white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bseg button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px;min-height:0;padding:0;border:0}
 .pick:focus-within{outline:3px solid var(--yel);outline-offset:2px}
 .photo{position:relative;background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center;min-height:220px}
@@ -55,6 +55,9 @@ button:disabled{opacity:.45;cursor:default}
 #loupe{position:absolute;top:8px;left:8px;width:130px;height:130px;z-index:2;border-radius:50%;border:3px solid var(--yel);display:none;pointer-events:none;background:#000}
 .hint{font-size:15px;color:var(--mut);margin:8px 0}
 .wxbox{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}.wxbox summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.wxh{font:700 20px 'Barlow Condensed',Barlow,sans-serif}
+.bhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}.bhead h3{margin:0}.bseg button{padding:8px 12px;min-height:40px}#bins{min-width:100%}
+.sx summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}.sx summary::-webkit-details-marker{display:none}.sx summary h3{margin:0;flex:1}.sx summary::after{content:"Show";color:var(--mut);font-size:15px}.sx[open] summary::after{content:"Hide"}.sx[open] summary{margin-bottom:8px}
+.tiles3{margin-bottom:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles3 .num{font-size:26px}.tiles3 small{display:block;line-height:1.25}.sfil .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#unitNote{margin-bottom:0}
 .stat{border-left:4px solid var(--yel);padding:2px 0 2px 10px}
 .stat .num{font-size:30px}.stat small{display:block;color:var(--mut);font-size:14px}
 #rc{width:auto;max-width:100%;height:auto;max-height:420px;display:block;border-radius:10px;margin:0 auto;background:var(--bg)}
@@ -234,26 +237,25 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </section>
 
 <section id="v-stats" hidden>
-  <h2>Accuracy</h2>
-  <div class="card"><div class="grid">
-    <label>Distance<select id="s-dist"></select></label><label>Bow<select id="s-bow"></select></label>
-    <label>Arrow build<select id="s-arrow"></select></label><label>Position<select id="s-pos"></select></label>
+  <div class="card sfil"><div class="grid">
+    <label>Distance<select id="s-dist"></select></label><label id="sBowL">Bow<select id="s-bow"></select></label>
+    <label>Arrow build<select id="s-arrow"></select></label><label id="sPosL">Position<select id="s-pos"></select></label>
   </div><p class="note" id="unitNote"></p></div>
-  <div class="grid" id="tiles" style="margin-bottom:16px"></div>
-  <div class="card"><h3>Head to head</h3>
-    <div class="grid"><label>Compare<select id="h-kind"><option value="arrow">Arrow builds</option><option value="bow">Bows</option></select></label><label>A<select id="h-a"></select></label><label>B<select id="h-b"></select></label></div>
-    <div id="h-out" style="margin-top:12px"></div></div>
+  <div class="grid tiles3" id="tiles"></div>
+  <div class="card"><div class="bhead"><h3>Group size by distance</h3><div class="seg bseg" id="binSeg" role="group" aria-label="Distance bin size"><button type="button" data-b="5">5 yd</button><button type="button" data-b="10">10 yd</button><button type="button" data-b="20">20 yd</button></div></div>
+    <div class="scroll"><div class="fig" id="bins" style="min-height:240px"></div></div><div class="legend" id="lg4"></div>
+    <p class="note" id="binNote"></p></div>
   <div class="two">
     <div class="card"><h3>Every arrow, relative to aim</h3><div class="sq" id="ovl"></div><div class="legend" id="lg1"></div><p class="note" id="ovlNote"></p></div>
     <div class="card"><h3>Progress over time</h3><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
-      <p class="note">Each dot is one group’s mean radius in MOA, so different distances compare fairly. The line is the trend; lower is tighter.</p></div>
+      <p class="note">Each dot is one group, sized in MOA so different distances compare fairly. Lower is tighter.</p></div>
   </div>
-  <div class="card"><h3>Sight check</h3><p class="note" id="sightNote" style="margin-top:0"></p><div class="scroll"><table id="sight" class="sight"></table></div>
-    <p class="note">Follow the arrow: if arrows hit low, move the pin down; if they hit right, move the sight right. Suggestions appear only when the miss is bigger than half an inch and clearly more than random scatter.</p></div>
-  <div class="card"><h3>Wind drift</h3><div id="windOut"></div></div>
-  <div class="card"><h3>Arrow builds by distance</h3><div class="fig" id="mrd" style="min-height:230px"></div><div class="legend" id="lg2"></div>
-    <div class="scroll" style="margin-top:12px"><table id="tbl"></table></div>
-    <p class="note">Mean radius: the average distance of each arrow from its own group’s center, pooled across groups (± one standard error). Best build at each distance in bold. MOA = inches ÷ (1.047 × yards ÷ 100).</p></div>
+  <details class="card sx"><summary><h3>Compare two setups</h3></summary>
+    <div class="grid"><label>Compare<select id="h-kind"><option value="arrow">Arrow builds</option><option value="bow">Bows</option></select></label><label>A<select id="h-a"></select></label><label>B<select id="h-b"></select></label></div>
+    <div id="h-out" style="margin-top:12px"></div></details>
+  <details class="card sx"><summary><h3>Sight check</h3></summary><p class="note" id="sightNote" style="margin-top:0"></p><div class="scroll"><table id="sight" class="sight"></table></div>
+    <p class="note">Follow the arrow: if arrows hit low, move the pin down; if they hit right, move the sight right. A fix shows only when the miss is over half an inch and more than random scatter.</p></details>
+  <details class="card sx"><summary><h3>Wind drift</h3></summary><div id="windOut"></div></details>
 </section>
 
 <section id="v-gear" hidden>
@@ -1587,15 +1589,16 @@ function pT(t,df){t=Math.abs(t);if(!isFinite(t)||!isFinite(df)||df<1)return 1;co
 function renderStats(){
   const ds=[...new Set(S.groups.filter(okG).map(g=>g.dist))].filter(v=>v!=null).sort((a,b)=>a-b);
   const cnt={};SG().forEach(g=>{if(okG(g))cnt[g.dist]=(cnt[g.dist]||0)+g.shots.length});
-  const dSel=$('#s-dist'),prev=dSel.value;dSel.innerHTML=ds.map(d=>`<option value="${esc(d)}">${esc(d)} yd · ${cnt[d]} arrows</option>`).join('')+'<option value="all">All distances, in MOA</option>';
+  const dSel=$('#s-dist'),prev=dSel.value;dSel.innerHTML=ds.map(d=>`<option value="${esc(d)}">${esc(d)} yd</option>`).join('')+'<option value="all">All distances</option>';
   if(distChosen&&[...dSel.options].some(o=>o.value===prev))dSel.value=prev;else{const top=ds.slice().sort((a,b)=>cnt[b]-cnt[a])[0];dSel.value=top!=null?String(top):'all'}
   opts($('#s-bow'),S.bows.map(b=>[b.id,b.name]),'bows');opts($('#s-arrow'),S.arrows.map(a=>[a.id,a.name]),'arrows');opts($('#s-pos'),[...new Set(S.groups.map(g=>g.pos))].filter(Boolean).map(p=>[p,p]),'positions');
   const dv=dSel.value;SU.moa=dv==='all';
-  $('#unitNote').textContent=SU.moa?'All distances: sizes are in MOA so near and far groups compare fairly (1 MOA ≈ 1″ at 100 yd, 0.4″ at 40 yd).':'Sizes in inches at '+dv+' yd. Choose “All distances” to compare across ranges in MOA.';
+  $('#unitNote').textContent=SU.moa?'Sizes in MOA so near and far groups compare fairly (1 MOA ≈ 1″ at 100 yd).':'';
+  $('#sBowL').hidden=S.bows.length<=1&&!$('#s-bow').value;$('#sPosL').hidden=$('#s-pos').options.length<=2&&!$('#s-pos').value;
   const gs=atDist(base()),P=pool(gs);
-  $('#tiles').innerHTML=gs.length?tile(P.groups,'groups')+tile(P.n,'arrows')+tile(fu(P.mr),'mean radius'+(isFinite(P.se)?' ± '+f1(P.se):'')+(!SU.moa&&isFinite(P.mr)?' · '+f1(P.mr*k2m(+dv))+' MOA':''))+tile(fu(P.es),'average group size')+tile(isFinite(P.px)?fu(Math.hypot(P.px,P.py)):'—',isFinite(P.px)?'average impact: '+poiU(P.px,P.py):'average impact')
+  $('#tiles').innerHTML=gs.length?tile(P.groups,'groups · '+P.n+' arrows')+tile(fu(P.es),'avg group size'+(!SU.moa&&isFinite(P.es)?' · '+f1(P.es*k2m(+dv))+' MOA':''))+tile(isFinite(P.px)?fu(Math.hypot(P.px,P.py)):'—',isFinite(P.px)?'avg impact, '+poiU(P.px,P.py):'avg impact from aim')
     :'<p class="status">No groups match these filters yet.</p>';
-  renderH2H();renderOverlay(gs);drawTrend(gs);renderSight();renderWind(gs);renderBuilds()}
+  renderH2H();renderOverlay(gs);drawTrend(gs);renderSight();renderWind(gs);renderBins()}
 /* ----- head to head ----- */
 function renderH2H(){const kind=$('#h-kind').value,key=kind==='arrow'?'arrowId':'bowId',nk=kind==='arrow'?'arrowName':'bowName',col=kind==='arrow'?arrowColor:bowColor;
   const gs=atDist(base(kind)),items={};gs.forEach(g=>{const id=g[key]||'';(items[id]=items[id]||{id,name:g[nk]||(kind==='arrow'?'No arrow set':'No bow set'),gs:[],n:0}).gs.push(g);items[id].n+=g.shots.length});
@@ -1634,7 +1637,7 @@ function renderOverlay(gs){const sc=g=>g.shots.map(p=>[p[0]*fac(g),p[1]*fac(g)])
 let trendGs=[];const trendEl=$('#trend');
 function drawTrend(gs){trendGs=gs;const pts=gs.map(g=>{const s=gstats(g.shots);return s.n>=2?{t:g.ts,v:s.mr*k2m(+g.dist),id:g.arrowId,name:arrowName(g)}:null}).filter(p=>p&&isFinite(p.v)).sort((a,b)=>a.t-b.t);
   const out=$('#trendOut');if(pts.length<2){trendEl.innerHTML='';out.textContent='Shoot a few more groups to see a trend.';$('#lg3').innerHTML='';return}
-  const W=trendEl.clientWidth||600,H=trendEl.clientHeight||240,L=44,R=16,T=12,B=30,t0=pts[0].t,t1=pts[pts.length-1].t,span=Math.max(t1-t0,864e5),ymax=Math.max(...pts.map(p=>p.v))*1.12;
+  const W=trendEl.clientWidth||600,H=trendEl.clientHeight||240,L=44,R=16,T=20,B=30,t0=pts[0].t,t1=pts[pts.length-1].t,span=Math.max(t1-t0,864e5),ymax=Math.max(...pts.map(p=>p.v))*1.12;
   const X=t=>L+(t-t0)/span*(W-L-R),Y=v=>H-B-v/ymax*(H-T-B);
   const n=pts.length,mt=pts.reduce((s,p)=>s+(p.t-t0),0)/n,mv=pts.reduce((s,p)=>s+p.v,0)/n;let sxy=0,sxx=0;pts.forEach(p=>{sxy+=(p.t-t0-mt)*(p.v-mv);sxx+=(p.t-t0-mt)**2});
   const b=sxx?sxy/sxx:0,a=mv-b*mt,v0=a,v1=a+b*(t1-t0);
@@ -1642,7 +1645,7 @@ function drawTrend(gs){trendGs=gs;const pts=gs.map(g=>{const s=gstats(g.shots);r
   for(let v=0;v<=ymax;v+=step)s+=`<path d="M${L} ${Y(v).toFixed(1)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(2)}</text>`;
   const fmt=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'});
   [[t0,'start'],[t1,'end']].concat(W>480?[[t0+span/2,'middle']]:[]).forEach(([t,an])=>s+=`<text x="${X(t).toFixed(1)}" y="${H-10}" text-anchor="${an}" font-size="12" fill="var(--mut)">${fmt(t)}</text>`);
-  s+=`<text x="${L-6}" y="${T+2}" text-anchor="end" font-size="11" fill="var(--mut)">MOA</text>`;
+  s+=`<text x="${L}" y="11" font-size="11" fill="var(--mut)">MOA</text>`;
   pts.forEach(p=>s+=`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="4.5" fill="${arrowColor(p.id)}" fill-opacity=".8"/>`);
   if(n>=4)s+=`<path d="M${X(t0)} ${Y(v0).toFixed(1)}L${X(t1)} ${Y(v1).toFixed(1)}" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5"/>`;
   trendEl.innerHTML=s+'</svg>';const ids={};pts.forEach(p=>ids[p.id]=p.name);$('#lg3').innerHTML=Object.keys(ids).map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(ids[id])}</span>`).join('');
@@ -1678,31 +1681,37 @@ function renderWind(gs){const el=$('#windOut'),rows=[];
   const wr=wb.map(([l,a,b])=>[l,pool(gs.filter(g=>g.wind!=null&&g.wind>=a&&g.wind<b))]).filter(x=>x[1].groups);
   if(wr.length)h+='<div class="scroll"><table><thead><tr><th>Wind speed</th><th class="n">Groups</th><th class="n">Mean radius</th></tr></thead><tbody>'+wr.map(([l,q])=>`<tr><td>${l}</td><td class="n">${q.groups}</td><td class="n">${fu(q.mr)}</td></tr>`).join('')+'</tbody></table></div>';
   el.innerHTML=h}
-/* ----- builds by distance ----- */
-let mrdGs=[];const mrd=$('#mrd');
-function renderBuilds(){const gs=base('arrow').filter(g=>!$('#s-arrow').value||g.arrowId===$('#s-arrow').value);drawMRD(gs);
-  const bs={},dsx=[...new Set(gs.map(g=>+g.dist))].filter(isFinite).sort((a,b)=>a-b);gs.forEach(g=>{(bs[g.arrowId]=bs[g.arrowId]||{name:arrowName(g),n:0}).n+=g.shots.length});
-  const ids=Object.keys(bs).sort((a,b)=>bs[b].n-bs[a].n),el=$('#tbl');
-  if(!ids.length){el.innerHTML='';return}
-  el.innerHTML='<thead><tr><th>Distance</th>'+ids.map(id=>`<th class="n"><i class="dotk" style="background:${arrowColor(id)}"></i>${esc(bs[id].name)}</th>`).join('')+'</tr></thead><tbody>'+dsx.map(d=>{
-    const cells=ids.map(id=>{const q=pool(gs.filter(g=>g.arrowId===id&&+g.dist===d),true);return q.r.length?{q,m:q.mr*k2m(d)}:null}),best=Math.min(...cells.filter(Boolean).map(c=>c.m));
-    return`<tr><td>${esc(d)} yd</td>`+cells.map(c=>c?`<td class="n">${c.m===best&&cells.filter(Boolean).length>1?'<b>':''}${f1(c.q.mr)}″${c.m===best&&cells.filter(Boolean).length>1?'</b>':''}<small>${c.m.toFixed(2)} MOA · ${c.q.n}</small></td>`:'<td class="n">—</td>').join('')+'</tr>'}).join('')+'</tbody>';
-  $('#lg2').innerHTML=ids.map(id=>`<span><i style="background:${arrowColor(id)}"></i>${esc(bs[id].name)}</span>`).join('')}
-function drawMRD(gs){mrdGs=gs;const W=mrd.clientWidth||600,H=mrd.clientHeight||230,sm=W<520;
-  const series={};gs.forEach(g=>{(series[g.arrowId]=series[g.arrowId]||{name:arrowName(g),by:{}});(series[g.arrowId].by[g.dist]=series[g.arrowId].by[g.dist]||[]).push(g)});
-  const ds=[...new Set(gs.map(g=>+g.dist))].filter(isFinite).sort((a,b)=>a-b);const pts=[];
-  for(const id in series)for(const d in series[id].by){const q=pool(series[id].by[d],true);if(isFinite(q.mr))pts.push({id,d:+d,mr:q.mr,se:isFinite(q.se)?q.se:0})}
-  if(!pts.length){mrd.innerHTML='<p class="status">Shoot groups of 2+ arrows to see this chart.</p>';return}
-  const L=44,R=30,T=14,B=30,x0=Math.min(...ds),x1=Math.max(...ds),ymax=Math.max(...pts.map(p=>p.mr+p.se))*1.15||1;
-  const X=d=>x1===x0?(L+W-R)/2:L+(d-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-v/ymax*(H-T-B);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mean radius by distance">`;const step=ymax>4?1:ymax>2?.5:.25;
-  for(let v=0;v<=ymax;v+=step)s+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(2)}″</text>`;
-  ds.forEach((d,i)=>{if(!sm||i%Math.ceil(ds.length/5)===0||i===ds.length-1)s+=`<text x="${X(d)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mut)">${d} yd</text>`});
-  for(const id in series){const col=arrowColor(id),p=pts.filter(q=>q.id===id).sort((a,b)=>a.d-b.d);
-    if(p.length>1)s+=`<path d="${p.map((q,i)=>(i?'L':'M')+X(q.d)+' '+Y(q.mr)).join('')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
-    p.forEach(q=>s+=`<path d="M${X(q.d)} ${Y(q.mr+q.se)}V${Y(Math.max(0,q.mr-q.se))}" stroke="${col}" stroke-width="1.5"/><circle cx="${X(q.d)}" cy="${Y(q.mr)}" r="5" fill="${col}"/>`)}
-  mrd.innerHTML=s+'</svg>'}
-const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawMRD(mrdGs);drawTrend(trendGs)}});mro.observe(mrd);mro.observe(trendEl);
+/* ----- group size by distance, binned ----- */
+let binW=+(localStorage.getItem('grouplog-binw')||10);if(![5,10,20].includes(binW))binW=10;let binGs=[];const binsEl=$('#bins');
+const binSegUI=()=>document.querySelectorAll('#binSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===binW));
+document.querySelectorAll('#binSeg button').forEach(b=>b.onclick=e=>{e.stopPropagation();binW=+b.dataset.b;try{localStorage.setItem('grouplog-binw',binW)}catch{};binSegUI();drawBins(binGs)});
+function renderBins(){binSegUI();drawBins(base())}
+function drawBins(gs){binGs=gs;const el=binsEl,w=binW;
+  const ok=gs.filter(g=>g.shots.length>=2&&isFinite(+g.dist)&&+g.dist>0);
+  const multi=!$('#s-arrow').value&&new Set(ok.map(g=>g.arrowId)).size>1;
+  const keyOf=g=>multi?(g.arrowId||''):'all',bins={},names={};
+  ok.forEach(g=>{const lo=Math.floor(+g.dist/w)*w,k=keyOf(g);names[k]=multi?arrowName(g):'All';const b=bins[lo]=bins[lo]||{};(b[k]=b[k]||[]).push(gstats(g.shots).es)});
+  const los=Object.keys(bins).map(Number).sort((a,b)=>a-b),keys=Object.keys(names).sort((a,b)=>ok.filter(g=>keyOf(g)===b).length-ok.filter(g=>keyOf(g)===a).length);
+  if(!los.length){el.innerHTML='<p class="status">Shoot groups of 2+ arrows to see this chart.</p>';$('#lg4').innerHTML='';$('#binNote').textContent='';return}
+  const nk=keys.length,L=40,R=8,T=22,B=44,vw=el.parentElement.clientWidth||600,H=el.clientHeight||240;
+  const fitSlot=(vw-L-R)/los.length,slot=Math.max(fitSlot,nk*12+(nk-1)*3+12,46),W=Math.max(vw,L+R+los.length*slot),bw=Math.min(44,(slot-14-(nk-1)*3)/nk);
+  el.style.width=W+'px';
+  const vals=[];los.forEach(lo=>keys.forEach(k=>{const a=bins[lo][k];if(a)vals.push(a.reduce((x,y)=>x+y,0)/a.length)}));
+  const ymax=Math.max(...vals)*1.18||1,Y=v=>H-B-v/ymax*(H-T-B),sw=(W-L-R)/los.length;
+  const step=ymax>12?4:ymax>6?2:ymax>3?1:.5;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average group size by distance">`;
+  for(let v=0;v<=ymax;v+=step)s+=`<path d="M${L} ${Y(v).toFixed(1)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(1)}″</text>`;
+  los.forEach((lo,i)=>{const cx=L+sw*(i+.5),tot=nk*bw+(nk-1)*3;let n=0;
+    keys.forEach((k,j)=>{const a=bins[lo][k];if(!a)return;n+=a.length;const m=a.reduce((x,y)=>x+y,0)/a.length,x=cx-tot/2+j*(bw+3),col=multi?arrowColor(k):'var(--red)';
+      s+=`<rect x="${x.toFixed(1)}" y="${Y(m).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-B-Y(m)).toFixed(1)}" rx="3" fill="${col}"/>`;
+      if(bw>=24||nk===1)s+=`<text x="${(x+bw/2).toFixed(1)}" y="${(Y(m)-5).toFixed(1)}" text-anchor="middle" font-size="${bw<30?11:13}" font-weight="600" fill="var(--ink)">${f1(m)}″</text>`});
+    const lab=`${lo}–${lo+w-1}`+(sw>=70?' yd':''),cnt=sw>=64?`${n} group${n===1?'':'s'}`:`${n}`;
+    s+=`<text x="${cx.toFixed(1)}" y="${H-B+17}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${lab}</text><text x="${cx.toFixed(1)}" y="${H-B+33}" text-anchor="middle" font-size="11" fill="var(--mut)">${cnt}</text>`});
+  el.innerHTML=s+'</svg>';
+  $('#lg4').innerHTML=multi?keys.map(k=>`<span><i style="background:${arrowColor(k)}"></i>${esc(names[k])}</span>`).join(''):'';
+  $('#binNote').textContent='Bars show average group size in inches (widest spread between two arrows); the number under each is how many groups. Distances in yards. Uses every distance, with the bow, arrow and position filters above.'}
+const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawTrend(trendGs)}});mro.observe(trendEl);
+const bro=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawBins(binGs)});bro.observe(binsEl.parentElement);
 $('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
 
 /* ---------- render + routing ---------- */
@@ -1744,7 +1753,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-41',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-42',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
