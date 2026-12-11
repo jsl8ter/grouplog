@@ -56,6 +56,7 @@ button:disabled{opacity:.45;cursor:default}
 .hint{font-size:15px;color:var(--mut);margin:8px 0}
 .wxbox{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}.wxbox summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.wxh{font:700 20px 'Barlow Condensed',Barlow,sans-serif}
 .aopts{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 4px}.aopt{display:flex;align-items:center;gap:8px}.aopt>span{font-size:14px;color:var(--mut);min-width:3.2em}.aopt .bseg button{padding:6px 10px;min-height:38px;font-size:15px}.dgrad{display:inline-block;width:120px;height:10px;border-radius:5px;vertical-align:-1px;margin:0 6px}
+.wchips{display:flex;flex-wrap:wrap;gap:6px}.sfil .grid{margin-top:12px}.sfil .grid[hidden]{display:none}.wchips button{min-height:40px;padding:6px 12px;border-radius:20px;font-size:15px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}.wchips button[aria-checked=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}.sfil .grid:empty{display:none}
 .bhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}.bhead h3{margin:0}.bseg button{padding:8px 12px;min-height:40px}#bins{min-width:100%}
 .sx summary{cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}.sx summary::-webkit-details-marker{display:none}.sx summary h3{margin:0;flex:1}.sx summary::after{content:"Show";color:var(--mut);font-size:15px}.sx[open] summary::after{content:"Hide"}.sx[open] summary{margin-bottom:8px}
 .tiles3{margin-bottom:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles3 .num{font-size:26px}.tu{font-size:15px}.tiles3 small{display:block;line-height:1.25}.sfil .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#unitNote{margin-bottom:0}
@@ -240,7 +241,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </section>
 
 <section id="v-stats" hidden>
-  <div class="card sfil" id="sFil"><div class="grid"><label>Dates<select id="s-when"><option value="all">All time</option><option value="365">Past year</option><option value="30">Past month</option><option value="14">Past 2 weeks</option><option value="7">Past week</option><option value="day">One day…</option><option value="range">Custom range…</option></select></label><label id="sDayL" hidden>Day<input type="date" id="s-day"></label><label id="sFromL" hidden>From<input type="date" id="s-from"></label><label id="sToL" hidden>To<input type="date" id="s-to"></label><label id="sBowL">Bow<select id="s-bow"></select></label><label id="sPosL">Position<select id="s-pos"></select></label></div></div>
+  <div class="card sfil" id="sFil"><div class="wchips" id="s-when" role="radiogroup" aria-label="Dates"><button type="button" role="radio" data-v="all">All time</button><button type="button" role="radio" data-v="365">Year</button><button type="button" role="radio" data-v="30">Month</button><button type="button" role="radio" data-v="14">2 weeks</button><button type="button" role="radio" data-v="7">Week</button><button type="button" role="radio" data-v="day">Day</button><button type="button" role="radio" data-v="range">Range</button></div><div class="grid"><label id="sDayL" hidden>Day<input type="date" id="s-day"></label><label id="sFromL" hidden>From<input type="date" id="s-from"></label><label id="sToL" hidden>To<input type="date" id="s-to"></label><label id="sBowL">Bow<select id="s-bow"></select></label><label id="sPosL">Position<select id="s-pos"></select></label></div></div>
   <div class="card"><div class="bhead"><h3>Group size by distance</h3><div class="seg bseg" id="binSeg" role="group" aria-label="Distance bin size"><button type="button" data-b="5">5 yd</button><button type="button" data-b="10">10 yd</button><button type="button" data-b="20">20 yd</button></div><div class="seg bseg" id="binU" role="group" aria-label="Units"><button type="button" data-u="in">Inches</button><button type="button" data-u="moa">MOA</button></div></div>
     <p class="verdict" id="binOut" style="white-space:pre-line" hidden></p><div class="scroll"><div class="fig" id="bins" style="min-height:240px"></div></div><div class="legend" id="lg4"></div>
     <p class="note" id="binNote"></p></div>
@@ -1589,10 +1590,10 @@ function whenRange(){const w=W8.when,now=Date.now();if(+w)return[now-+w*864e5,In
   if(w==='day'&&W8.day){const a=dayStart(W8.day);return[a,a+864e5]}
   if(w==='range'&&(W8.from||W8.to)){let a=W8.from?dayStart(W8.from):-Infinity,b=W8.to?dayStart(W8.to)+864e5:Infinity;if(a>b)[a,b]=[b-864e5,a+864e5];return[a,b]}
   return[-Infinity,Infinity]}
-function whenUI(){const w=W8.when;$('#s-when').value=w;$('#sDayL').hidden=w!=='day';$('#sFromL').hidden=$('#sToL').hidden=w!=='range';
+function whenUI(){const w=W8.when;document.querySelectorAll('#s-when button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===w));$('#sDayL').hidden=w!=='day';$('#sFromL').hidden=$('#sToL').hidden=w!=='range';
   const last=S.groups.filter(okG).reduce((m,g)=>Math.max(m,g.ts||0),0)||Date.now();
   if(w==='day'&&!W8.day)W8.day=isoDay(last);if(w==='range'&&!W8.from&&!W8.to){W8.to=isoDay(Date.now());W8.from=isoDay(Date.now()-30*864e5)}
-  $('#s-day').value=W8.day;$('#s-from').value=W8.from;$('#s-to').value=W8.to}
+  $('#s-day').value=W8.day;$('#s-from').value=W8.from;$('#s-to').value=W8.to;const gr=$('#sFil .grid');gr.hidden=[...gr.children].every(c=>c.hidden)}
 function base(skip){const b=$('#s-bow').value,a=$('#s-arrow').value,p=$('#s-pos').value,[t0,t1]=whenRange();
   return SG().filter(g=>okG(g)&&g.ts>=t0&&g.ts<t1&&(skip==='bow'||!b||g.bowId===b)&&(skip==='arrow'||!a||g.arrowId===a)&&(!p||g.pos===p))}
 const atDist=gs=>{const d=$('#s-dist').value;return!d||d==='all'?gs:gs.filter(g=>g.dist!=null&&binLo(g.dist)===+d)};
@@ -1782,7 +1783,7 @@ const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawTrend(trendGs)}}
 const bro=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawBins(binGs)});bro.observe(binsEl.parentElement);
 $('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
 const w8save=()=>{try{localStorage.setItem('grouplog-when',JSON.stringify(W8))}catch{}};
-$('#s-when').onchange=e=>{W8.when=e.target.value;w8save();renderStats()};[['#s-day','day'],['#s-from','from'],['#s-to','to']].forEach(([id,k])=>$(id).onchange=e=>{W8[k]=e.target.value;w8save();renderStats()});
+document.querySelectorAll('#s-when button').forEach(b=>b.onclick=()=>{W8.when=b.dataset.v;w8save();renderStats()});[['#s-day','day'],['#s-from','from'],['#s-to','to']].forEach(([id,k])=>$(id).onchange=e=>{W8[k]=e.target.value;w8save();renderStats()});
 
 /* ---------- render + routing ---------- */
 const priBow=()=>S.bows.find(b=>b.primary)||S.bows[0]||null;
@@ -1823,7 +1824,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-47',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-48',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
