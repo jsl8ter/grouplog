@@ -64,8 +64,8 @@ button:disabled{opacity:.45;cursor:default}
 .stat .num{font-size:30px}.stat small{display:block;color:var(--mut);font-size:14px}
 #rc{width:auto;max-width:100%;height:auto;max-height:420px;display:block;border-radius:10px;margin:0 auto;background:var(--bg)}
 .list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
-.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.calh button{min-width:48px;min-height:44px;font-size:24px;line-height:1;padding:0}.calh b{font-size:18px}
-.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calg span{text-align:center;font-size:12px;color:var(--mut);padding-bottom:2px}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calw span{text-align:center;font-size:12px;color:var(--mut);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.cals{max-height:min(420px,56vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;position:relative}.calm{padding-bottom:6px}.calmt{position:sticky;top:0;z-index:1;background:var(--card);font-weight:700;font-size:17px;padding:10px 2px 6px}
 .calg button{min-height:46px;padding:4px 0 10px;border-radius:10px;background:none;border:1.5px solid transparent;color:var(--ink);font-size:16px;position:relative;font-weight:400}
 .calg button:disabled{color:var(--mut);opacity:.55}.calg button.has{font-weight:700;background:var(--bg)}.calg button.today{border-color:var(--line)}.calg button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card))}
 .calg .dots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px}.calg .dots i{width:7px;height:7px;border-radius:50%}
@@ -252,8 +252,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Log</h2><button type="button" id="logMoreB" aria-expanded="false">More</button></div>
   <div class="row" id="logTools" hidden style="margin-top:8px"><button id="csv">Export CSV</button><button id="bak">Back up</button><button id="train">Training photos</button><span class="btn pick">Restore<input id="rest" type="file" accept=".json,application/json" aria-label="Restore backup"></span></div>
   <p class="status" id="csvMsg"></p>
-  <div class="card cal"><div class="calh"><button type="button" id="calP" aria-label="Previous month">‹</button><b id="calT"></b><button type="button" id="calN" aria-label="Next month">›</button></div>
-    <div class="calg" id="calG"></div>
+  <div class="card cal"><div class="calw"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+    <div class="cals" id="calG" tabindex="0" aria-label="Calendar, scroll for other months"></div>
     <div class="legend"><span><i style="background:var(--red)"></i>Shooting</span><span><i style="background:var(--c-blue)"></i>Training photos</span></div></div>
   <h3 id="dayT" style="margin:4px 0 8px"></h3>
   <div class="list" id="logList"></div>
@@ -1013,7 +1013,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
     if(idb&&cur.work&&(cur.photoDirty||!E)){const pc=Math.max(cur.W,cur.H)>2400?toCanvas(cur.work,0,0,cur.W,cur.H,2400):cur.work,blob=await new Promise(r=>pc.toBlob(r,'image/jpeg',.86));
       try{await tx('photos','readwrite',st=>st.put(blob,doc.id))}catch{await tx('photos','readwrite',st=>st.put(pc.toDataURL('image/jpeg',.82),doc.id))}}
     if(idb)await tx('groups','readwrite',st=>st.put(doc));S.groups=S.groups.filter(x=>x.id!==doc.id);S.groups.push(doc);S.groups.sort((a,b)=>b.ts-a.ts);remember();
-    if(E){exitEdit();{const d=new Date(doc.ts);CAL.day=isoDay(doc.ts);CAL.y=d.getFullYear();CAL.m=d.getMonth()}renderAll();location.hash='#log';$('#csvMsg').textContent='Group updated.';return}
+    if(E){exitEdit();CAL.day=CAL.go=isoDay(doc.ts);CAL.sig='';renderAll();location.hash='#log';$('#csvMsg').textContent='Group updated.';return}
     cur.photoDirty=false;m.textContent='Saved. Ready for the next group.';cur.arrows=[];cur.hist=[];cur.sel=null;selUI();$('#f-notes').value='';$('#f-ts').value=toLocal(new Date());WX.auto=true;update();renderAll();fetchWx(false)}
   catch(e){m.textContent='Not saved: this device’s storage refused it'+(e&&e.name==='QuotaExceededError'?' (storage is full).':'.');$('#save').disabled=false}};
 
@@ -1571,20 +1571,20 @@ const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'�
 
 /* ---------- log ---------- */
 /* calendar: a dot on each day with groups (red = shooting that counts in stats, blue = training photos); tap a day to list its groups */
-const CAL={y:0,m:0,day:''};
-function calDraw(by){const first=new Date(CAL.y,CAL.m,1),n=new Date(CAL.y,CAL.m+1,0).getDate(),today=isoDay(Date.now());
-  $('#calT').textContent=first.toLocaleDateString([], {month:'long',year:'numeric'});
-  let h=['S','M','T','W','T','F','S'].map(d=>`<span>${d}</span>`).join('')+(first.getDay()?'<i style="grid-column:span '+first.getDay()+'"></i>':'');
-  for(let d=1;d<=n;d++){const k=isoDay(new Date(CAL.y,CAL.m,d).getTime()),g=by[k]||[],sh=g.some(x=>!x.train||x.train==='shot'),tr=g.some(x=>x.train);
-    h+=`<button type="button" data-day="${k}" class="${g.length?'has':''}${k===today?' today':''}" aria-pressed="${k===CAL.day}"${g.length?` aria-label="${d}, ${g.length} group${g.length===1?'':'s'}"`:' disabled'}>${d}<span class="dots">${sh?'<i style="background:var(--red)"></i>':''}${tr?'<i style="background:var(--c-blue)"></i>':''}</span></button>`}
-  $('#calG').innerHTML=h;$('#calG').querySelectorAll('button[data-day]').forEach(b=>b.onclick=()=>{CAL.day=b.dataset.day;renderLog()})}
-const calGo=d=>{const t=new Date(CAL.y,CAL.m+d,1);CAL.y=t.getFullYear();CAL.m=t.getMonth();const by={};S.groups.forEach(g=>{(by[isoDay(g.ts)]=by[isoDay(g.ts)]||[]).push(g)});
-  const pre=`${CAL.y}-${String(CAL.m+1).padStart(2,'0')}-`,days=Object.keys(by).filter(k=>k.startsWith(pre)).sort();if(days.length)CAL.day=days[days.length-1];renderLog()};
-$('#calP').onclick=()=>calGo(-1);$('#calN').onclick=()=>calGo(1);
+const CAL={day:'',sig:'',seen:false,go:''};
+/* calendar: every month from your first group to now, in one scrolling list (newest at the bottom). Red dot = shooting that counts in stats, blue = training photos. */
+function calDraw(by){const el=$('#calG'),today=isoDay(Date.now()),now=new Date(),ks=Object.keys(by).sort();
+  const f=ks.length?new Date(dayStart(ks[0])):now;let y=f.getFullYear(),m=f.getMonth();if((now.getFullYear()-y)*12+now.getMonth()-m<2){const t=new Date(now.getFullYear(),now.getMonth()-2,1);y=t.getFullYear();m=t.getMonth()}
+  let h='';for(;y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth());m===11?(y++,m=0):m++){const first=new Date(y,m,1),n=new Date(y,m+1,0).getDate();
+    h+=`<div class="calm" data-ym="${y}-${m}"><div class="calmt">${first.toLocaleDateString([], {month:'long',year:'numeric'})}</div><div class="calg">${first.getDay()?'<i style="grid-column:span '+first.getDay()+'"></i>':''}`;
+    for(let d=1;d<=n;d++){const k=isoDay(new Date(y,m,d).getTime()),g=by[k]||[],sh=g.some(x=>!x.train||x.train==='shot'),tr=g.some(x=>x.train);
+      h+=`<button type="button" data-day="${k}" class="${g.length?'has':''}${k===today?' today':''}" aria-pressed="${k===CAL.day}"${g.length?` aria-label="${first.toLocaleDateString([], {month:'long'})} ${d}, ${g.length} group${g.length===1?'':'s'}"`:' disabled'}>${d}<span class="dots">${sh?'<i style="background:var(--red)"></i>':''}${tr?'<i style="background:var(--c-blue)"></i>':''}</span></button>`}
+    h+='</div></div>'}
+  const keep=el.scrollTop,sig=h.replace(/aria-pressed="(true|false)"/g,'');
+  if(sig!==CAL.sig){el.innerHTML=h;CAL.sig=sig;el.querySelectorAll('button[data-day]').forEach(b=>b.onclick=()=>{CAL.day=b.dataset.day;renderLog();$('#dayT').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+    if(CAL.go){const t=el.querySelector(`[data-day="${CAL.go}"]`);CAL.go='';if(t)el.scrollTop=t.closest('.calm').offsetTop-el.offsetTop}else if(!CAL.seen){el.scrollTop=el.scrollHeight}else el.scrollTop=keep;CAL.seen=true}
+  else el.querySelectorAll('button[data-day]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===CAL.day))}
 $('#logMoreB').onclick=()=>{const t=$('#logTools');t.hidden=!t.hidden;$('#logMoreB').setAttribute('aria-expanded',!t.hidden);$('#logMoreB').textContent=t.hidden?'More':'Less'};
-{/* swipe the calendar left or right to change month */let sx=0,sy=0,on=false;const c=$('#calG');
- c.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;on=true}},{passive:true});
- c.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)){CAL.slide=dx<0?1:-1;calGo(dx<0?1:-1)}},{passive:true})}
 /* bold, sharp marks over the straightened photo: aim crosshair, arrows, group center and mean-radius ring */
 function markSVG(g,s,zk,cls){const w=+g.faceW,h=+g.faceH||w,a=g.aim;if(!(w>0)||!Array.isArray(a)||!s)return'';const u=Math.max(w,h)/100/(zk||1),X=x=>(a[0]+x).toFixed(2),Y=y=>(a[1]-y).toFixed(2);
   const two=(d,c,sw)=>`<path d="${d}" stroke="#000" stroke-width="${(sw+1.1)*u}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="${sw*u}" fill="none" stroke-linecap="round"/>`;
@@ -1596,10 +1596,10 @@ function zoomCSS(g,s){const w=+g.faceW,h=+g.faceH||w,a=g.aim;if(!(w>0)||!Array.i
   const cx=Math.min(w-w/z/2,Math.max(w/z/2,(x0+x1)/2)),cy=Math.min(h-h/z/2,Math.max(h/z/2,(y0+y1)/2));
   return`--z:${z.toFixed(2)};--tx:${((.5-cx/w*z)*100/z).toFixed(2)}%;--ty:${((.5-cy/h*z)*100/z).toFixed(2)}%`}
 function renderLog(){const el=$('#logList'),by={};S.groups.forEach(g=>{(by[isoDay(g.ts)]=by[isoDay(g.ts)]||[]).push(g)});
-  if(!CAL.day||(!by[CAL.day]&&!CAL.keep)){const last=S.groups.length?S.groups[0].ts:Date.now();CAL.day=isoDay(last);const d=new Date(last);CAL.y=d.getFullYear();CAL.m=d.getMonth()}CAL.keep=false;
-  calDraw(by);const dayGs=by[CAL.day]||[],dd=new Date(dayStart(CAL.day));
-  $('#dayT').textContent=dd.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})+(dayGs.length?' · '+dayGs.length+' group'+(dayGs.length===1?'':'s'):'');
+  if(CAL.day&&!by[CAL.day])CAL.day='';calDraw(by);const dayGs=by[CAL.day]||[];
+  $('#dayT').textContent=CAL.day?new Date(dayStart(CAL.day)).toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})+' · '+dayGs.length+' group'+(dayGs.length===1?'':'s'):'';$('#dayT').hidden=!CAL.day;
   if(!S.groups.length){el.innerHTML='<p class="status">No groups saved yet. Shoot one on the New group tab.</p>';return}
+  if(!CAL.day){el.innerHTML='<p class="status">Tap a day with a dot to see its groups.</p>';return}
   if(!dayGs.length){el.innerHTML='<p class="status">No groups on this day. Days with dots have groups.</p>';return}
   el.innerHTML=dayGs.map(g=>{const s=gstats(g.shots||[]),has=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/'),zc=has?zoomCSS(g,s):'';
     const wx=joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[windLabel(g.wdir),''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']]);
@@ -1882,7 +1882,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-53',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-54',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
