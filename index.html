@@ -65,7 +65,7 @@ button:disabled{opacity:.45;cursor:default}
 #rc{width:auto;max-width:100%;height:auto;max-height:420px;display:block;border-radius:10px;margin:0 auto;background:var(--bg)}
 .list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .calw,.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calw span{text-align:center;font-size:12px;color:var(--mut);padding-bottom:4px}
-.cals{transition:height .2s;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}.calt{display:flex;align-items:flex-start;will-change:transform}.calm{flex:0 0 100%;width:100%}.calmt{font-weight:700;font-size:17px;padding:2px 2px 8px;text-align:center}
+.cals{transition:height .2s;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}.calt{display:flex;align-items:flex-start;will-change:transform;width:max-content}.calm{flex:none}.calmt{font-weight:700;font-size:17px;padding:2px 2px 8px;text-align:center}
 .lsum{padding:8px 12px;font-size:clamp(13px,3.9vw,15px);line-height:1.45}.lsum:empty{display:none}.lsum div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lsum span{color:var(--mut);display:inline-block;min-width:2.6em}.lsum i{font-style:normal;color:var(--mut);font-size:13px}
 .daybox{max-width:640px;max-height:94dvh;padding-top:0}.daybox .list{gap:10px}.daybox .gcard2{margin:0}.dayhd{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 10px;margin-bottom:4px}.dayhd h3{margin:0;text-align:left;font-size:17px}.dayhd button{min-width:48px;min-height:44px;font-size:20px;padding:0;flex:none}
 .calg button{min-height:46px;padding:4px 0 10px;border-radius:10px;background:none;border:1.5px solid transparent;color:var(--ink);font-size:16px;position:relative;font-weight:400}
@@ -1592,7 +1592,8 @@ function calDraw(by){const el=$('#calG'),today=isoDay(Date.now()),now=new Date()
   else{el.querySelectorAll('button[data-day]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===CAL.day));calShow(false)}}
 /* the months sit side by side on a track; the app moves it itself, one month per swipe, so it always lands squarely on a month */
 function calShow(anim,dx=0){const el=$('#calG'),t=el.querySelector('.calt');if(!t)return;const ms=t.children;CAL.idx=Math.max(0,Math.min(ms.length-1,CAL.idx));
-  t.style.transition=anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'transform .28s cubic-bezier(.2,.7,.2,1)':'none';t.style.transform=`translateX(calc(${-CAL.idx*100}% + ${dx}px))`;
+  const w=el.clientWidth;if(el.scrollLeft)el.scrollLeft=0;[...ms].forEach(m=>m.style.width=w+'px');
+  t.style.transition=anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'transform .28s cubic-bezier(.2,.7,.2,1)':'none';t.style.transform=`translate3d(${-CAL.idx*w+dx}px,0,0)`;
   [...ms].forEach((m,i)=>m.setAttribute('aria-hidden',i!==CAL.idx));if(!dx&&ms[CAL.idx])el.style.height=ms[CAL.idx].offsetHeight+'px'}
 {const el=$('#calG');let x0=0,y0=0,dx=0,on=false,lock='',t0=0;
  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;on=true;lock='';dx=0;x0=e.clientX;y0=e.clientY;t0=performance.now();CAL.dragged=false});
@@ -1601,9 +1602,9 @@ function calShow(anim,dx=0){const el=$('#calG'),t=el.querySelector('.calt');if(!
  const end=()=>{if(!on)return;on=false;if(lock!=='x'){return}const w=el.clientWidth||1,v=dx/Math.max(1,performance.now()-t0);if(dx<-w*.2||v<-.45)CAL.idx++;else if(dx>w*.2||v>.45)CAL.idx--;calShow(true);setTimeout(()=>CAL.dragged=false,50)};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
  el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){CAL.idx--;calShow(true)}else if(e.key==='ArrowRight'){CAL.idx++;calShow(true)}});
- new ResizeObserver(()=>calShow(false)).observe(el)}
+ el.addEventListener('scroll',()=>{if(el.scrollLeft)el.scrollLeft=0});new ResizeObserver(()=>{if(!on)calShow(false)}).observe(el)}
 function dayOpen(d){CAL.day=d;CAL.open=true;renderLog();const sh=$('#daySheet');if(!CAL.open)return;sh.hidden=false;sh.querySelector('.sheetbox').scrollTop=0;document.documentElement.style.overflow='hidden';$('#dayX').focus({preventScroll:true})}
-function dayClose(){CAL.open=false;$('#daySheet').hidden=true;document.documentElement.style.overflow='';const b=$(`#calG [data-day="${CAL.day}"]`);if(b)b.focus({preventScroll:true})}
+function dayClose(){CAL.open=false;$('#daySheet').hidden=true;document.documentElement.style.overflow='';}
 $('#dayX').onclick=dayClose;addEventListener('hashchange',()=>{if(location.hash!=='#log'&&!$('#daySheet').hidden)dayClose()});$('#daySheet').addEventListener('click',e=>{if(e.target.id==='daySheet')dayClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#daySheet').hidden)dayClose()});
 {/* drag the top of the pop-up down to close it */let y0=null;const hd=document.querySelector('.dayhd');hd.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});hd.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>70)dayClose();y0=null},{passive:true})}
@@ -1910,7 +1911,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-59',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-60',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
