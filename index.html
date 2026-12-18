@@ -82,7 +82,7 @@ a{color:var(--blue)}
 .herr{position:absolute;top:5px;height:8px;background:var(--ink);opacity:.45;border-radius:4px}
 .hval{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:20px;text-align:right;white-space:nowrap}.hval small{display:block;font:400 12px Barlow,sans-serif;color:var(--mut)}
 td small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
-.wstrip{display:grid;gap:10px;margin:8px 0 12px}.wrow{display:grid;grid-template-columns:minmax(0,1fr) 4.6em;gap:2px 10px;align-items:center}.wl{grid-column:1/-1}
+.wstrip{display:grid;gap:10px;margin:8px 0 12px}.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}.wl{grid-column:1/-1}
 .wl{font-size:14px;line-height:1.2}.wl small{color:var(--mut);font-size:12px;margin-left:6px}.wv{text-align:right;font-weight:600;white-space:nowrap;font-size:15px}
 .wtrack{position:relative;height:22px;background:var(--bg);border-radius:11px}.wmid{position:absolute;left:50%;top:3px;bottom:3px;width:2px;background:var(--line)}
 .wdot{position:absolute;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
@@ -257,9 +257,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <div class="sq" id="ovl"></div><div class="legend" id="lg1"></div>
     <div class="grid tiles3" id="tiles" style="margin:14px 0 0"></div>
     <p class="note" id="ovlNote"></p></div>
-  <div class="card"><h3>Progress over time</h3><div class="card"><h3>Progress over time</h3><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
+  <div class="card"><h3>Progress over time</h3><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
       <p class="note">Each dot is one group, sized in MOA so different distances compare fairly. Lower is tighter.</p></div>
-  </div>
   <details class="card sx"><summary><h3>Compare two setups</h3></summary>
     <div class="grid"><label>Compare<select id="h-kind"><option value="arrow">Arrow builds</option><option value="bow">Bows</option></select></label><label>A<select id="h-a"></select></label><label>B<select id="h-b"></select></label></div>
     <div id="h-out" style="margin-top:12px"></div></details>
@@ -694,8 +693,8 @@ $('#crop').onclick=()=>{if(!cur.work||!cur.src)return;let[x0,y0]=toImg(0,0),[x1,
   const T=p=>[((o.x+p[0]/o.k)-sx)*nk,((o.y+p[1]/o.k)-sy)*nk];
   cur.corners=cur.corners.map(T);cur.arrows=cur.arrows.map(T);if(cur.aim)cur.aim=T(cur.aim);cur.cands=cur.cands.map(q=>{const[x,y]=T([q.x,q.y]);return Object.assign({},q,{x,y,r:q.r/o.k*nk})});
   cur.off={x:sx,y:sy,k:nk};cur.photoDirty=true;setWork(c,true);cur.hist=[];update()};
-function setMode(m){const ch=cur.mode!==m;cur.mode=m;if(ch)cur.sel=null;draw();selUI();document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hint()}
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function setMode(m){const ch=cur.mode!==m;cur.mode=m;if(ch)cur.sel=null;draw();selUI();document.querySelectorAll('.seg button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));hint()}
+document.querySelectorAll('.seg button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 function hint(){const h=$('#hint');if(!cur.work)return;h.textContent=cur.mode==='ref'?`Tap the 4 corners of the ${cur.measure?cur.measure.ref.name:'reference'} (${cur.refCorners.length}/4).`:cur.mode==='corners'?`Tap the 4 corners of the ${cur.measure?'target ':''}face${cur.measure?'':' you shot'} (${cur.corners.length}/4). Any order.`:cur.mode==='aim'?'Tap the dot you aimed at (pip or sticker).':cur.mode==='fl'?(()=>{const i=cur.arrows.findIndex(q=>q[3]==null);return !cur.arrows.length?'Mark the arrows first, then come back to tap each nock.':i<0?'Every arrow has its nock marked. Drag any to adjust.':`Tap the nock of arrow ${i+1}, the back end of the arrow at the center of the vanes. This shows which way each shaft runs, for training the arrow finder.`})():`Tap where each arrow enters the foam (${cur.arrows.length} marked).`}
 /* view: the photo is drawn straight from the full-resolution crop at the current zoom, so it stays sharp */
 const vp=$('#vp');let Z=1,TX=0,TY=0,VW=300,VH=300;const pts=new Map();let drag=null,pinch=null,pinchLock=false,raf=0;
@@ -733,10 +732,9 @@ function camMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.z==null)re
   CAM.tilt=CAM.tilt==null?t:CAM.tilt*0.7+t*0.3;const sq=Math.abs(CAM.tilt)<4;$('#cam').classList.toggle('sq',sq);$('#cam').classList.remove('nolvl');
   $('#camBub').style.top=(65+Math.max(-62,Math.min(62,CAM.tilt*4)))+'px';if(!CAM.lowRes)$('#camMsg').textContent=sq?'Square. Crosshair on the group, whole face in view, tap':'Tilt until the dot is centered ('+Math.abs(CAM.tilt).toFixed(0)+'° off)'}
 async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#hint').textContent='This browser can’t show a live camera. Use Choose photo instead.';return}
-  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch{}addEventListener('devicemotion',camMotion);
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
+  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch{}let st;try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
   catch(e){$('#hint').textContent='The camera is blocked'+(e&&e.name==='NotAllowedError'?' for this app. Allow camera access in Settings › Safari › Camera (or for the home-screen app), then try again.':'.')+' You can still take the photo in the Camera app and use Choose photo.';return}
-  CAM.stream=st;CAM.track=st.getVideoTracks()[0];CAM.tilt=null;const c=$('#cam');c.hidden=false;c.classList.add('nolvl');c.classList.remove('sq');$('#camMsg').textContent='Stand back, zoom in, put the crosshair on your group. Keep the whole face in view';
+  addEventListener('devicemotion',camMotion);CAM.stream=st;CAM.track=st.getVideoTracks()[0];CAM.tilt=null;const c=$('#cam');c.hidden=false;c.classList.add('nolvl');c.classList.remove('sq');$('#camMsg').textContent='Stand back, zoom in, put the crosshair on your group. Keep the whole face in view';
   const v=$('#camV');v.srcObject=st;try{await v.play()}catch{}camGuide();
   let cap={};try{cap=CAM.track.getCapabilities?CAM.track.getCapabilities():{}}catch{}const z=$('#camZ');z.innerHTML='';
   CAM.dz=1;$('#camV').style.transform='';
@@ -748,7 +746,7 @@ async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.get
   camRes();
   $('#camT').hidden=!cap.torch;CAM.torch=false}
 /* warn when the cropped frame would be too coarse to see arrow holes */
-function camRes(){const v=$('#camV');if(!v.videoWidth){setTimeout(camRes,300);return}const px=Math.min(v.videoWidth,v.videoHeight)/(CAM.dz||1);CAM.lowRes=px<900;
+function camRes(){const v=$('#camV');if(!CAM.stream)return;if(!v.videoWidth){clearTimeout(CAM.rt);CAM.rt=setTimeout(camRes,300);return}const px=Math.min(v.videoWidth,v.videoHeight)/(CAM.dz||1);CAM.lowRes=px<900;
   if(CAM.lowRes)$('#camMsg').textContent='Not enough detail at '+CAM.dz+'×. Step closer, or take it in the Camera app with its 2× or 3× lens and use Choose photo.'}
 function closeCam(){removeEventListener('devicemotion',camMotion);if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=CAM.track=null;$('#camV').srcObject=null;$('#cam').hidden=true}
 function sharp(cv){const w=cv.width,h=cv.height,s=Math.min(w,h)*0.5,k=Math.min(1,360/s),t=document.createElement('canvas');t.width=t.height=Math.round(s*k);const x=t.getContext('2d',{willReadFrequently:true});
@@ -757,7 +755,8 @@ function sharp(cv){const w=cv.width,h=cv.height,s=Math.min(w,h)*0.5,k=Math.min(1
 let camShot=false;
 $('#camShoot').onclick=async()=>{const v=$('#camV'),b=$('#camShoot');if(!v.videoWidth)return;b.disabled=true;$('#camMsg').textContent='Hold still…';let best=null,bs=-1;
   const dz=CAM.dz||1,cw=Math.round(v.videoWidth/dz),ch=Math.round(v.videoHeight/dz),cx=Math.round((v.videoWidth-cw)/2),cy=Math.round((v.videoHeight-ch)/2);
-  for(let i=0;i<6;i++){const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').drawImage(v,cx,cy,cw,ch,0,0,cw,ch);const q=sharp(cv);if(q>bs){bs=q;best=cv}await new Promise(r=>setTimeout(r,110))}
+  const mk=()=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;return c};let tmp=mk(); /* two frames in memory, not six */
+  for(let i=0;i<6;i++){tmp.getContext('2d').drawImage(v,cx,cy,cw,ch,0,0,cw,ch);const q=sharp(tmp);if(q>bs){bs=q;const o=best;best=tmp;tmp=o||mk()}await new Promise(r=>setTimeout(r,110))}
   const blob=await new Promise(r=>best.toBlob(r,'image/jpeg',0.92));b.disabled=false;closeCam();if(blob){camShot=true;loadPhoto(new File([blob],'target.jpg',{type:'image/jpeg',lastModified:Date.now()}))}};
 $('#camBtn').onclick=openCam;$('#camX').onclick=closeCam;$('#camT').onclick=()=>{CAM.torch=!CAM.torch;CAM.track&&CAM.track.applyConstraints({advanced:[{torch:CAM.torch}]}).catch(()=>{});$('#camT').setAttribute('aria-pressed',CAM.torch)};
 addEventListener('resize',()=>{if(!$('#cam').hidden)camGuide()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&CAM.stream)closeCam()});
@@ -951,7 +950,8 @@ async function fetchWx(force){if(!WX.loc){wxMsg('Set your location once and weat
   if(!isFinite(ts)||ts>Date.now()+2*36e5){wxMsg('That time is in the future; no weather to fetch.');return}
   wxMsg('Getting weather for '+where+'…');const age=(Date.now()-ts)/864e5;
   const tries=age<60?[['api.open-meteo.com','forecast']]:[['historical-forecast-api.open-meteo.com','forecast'],['archive-api.open-meteo.com','archive']];
-  let w=null;for(const[h,p]of tries){try{w=await wxCall(h,p,ts);break}catch{}}
+  const ck=WX.loc.lat+','+WX.loc.lon+','+Math.round(ts/36e5);let w=!force&&WX.c&&WX.c.k===ck?WX.c.w:null;
+  if(!w){for(const[h,p]of tries){try{w=await wxCall(h,p,ts);break}catch{}}if(w)WX.c={k:ck,w}}
   if(seq!==WX.seq)return;
   if(!w){wxMsg(navigator.onLine===false?'No signal: weather not filled in. Tap Refresh weather when you’re back online, or type it in.':'Couldn’t get weather for that time. Tap Refresh weather to retry, or type it in.');return}
   const r1=v=>v==null?null:Math.round(v);setV('#f-temp',r1(w.temp));setV('#f-wind',r1(w.wind));setV('#f-gust',r1(w.gust));setV('#f-hum',r1(w.hum));setV('#f-pres',w.pres==null?null:+(w.pres*0.02953).toFixed(2));
@@ -1548,13 +1548,15 @@ function gearList(el,key,form,desc){const a=S[key];el.innerHTML=a.length?a.map(x
 const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'—';
 
 /* ---------- log ---------- */
+let LOGN=30;
 function renderLog(){const el=$('#logList');if(!S.groups.length){el.innerHTML='<p class="status">No groups saved yet. Shoot one on the New group tab.</p>';return}
-  el.innerHTML=S.groups.map(g=>{const s=gstats(g.shots||[]);const thumb=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')?`<img alt="Straightened target" loading="lazy" decoding="async" src="${esc(g.thumb)}">`:'<div></div>';
+  el.innerHTML=S.groups.slice(0,LOGN).map(g=>{const s=gstats(g.shots||[]);const thumb=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')?`<img alt="Straightened target" loading="lazy" decoding="async" src="${esc(g.thumb)}">`:'<div></div>';
     return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</b>${g.train?` <span class="ttag">${tLabel(g.train)}</span>`:''}
-    <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${esc(g.dist)} yd · ${esc(g.target||'')}${g.face?' (face '+esc(g.face)+')':''} · ${esc(g.pos)}</div>
+    <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${g.dist!=null?esc(g.dist)+' yd · ':''}${esc(g.target||'')}${g.face?' (face '+esc(g.face)+')':''} · ${esc(g.pos)}</div>
     ${s?`<div style="margin-top:4px"><span class="tag">${s.n} arrows</span><span class="tag">ES ${f1(s.es)}″</span><span class="tag">MR ${f1(s.mr)}″</span><span class="tag">POI ${esc(poi(s.cx,s.cy))}</span></div>`:''}
     <div class="meta" style="margin-top:4px">${joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[windLabel(g.wdir),''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']])}${g.notes?'<br>'+esc(g.notes):''}</div>
-    <div class="row" style="margin-top:6px"><button data-edit="${esc(g.id)}">Edit</button><button data-del="${esc(g.id)}">Delete</button></div></div></div>`}).join('');
+    <div class="row" style="margin-top:6px"><button data-edit="${esc(g.id)}">Edit</button><button data-del="${esc(g.id)}">Delete</button></div></div></div>`}).join('')+(S.groups.length>LOGN?`<button type="button" id="logMore" style="width:100%">Show ${Math.min(30,S.groups.length-LOGN)} more (${S.groups.length-LOGN} older)</button>`:'');
+  if($('#logMore'))$('#logMore').onclick=()=>{LOGN+=30;renderLog()};
   el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editGroup(b.dataset.edit));
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap to confirm';return}
     try{if(idb){await tx('groups','readwrite',st=>st.delete(b.dataset.del));try{await tx('photos','readwrite',st=>st.delete(b.dataset.del))}catch{}}if(cur.editId===b.dataset.del)exitEdit();S.groups=S.groups.filter(g=>g.id!==b.dataset.del);renderAll()}catch{alertMsg('Couldn’t delete that group.')}})}
@@ -1567,14 +1569,16 @@ $('#bak').onclick=async()=>{if(await share('archery-group-log-backup-'+stamp()+'
 $('#rest').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.groups))throw 0;let n=0;
     const ok=g=>g&&typeof g.id==='string'&&isFinite(g.ts)&&Array.isArray(g.shots)&&g.shots.every(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1]));
-    for(const g of d.groups.filter(ok)){if(!S.groups.some(x=>x.id===g.id)){if(idb)await tx('groups','readwrite',st=>st.put(g));S.groups.push(g);n++}}
+    const have=new Set(S.groups.map(x=>x.id)),add=d.groups.filter(g=>ok(g)&&!have.has(g.id)&&have.add(g.id));
+    if(idb&&add.length)await tx('groups','readwrite',st=>{add.forEach(g=>st.put(g))});S.groups.push(...add);n=add.length;
     for(const k of ['bows','arrows','targets','parts'])for(const x of (Array.isArray(d[k])?d[k]:[]))if(x&&typeof x.id==='string'&&typeof x.name==='string'&&!S[k].some(y=>y.id===x.id))S[k].push(x);
     S.groups.sort((a,b)=>b.ts-a.ts);await saveGear();$('#csvMsg').textContent='Restored '+n+' new group'+(n===1?'':'s')+' from the backup.'}
-  catch{$('#csvMsg').textContent='That file isn’t a Group Log backup.'}});
+  catch{$('#csvMsg').textContent='That file isn’t a ShotGroup backup.'}});
 
 /* ---------- stats ---------- */
 function opts(el,vals,label){const v=el.value;el.innerHTML=(label?`<option value="">All ${label}</option>`:'')+vals.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v;return v}
-let SU={moa:false},distChosen=false;
+let SU={moa:false};
+const nstep=(mx,n=5)=>{const r=mx/n,p=10**Math.floor(Math.log10(r)),f=r/p;return(f>5?10:f>2?5:f>1?2:1)*p}; /* round axis step */
 const k2m=yd=>yd>0?100/(1.047*yd):NaN;            /* inches -> MOA at a distance */
 const fac=g=>SU.moa?k2m(+g.dist):1;
 const UN=()=>SU.moa?' MOA':'″';
@@ -1598,7 +1602,7 @@ function base(skip){const b=$('#s-bow').value,a=$('#s-arrow').value,p=$('#s-pos'
   return SG().filter(g=>okG(g)&&g.ts>=t0&&g.ts<t1&&(skip==='bow'||!b||g.bowId===b)&&(skip==='arrow'||!a||g.arrowId===a)&&(!p||g.pos===p))}
 const atDist=gs=>{const d=$('#s-dist').value;return!d||d==='all'?gs:gs.filter(g=>g.dist!=null&&binLo(g.dist)===+d)};
 function pool(gs,forceInch){const r=[],cxs=[],cys=[];let es=0,ne=0,n=0;
-  gs.forEach(g=>{const k=forceInch?1:fac(g),s=gstats(g.shots);n+=s.n;cxs.push(s.cx*k);cys.push(s.cy*k);if(s.n>=2){r.push(...s.r.map(v=>v*k));es+=s.es*k;ne++}});
+  gs.forEach(g=>{const k=forceInch?1:fac(g),s=gstats(g.shots);if(!isFinite(k))return; /* no distance: can't be sized in MOA */n+=s.n;cxs.push(s.cx*k);cys.push(s.cy*k);if(s.n>=2){r.push(...s.r.map(v=>v*k));es+=s.es*k;ne++}});
   const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,sd=a=>{if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
   const m=mean(r),s=sd(r);
   return{groups:gs.length,n,r,mr:m,sd:s,se:s/Math.sqrt(r.length),es:ne?es/ne:NaN,px:mean(cxs),py:mean(cys),sex:sd(cxs)/Math.sqrt(cxs.length),sey:sd(cys)/Math.sqrt(cys.length)}}
@@ -1621,12 +1625,12 @@ function renderStats(){
   const los=Object.keys(cnt).map(Number).sort((a,b)=>a-b),dSel=$('#s-dist'),prev=dSel.value;
   dSel.innerHTML='<option value="all">All distances</option>'+los.map(lo=>`<option value="${lo}">${AO.bin===1?lo:lo+'–'+(lo+AO.bin-1)} yd · ${cnt[lo]} group${cnt[lo]===1?'':'s'}</option>`).join('');
   if([...dSel.options].some(o=>o.value===prev))dSel.value=prev;else if(prev&&prev!=='all'){const n=binLo(+prev);dSel.value=los.includes(n)?String(n):'all'}else dSel.value='all';
-  const gs=atDist(base()),P=pool(gs),one=dSel.value!=='all';
+  const gs=atDist(base()),P=pool(gs);
   const tu=v=>String(v).replace(' MOA','<span class="tu"> MOA</span>');
   $('#tiles').innerHTML=gs.length?tile(P.groups,'groups · '+P.n+' arrows')+tile(tu(fu(P.es)),'avg group size')+tile(isFinite(P.px)?tu(fu(Math.hypot(P.px,P.py))):'—',isFinite(P.px)?'avg impact, '+poiU(P.px,P.py):'avg impact from aim'):'';
   renderH2H();renderAim(gs);drawTrend(base('arrow'));renderSight();renderWind(gs);renderBins()}
 /* ----- head to head ----- */
-function renderH2H(){const kind=$('#h-kind').value,key=kind==='arrow'?'arrowId':'bowId',nk=kind==='arrow'?'arrowName':'bowName',col=kind==='arrow'?arrowColor:bowColor;
+function h2h0(){const kind=$('#h-kind').value,key=kind==='arrow'?'arrowId':'bowId',nk=kind==='arrow'?'arrowName':'bowName',col=kind==='arrow'?arrowColor:bowColor;
   const gs=atDist(base(kind)),items={};gs.forEach(g=>{const id=g[key]||'';(items[id]=items[id]||{id,name:g[nk]||(kind==='arrow'?'No arrow set':'No bow set'),gs:[],n:0}).gs.push(g);items[id].n+=g.shots.length});
   const list=Object.values(items).sort((a,b)=>b.n-a.n),o=$('#h-out'),selA=$('#h-a'),selB=$('#h-b');
   const fill=(el,def)=>{const v=el.value;el.innerHTML=list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');el.value=list.some(x=>x.id===v)?v:def};
@@ -1644,8 +1648,10 @@ function renderH2H(){const kind=$('#h-kind').value,key=kind==='arrow'?'arrowId':
   const verdict=pct<3?`<b>${esc(A.name)}</b> and <b>${esc(B.name)}</b> group about the same ${esc(where)}.`:`<b>${esc(w.name)}</b> groups <b>${pct.toFixed(0)}% tighter</b> than ${esc(l.name)} ${esc(where)}.`;
   const conf=pct<3?'':p<0.05?'That’s very likely a real difference, not luck.':p<0.2?`Probably real, but not certain yet. About ${more} more arrows with each would settle it.`:more>400?`They’re so close it would take hundreds more arrows to tell them apart.`:`Too close to call with this many arrows. About ${more} more arrows with each would settle it.`;
   const dy=pa.py-pb.py,dx=pa.px-pb.px,imp=Math.hypot(dx,dy)>=(SU.moa?0.25:0.3)?`They also hit in different places: <b>${esc(A.name)}</b> lands ${f1(Math.abs(dy))}${UN()} ${dy>=0?'higher':'lower'} and ${f1(Math.abs(dx))}${UN()} ${dx>=0?'right':'left'} of ${esc(B.name)}, so check your sight when switching.`:'Both hit in about the same place.';
-  o.innerHTML=`<p class="verdict">${verdict} ${conf}</p>${bar(A,pa)}${bar(B,pb)}<p class="note">${imp} Bars show mean radius (shorter is tighter); the dark band is the margin of error.</p>`}
-['#h-kind','#h-a','#h-b'].forEach(s=>$(s).addEventListener('change',renderH2H));
+  o.innerHTML=`<p class="verdict">${verdict} ${conf}</p>${bar(A,pa)}${bar(B,pb)}<p class="note">${imp} Bars show mean radius (shorter is tighter); the dark band is the margin of error.${SU.moa&&AO.unit!=='moa'?' Shown in MOA so near and far groups compare fairly.':''}</p>`}
+/* across all distances, compare in MOA whatever the display unit, so near and far groups count fairly */
+const fairly=fn=>(...a)=>{const k=SU.moa;SU.moa=k||$('#s-dist').value==='all';try{return fn(...a)}finally{SU.moa=k}};
+const renderH2H=fairly(h2h0);['#h-kind','#h-a','#h-b'].forEach(s=>$(s).addEventListener('change',renderH2H));
 /* ----- where arrows hit: every arrow, or average impact by distance (does it walk?) ----- */
 const DRAMP=['#f2c200','#f08a00','#e0402a','#b0207a','#5a2a9a'];
 function dcol(d,d0,d1){const t=d1>d0?Math.min(1,Math.max(0,(d-d0)/(d1-d0))):0,x=t*(DRAMP.length-1),i=Math.min(DRAMP.length-2,Math.floor(x)),f=x-i;
@@ -1654,7 +1660,7 @@ function walkFit(gs){const by={};gs.forEach(g=>{if(g.dist!=null&&isFinite(+g.dis
   const pts=Object.keys(by).map(Number).sort((a,b)=>a-b).map(lo=>{const q=pool(by[lo],true),d=by[lo].reduce((s,g)=>s+ +g.dist,0)/by[lo].length;return{lo,d,x:q.px,y:q.py,n:by[lo].length}}).filter(p=>isFinite(p.x));
   if(pts.length<3)return{pts,few:true};const n=pts.length,md=pts.reduce((s,p)=>s+p.d,0)/n,sl=k=>{const m=pts.reduce((s,p)=>s+p[k],0)/n;let a=0,b=0;pts.forEach(p=>{a+=(p.d-md)*(p[k]-m);b+=(p.d-md)**2});return b?a/b:0};
   const d0=pts[0].d,d1=pts[n-1].d;return{pts,d0,d1,dy:sl('y')*(d1-d0),dx:sl('x')*(d1-d0)}}
-function renderAim(gs){const V=400,c=V/2,walk=AO.show==='walk',byDist=AO.col==='dist';
+function renderAim(gs){const V=400,c=V/2,walk=AO.show==='walk',byDist=AO.col==='dist';gs=gs.filter(g=>isFinite(fac(g)));
   const dl=gs.map(g=>+g.dist).filter(isFinite),d0=Math.min(...dl),d1=Math.max(...dl);
   const byA={};gs.forEach(g=>{(byA[g.arrowId]=byA[g.arrowId]||{name:arrowName(g),gs:[]}).gs.push(g)});const ids=Object.keys(byA).sort((a,b)=>byA[b].gs.length-byA[a].gs.length);
   if(!gs.length){$('#ovl').innerHTML='<p class="status">No groups match these choices.</p>';$('#lg1').innerHTML='';$('#ovlNote').textContent='';$('#aimOut').hidden=true;return}
@@ -1696,7 +1702,7 @@ function drawTrend(gs){trendGs=gs;const pts=gs.map(g=>{const s=gstats(g.shots);r
   const X=t=>L+(t-t0)/span*(W-L-R),Y=v=>H-B-v/ymax*(H-T-B);
   const n=pts.length,mt=pts.reduce((s,p)=>s+(p.t-t0),0)/n,mv=pts.reduce((s,p)=>s+p.v,0)/n;let sxy=0,sxx=0;pts.forEach(p=>{sxy+=(p.t-t0-mt)*(p.v-mv);sxx+=(p.t-t0-mt)**2});
   const b=sxx?sxy/sxx:0,a=mv-b*mt,v0=a,v1=a+b*(t1-t0);
-  const step=ymax>6?2:ymax>3?1:ymax>1.5?.5:.25;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Group size over time">`;
+  const step=ymax>12?nstep(ymax):ymax>6?2:ymax>3?1:ymax>1.5?.5:.25;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Group size over time">`;
   for(let v=0;v<=ymax;v+=step)s+=`<path d="M${L} ${Y(v).toFixed(1)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(2)}</text>`;
   const fmt=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'});
   [[t0,'start'],[t1,'end']].concat(W>480?[[t0+span/2,'middle']]:[]).forEach(([t,an])=>s+=`<text x="${X(t).toFixed(1)}" y="${H-10}" text-anchor="${an}" font-size="12" fill="var(--mut)">${fmt(t)}</text>`);
@@ -1709,7 +1715,7 @@ function drawTrend(gs){trendGs=gs;const pts=gs.map(g=>{const s=gstats(g.shots);r
 /* ----- sight check ----- */
 function renderSight(){const gs=base(),builds=new Set(gs.map(g=>g.arrowId)),bows=new Set(gs.map(g=>g.bowId));
   $('#sightNote').textContent=builds.size>1||bows.size>1?'Showing more than one '+(builds.size>1?'arrow build':'bow')+'. Pick one arrow build on Where arrows hit (and one bow) for an accurate sight check; different setups can hit at different heights.':'Average impact at each distance, measured from your aim point.';
-  const by={};gs.forEach(g=>{(by[g.dist]=by[g.dist]||[]).push(g)});const dsx=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  const by={};gs.forEach(g=>{if(g.dist!=null&&isFinite(+g.dist))(by[g.dist]=by[g.dist]||[]).push(g)});const dsx=Object.keys(by).map(Number).sort((a,b)=>a-b);
   const el=$('#sight');if(!dsx.length){el.innerHTML='<tbody><tr><td>No groups yet.</td></tr></tbody>';return}
   const sig=(m,se)=>Math.abs(m)>0.5&&(!isFinite(se)||Math.abs(m)>2*se)&&isFinite(se);
   el.innerHTML='<thead><tr><th>Range</th><th>Up / down</th><th>Left / right</th><th>Fix</th></tr></thead><tbody>'+dsx.map(d=>{const p=pool(by[d],true),tips=[];
@@ -1718,8 +1724,8 @@ function renderSight(){const gs=base(),builds=new Set(gs.map(g=>g.arrowId)),bows
     return`<tr><td>${esc(d)} yd<small>${p.groups} groups</small></td><td>${fmt(p.py,p.sey,'high','low')}</td><td>${fmt(p.px,p.sex,'right','left')}</td><td>${tips.length?'<b>'+tips.join(', ')+'</b>':(p.groups<3?'<span class="status">Need 3+ groups</span>':'Good')}</td></tr>`}).join('')+'</tbody>'}
 /* ----- wind ----- */
 const xSign=w=>!w?null:/^Left to right/.test(w)||w==='Left'||w==='Left quartering'?(/quartering/i.test(w)?0.7:1):/^Right to left/.test(w)||w==='Right'||w==='Right quartering'?(/quartering/i.test(w)?-0.7:-1):/Head|Tail/.test(w)?0:null;
-function renderWind(gs){const el=$('#windOut'),rows=[];
-  const cls=gs.map(g=>{const sg=xSign(g.wdir),w=+g.wind;const calm=g.wind!=null&&w<4;const s=gstats(g.shots);return{g,x:s.cx*fac(g),cross:calm?0:sg==null?null:sg*w,bucket:calm||sg===0?'none':sg>0?'lr':sg<0?'rl':null}});
+function wind0(gs){const el=$('#windOut'),rows=[];
+  const cls=gs.map(g=>{const sg=xSign(g.wdir),w=+g.wind;const calm=g.wind!=null&&w<4;const s=gstats(g.shots);return{g,x:s.cx*fac(g),cross:calm?0:sg==null?null:sg*w,bucket:calm||sg===0?'none':sg>0?'lr':sg<0?'rl':null}}).filter(c=>isFinite(c.x));
   const grp=b=>cls.filter(c=>c.bucket===b),mean=a=>a.reduce((s,c)=>s+c.x,0)/a.length;
   const B=[['lr','Left-to-right wind'],['none','Calm or head/tail wind'],['rl','Right-to-left wind']].map(([k,l])=>{const a=grp(k);return{k,l,n:a.length,m:a.length?mean(a):NaN}});
   const shown=B.filter(b=>b.n);
@@ -1736,6 +1742,7 @@ function renderWind(gs){const el=$('#windOut'),rows=[];
   const wr=wb.map(([l,a,b])=>[l,pool(gs.filter(g=>g.wind!=null&&g.wind>=a&&g.wind<b))]).filter(x=>x[1].groups);
   if(wr.length)h+='<div class="scroll"><table><thead><tr><th>Wind speed</th><th class="n">Groups</th><th class="n">Mean radius</th></tr></thead><tbody>'+wr.map(([l,q])=>`<tr><td>${l}</td><td class="n">${q.groups}</td><td class="n">${fu(q.mr)}</td></tr>`).join('')+'</tbody></table></div>';
   el.innerHTML=h}
+const renderWind=fairly(wind0);
 /* ----- group size by distance, binned ----- */
 let binW=+(localStorage.getItem('grouplog-binw')||10);if(![5,10,20].includes(binW))binW=10;let binGs=[];const binsEl=$('#bins');
 let KN=[];let binM=localStorage.getItem('grouplog-binu')==='moa';
@@ -1755,7 +1762,7 @@ function drawBins(gs){binGs=gs;const el=binsEl,w=binW;
   el.style.width=W+'px';
   const vals=[];los.forEach(lo=>keys.forEach(k=>{const a=bins[lo][k];if(a)vals.push(a.reduce((x,y)=>x+y,0)/a.length)}));
   const ymax=Math.max(...vals)*1.18||1,Y=v=>H-B-v/ymax*(H-T-B),sw=(W-L-R)/los.length;
-  const step=ymax>12?4:ymax>6?2:ymax>3?1:.5;
+  const step=ymax>12?nstep(ymax):ymax>6?2:ymax>3?1:.5;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average group size by distance">`;
   for(let v=0;v<=ymax;v+=step)s+=`<path d="M${L} ${Y(v).toFixed(1)}H${W-R}" stroke="var(--line)"/><text x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--mut)">${+v.toFixed(1)}${binM?'':'″'}</text>`;
   if(binM)s+=`<text x="${L}" y="11" font-size="11" fill="var(--mut)">MOA</text>`;
@@ -1781,7 +1788,7 @@ function drawBins(gs){binGs=gs;const el=binsEl,w=binW;
   $('#binNote').textContent=(binM?'Bars show average group size in MOA, so every distance is on equal footing: 1 MOA ≈ 1″ at 100 yd, 0.5″ at 50 yd, 0.2″ at 20 yd. Flat bars mean equal accuracy at every range; lower is better.'+(!multi&&KN[0]&&!KN[0].few?' The dashed line is your close-range accuracy; the yellow line marks where it drops off.':''):'Bars show average group size in inches (widest spread between two arrows).')+' The number under each bar is how many groups. Distances in yards.'}
 const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawTrend(trendGs)}});mro.observe(trendEl);
 const bro=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawBins(binGs)});bro.observe(binsEl.parentElement);
-$('#s-dist').onchange=()=>{distChosen=true;renderStats()};['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
+$('#s-dist').onchange=renderStats;['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
 const w8save=()=>{try{localStorage.setItem('grouplog-when',JSON.stringify(W8))}catch{}};
 document.querySelectorAll('#s-when button').forEach(b=>b.onclick=()=>{W8.when=b.dataset.v;w8save();renderStats()});[['#s-day','day'],['#s-from','from'],['#s-to','to']].forEach(([id,k])=>$(id).onchange=e=>{W8[k]=e.target.value;w8save();renderStats()});
 
@@ -1793,7 +1800,6 @@ function renderAll(){fillTargets();targetList();$('#status').textContent=storeNo
   gearList($('#bList'),'bows',$('#bf'),x=>joinD([[x.dw,' lb'],[x.dl,'″ draw'],[x.notes,'']]));
   mixUI();const v=curView();if(v==='log')renderLog();else if(v==='stats')renderStats()}
 for(const k of ['f-dist','f-face','f-pos','f-facing'])if(lastVals[k]!=null&&lastVals[k]!=='')$('#'+k).value=lastVals[k];
-const bakRecent=()=>{try{return Date.now()-(+localStorage.getItem('grouplog-bak')||0)<30*864e5}catch{return false}};
 /* feedback notes: kept on the phone (IndexedDB, or localStorage without screenshots), sent as one file through the share sheet */
 let FB=[],fbPic=null;const VN={shoot:'New group',log:'Log',stats:'Stats',gear:'Gear'};
 let fbP=null;const fbReady=()=>fbP||(fbP=(async()=>{for(let i=0;i<40&&!idb;i++)await new Promise(r=>setTimeout(r,100));await fbLoad()})());
@@ -1824,7 +1830,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-48',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-49',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
