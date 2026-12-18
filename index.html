@@ -22,7 +22,7 @@ h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;l
 h2{font-size:28px;margin:0 0 12px;text-wrap:balance}h3{font-size:20px;margin:0 0 8px}
 header{background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top) + var(--edge,0px)) max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left))}
 #status[hidden]{display:none}.qseg{margin:10px 0}.actrow{display:flex;gap:8px;margin:10px 0 2px}.actrow>*{flex:1 1 0;min-width:0;padding-inline:6px;justify-content:center;text-align:center;white-space:nowrap}#saveMsg:empty{display:none}.sheet .setup{margin-bottom:6px}.sheetgrid{margin-top:4px}.abrow button[aria-pressed=true]{background:var(--ink,#fff);color:var(--bg,#000)}
-header h1{font-size:34px;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}header .logo{width:40px;height:40px;border-radius:10px;flex:none;box-shadow:0 0 0 1.5px #fff6}@media (display-mode:standalone){:root{--edge:30px}}.ver{font:600 13px/1 Barlow,system-ui,sans-serif;background:#0003;color:#fff;border:0;border-radius:99px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;min-height:0}.ver i{width:10px;height:10px;border-radius:50%;background:#bbb;box-shadow:0 0 0 2px #fff6}.ver.ok i{background:#3cc85a}.ver.old i{background:#ffc62e}.ver.old{background:#000a}header p{margin:2px 0 10px;opacity:.9;font-size:15px}
+header h1{font-size:34px;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}header .logo{width:40px;height:40px;flex:none;display:block}@media (display-mode:standalone){:root{--edge:30px}}.ver{font:600 13px/1 Barlow,system-ui,sans-serif;background:#0003;color:#fff;border:0;border-radius:99px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;min-height:0}.ver i{width:10px;height:10px;border-radius:50%;background:#bbb;box-shadow:0 0 0 2px #fff6}.ver.ok i{background:#3cc85a}.ver.old i{background:#ffc62e}.ver.old{background:#000a}header p{margin:2px 0 10px;opacity:.9;font-size:15px}
 nav{display:flex;gap:4px;overflow-x:auto}
 @media(max-width:430px){nav{gap:2px}nav a{font-size:15px}}
 nav a{flex:none;color:#fff;text-decoration:none;padding:10px clamp(6px,2vw,16px);font-weight:600;border-radius:10px 10px 0 0;min-height:44px}
@@ -65,7 +65,7 @@ button:disabled{opacity:.45;cursor:default}
 #rc{width:auto;max-width:100%;height:auto;max-height:420px;display:block;border-radius:10px;margin:0 auto;background:var(--bg)}
 .list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .calw,.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calw span{text-align:center;font-size:12px;color:var(--mut);padding-bottom:4px}
-.cals{transition:height .2s;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:flex-start}.cals::-webkit-scrollbar{display:none}.calm{flex:0 0 100%;width:100%;scroll-snap-align:center;scroll-snap-stop:always}.calmt{font-weight:700;font-size:17px;padding:2px 2px 8px;text-align:center}
+.cals{transition:height .2s;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}.calt{display:flex;align-items:flex-start;will-change:transform}.calm{flex:0 0 100%;width:100%}.calmt{font-weight:700;font-size:17px;padding:2px 2px 8px;text-align:center}
 .lsum{padding:8px 12px;font-size:clamp(13px,3.9vw,15px);line-height:1.45}.lsum:empty{display:none}.lsum div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lsum span{color:var(--mut);display:inline-block;min-width:2.6em}.lsum i{font-style:normal;color:var(--mut);font-size:13px}
 .daybox{max-width:640px;max-height:94dvh;padding-top:0}.daybox .list{gap:10px}.daybox .gcard2{margin:0}.dayhd{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 10px;margin-bottom:4px}.dayhd h3{margin:0;text-align:left;font-size:17px}.dayhd button{min-width:48px;min-height:44px;font-size:20px;padding:0;flex:none}
 .calg button{min-height:46px;padding:4px 0 10px;border-radius:10px;background:none;border:1.5px solid transparent;color:var(--ink);font-size:16px;position:relative;font-weight:400}
@@ -176,7 +176,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </div></div>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header>
-  <h1><img class="logo" src="icon-180.png" alt="" width="40" height="40">ShotGroup <button type="button" id="ver" class="ver" aria-live="polite"><i></i><span>checking…</span></button></h1>
+  <h1><svg class="logo" viewBox="40 40 432 432" aria-hidden="true"><circle cx="256" cy="256" r="212" fill="#f8f6f1"/><g fill="none" stroke="#cdc9bf" stroke-width="7"><circle cx="256" cy="256" r="70"/><circle cx="256" cy="256" r="140"/></g><path d="M256 66V446M66 256H446" stroke="#9e9a91" stroke-width="7"/><circle cx="318" cy="196" r="80" fill="none" stroke="#151515" stroke-width="10" stroke-dasharray="20 13"/><g fill="#d22a32" stroke="#fff" stroke-width="5"><circle cx="286" cy="176" r="26"/><circle cx="347" cy="183" r="26"/><circle cx="318" cy="232" r="26"/></g><circle cx="256" cy="254" r="23" fill="#ffc62e" stroke="#151515" stroke-width="6"/></svg>ShotGroup <button type="button" id="ver" class="ver" aria-live="polite"><i></i><span>checking…</span></button></h1>
   <p>Photograph a group, mark the arrows, track accuracy by bow, arrow build, distance and weather.</p>
   <nav><a href="#shoot">New group</a><a href="#log">Log</a><a href="#stats">Stats</a><a href="#gear">Gear</a><a href="#feedback">Feedback</a></nav>
 </header>
@@ -1576,7 +1576,7 @@ const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'�
 
 /* ---------- log ---------- */
 /* calendar: a dot on each day with groups (red = shooting that counts in stats, blue = training photos); tap a day to list its groups */
-const CAL={day:'',sig:'',seen:false,go:'',open:false};
+const CAL={day:'',sig:'',go:'',open:false,idx:null,dragged:false};
 /* calendar: every month from your first group to now, in one scrolling list (newest at the bottom). Red dot = shooting that counts in stats, blue = training photos. */
 function calDraw(by){const el=$('#calG'),today=isoDay(Date.now()),now=new Date(),ks=Object.keys(by).sort();
   const f=ks.length?new Date(dayStart(ks[0])):now;let y=f.getFullYear(),m=f.getMonth();if((now.getFullYear()-y)*12+now.getMonth()-m<2){const t=new Date(now.getFullYear(),now.getMonth()-2,1);y=t.getFullYear();m=t.getMonth()}
@@ -1585,14 +1585,23 @@ function calDraw(by){const el=$('#calG'),today=isoDay(Date.now()),now=new Date()
     for(let d=1;d<=n;d++){const k=isoDay(new Date(y,m,d).getTime()),g=by[k]||[],sh=g.some(x=>!x.train||x.train==='shot'),tr=g.some(x=>x.train);
       h+=`<button type="button" data-day="${k}" class="${g.length?'has':''}${k===today?' today':''}" aria-pressed="${k===CAL.day}"${g.length?` aria-label="${first.toLocaleDateString([], {month:'long'})} ${d}, ${g.length} group${g.length===1?'':'s'}"`:' disabled'}>${d}<span class="dots">${sh?'<i style="background:var(--red)"></i>':''}${tr?'<i style="background:var(--c-blue)"></i>':''}</span></button>`}
     h+='</div></div>'}
-  const keep=el.scrollLeft,sig=h.replace(/aria-pressed="(true|false)"/g,'');
-  if(sig!==CAL.sig){el.innerHTML=h;CAL.sig=sig;el.querySelectorAll('button[data-day]').forEach(b=>b.onclick=()=>dayOpen(b.dataset.day));
-    if(CAL.go){const t=el.querySelector(`[data-day="${CAL.go}"]`);CAL.go='';if(t)el.scrollLeft=t.closest('.calm').offsetLeft-el.offsetLeft}else if(!CAL.seen){el.scrollLeft=el.scrollWidth}else el.scrollLeft=keep;CAL.seen=el.clientWidth>0}
-  else if(!CAL.seen&&el.clientWidth>0){el.scrollLeft=el.scrollWidth;CAL.seen=true}
-  else el.querySelectorAll('button[data-day]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===CAL.day))}
-{/* calendar box fits the month in view, so short months leave no gap */const c=$('#calG');let q=0;const fit=()=>{q=0;const m=c.querySelectorAll('.calm'),i=Math.round(c.scrollLeft/(c.clientWidth||1));if(m[i])c.style.height=m[i].offsetHeight+'px'};
- let st=0;const settle=()=>{const w=c.clientWidth;if(!w)return;const i=Math.round(c.scrollLeft/w);if(Math.abs(c.scrollLeft-i*w)>1)c.scrollTo({left:i*w,behavior:'smooth'})};
- c.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(fit);clearTimeout(st);st=setTimeout(settle,180)},{passive:true});new ResizeObserver(()=>{if(!q)q=requestAnimationFrame(fit)}).observe(c)}
+  const sig=h.replace(/aria-pressed="(true|false)"/g,'');
+  if(sig!==CAL.sig){el.innerHTML='<div class="calt">'+h+'</div>';CAL.sig=sig;el.querySelectorAll('button[data-day]').forEach(b=>b.onclick=e=>{if(CAL.dragged){e.preventDefault();return}dayOpen(b.dataset.day)});
+    const ms=el.querySelectorAll('.calm');if(CAL.go){const t=el.querySelector(`[data-day="${CAL.go}"]`);CAL.go='';if(t)CAL.idx=[...ms].indexOf(t.closest('.calm'))}
+    if(CAL.idx==null||CAL.idx>=ms.length)CAL.idx=ms.length-1;calShow(false)}
+  else{el.querySelectorAll('button[data-day]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===CAL.day));calShow(false)}}
+/* the months sit side by side on a track; the app moves it itself, one month per swipe, so it always lands squarely on a month */
+function calShow(anim,dx=0){const el=$('#calG'),t=el.querySelector('.calt');if(!t)return;const ms=t.children;CAL.idx=Math.max(0,Math.min(ms.length-1,CAL.idx));
+  t.style.transition=anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'transform .28s cubic-bezier(.2,.7,.2,1)':'none';t.style.transform=`translateX(calc(${-CAL.idx*100}% + ${dx}px))`;
+  [...ms].forEach((m,i)=>m.setAttribute('aria-hidden',i!==CAL.idx));if(!dx&&ms[CAL.idx])el.style.height=ms[CAL.idx].offsetHeight+'px'}
+{const el=$('#calG');let x0=0,y0=0,dx=0,on=false,lock='',t0=0;
+ el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;on=true;lock='';dx=0;x0=e.clientX;y0=e.clientY;t0=performance.now();CAL.dragged=false});
+ el.addEventListener('pointermove',e=>{if(!on)return;const mx=e.clientX-x0,my=e.clientY-y0;if(!lock&&Math.hypot(mx,my)>8){lock=Math.abs(mx)>Math.abs(my)?'x':'y';if(lock==='x'){CAL.dragged=true;try{el.setPointerCapture(e.pointerId)}catch{}}}
+   if(lock!=='x')return;const n=el.querySelector('.calt').children.length;dx=mx;if((CAL.idx===0&&dx>0)||(CAL.idx===n-1&&dx<0))dx/=3;calShow(false,dx)});
+ const end=()=>{if(!on)return;on=false;if(lock!=='x'){return}const w=el.clientWidth||1,v=dx/Math.max(1,performance.now()-t0);if(dx<-w*.2||v<-.45)CAL.idx++;else if(dx>w*.2||v>.45)CAL.idx--;calShow(true);setTimeout(()=>CAL.dragged=false,50)};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){CAL.idx--;calShow(true)}else if(e.key==='ArrowRight'){CAL.idx++;calShow(true)}});
+ new ResizeObserver(()=>calShow(false)).observe(el)}
 function dayOpen(d){CAL.day=d;CAL.open=true;renderLog();const sh=$('#daySheet');if(!CAL.open)return;sh.hidden=false;sh.querySelector('.sheetbox').scrollTop=0;document.documentElement.style.overflow='hidden';$('#dayX').focus({preventScroll:true})}
 function dayClose(){CAL.open=false;$('#daySheet').hidden=true;document.documentElement.style.overflow='';const b=$(`#calG [data-day="${CAL.day}"]`);if(b)b.focus({preventScroll:true})}
 $('#dayX').onclick=dayClose;addEventListener('hashchange',()=>{if(location.hash!=='#log'&&!$('#daySheet').hidden)dayClose()});$('#daySheet').addEventListener('click',e=>{if(e.target.id==='daySheet')dayClose()});
@@ -1901,7 +1910,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-58',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-59',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
