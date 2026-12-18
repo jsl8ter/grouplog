@@ -69,7 +69,8 @@ button:disabled{opacity:.45;cursor:default}
 .calg button{min-height:46px;padding:4px 0 10px;border-radius:10px;background:none;border:1.5px solid transparent;color:var(--ink);font-size:16px;position:relative;font-weight:400}
 .calg button:disabled{color:var(--mut);opacity:.55}.calg button.has{font-weight:700;background:var(--bg)}.calg button.today{border-color:var(--line)}.calg button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card))}
 .calg .dots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px}.calg .dots i{width:7px;height:7px;border-radius:50%}
-.gcard2{padding:10px}.gph{position:relative;overflow:hidden;border-radius:10px;background:#000;width:100%}.gph.canz{cursor:zoom-in}.gph.z{cursor:zoom-out}
+.gcard2{padding:10px}.camPx{color:#fff;font-size:12px;opacity:.8;text-align:center}#camNative{background:#000a;color:#fff;border:1px solid #fff8;border-radius:20px;padding:6px 14px;font-size:14px;min-height:40px;margin-top:6px}
+.gph{position:relative;overflow:hidden;border-radius:10px;background:#000;width:100%}.gph.canz{cursor:zoom-in}.gph.z{cursor:zoom-out}
 .gin{position:absolute;inset:0;transform-origin:0 0;transition:transform .25s}.gph.z .gin{transform:scale(var(--z)) translate(var(--tx),var(--ty))}.gin img,.gin svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gin .zs,.gph.z .gin .ns{display:none}.gph.z .gin .zs{display:block}
 .gz{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;font-size:12px;border-radius:8px;padding:2px 8px;pointer-events:none}
@@ -154,8 +155,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
   <svg id="camG" aria-hidden="true"><rect id="camR" fill="none" stroke-width="3" rx="6"/><g id="camX2" stroke-width="2.5" fill="none"><circle r="16"/><line x1="-30" y1="0" x2="-8" y2="0"/><line x1="8" y1="0" x2="30" y2="0"/><line x1="0" y1="-30" x2="0" y2="-8"/><line x1="0" y1="8" x2="0" y2="30"/></g></svg>
   <div class="camTop"><button type="button" id="camX" aria-label="Close camera">✕</button><div id="camZ" class="camZ"></div><button type="button" id="camT" hidden>Light</button></div>
   <div class="camLvl" id="camLvl"><i id="camBub"></i></div>
-  <div class="camBot"><div id="camMsg" class="camMsg">Stand back, zoom in, put the crosshair on your group. Keep the whole face in view</div><button type="button" id="camShoot" aria-label="Take photo"><span></span></button></div>
-</div>
+  <div class="camBot"><div id="camPx" class="camPx"></div><div id="camMsg" class="camMsg">Stand back, zoom in, put the crosshair on your group. Keep the whole face in view</div><button type="button" id="camShoot" aria-label="Take photo"><span></span></button><button type="button" id="camNative">Use phone camera (sharper)</button></div>
+</div><input class="fi" id="capIn" type="file" accept="image/*" capture="environment" hidden aria-label="Phone camera">
 <div id="shotSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shotQ"><div class="sheetbox">
   <div class="setup"><label>Target<select id="f-tgt"></select></label><label id="f-face-l">Face (pips)<select id="f-face"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
   <div class="seg qseg" id="qSeg" role="group" aria-label="Arrow setups in this group"><button type="button" data-mx="0">One arrow setup</button><button type="button" data-mx="1">Mixed setups</button></div>
@@ -463,7 +464,7 @@ async function share(name,text,type){const f=new File([text],name,{type});
 /* photos + corrected marks (and what auto-detect first picked), for tuning the arrow finder */
 async function trainItems(gs){const items=[];  for(const g of gs){let ph=null;try{ph=await tx('photos','readonly',st=>st.get(g.id))}catch{}if(!ph)continue;
     const url=typeof ph==='string'?ph:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(ph)});if(!url)continue;
-    items.push({id:g.id,ts:g.ts,target:g.target,faceW:g.faceW,faceH:g.faceH,dist:g.dist,shotCount:g.shotCount||null,arrow:g.arrowName||'',train:g.train==='shot'?'shot':g.train?'staged':null,marks:g.marks,photo:url})}
+    items.push({id:g.id,ts:g.ts,target:g.target,faceW:g.faceW,faceH:g.faceH,dist:g.dist,shotCount:g.shotCount||null,arrow:g.arrowName||'',src:g.src||null,train:g.train==='shot'?'shot':g.train?'staged':null,marks:g.marks,photo:url})}
   return items}
 $('#train').onclick=async()=>{const m=$('#csvMsg'),gs=S.groups.filter(g=>g.hasPhoto&&g.marks&&g.marks.arrows&&g.marks.arrows.length);if(!idb||!gs.length){m.textContent='No saved groups with photos yet.';return}
   m.textContent='Packing '+gs.length+' photo'+(gs.length===1?'':'s')+'…';const items=await trainItems(gs);
@@ -690,7 +691,7 @@ function tsNote(d,src){$('#tsNote').textContent=d?'Shot '+d.toLocaleString([],{d
 async function loadPhoto(f){if(!f)return;const camAim=camShot;camShot=false;$('#hint').textContent='Loading photo…';
   let img;try{img=await decode(f)}catch{$('#hint').textContent='That photo couldn’t be opened'+(/heic|heif/i.test(f.type+f.name)?' (HEIC format). On iPhone, set Settings › Camera › Formats to “Most Compatible”, or use Take photo.':'. Try a JPEG or PNG, or use Take photo.');return}
   if(cur.src&&cur.src.img&&cur.src.img.close&&cur.src.img!==img)cur.src.img.close();
-  const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};
+  const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;cur.src={img,iw,ih};cur.srcInfo={w:iw,h:ih,from:camAim?'live':capNative?'phone':'file'};capNative=false;
   let crop=null,srcFace=0;
   if(!cur.measure)try{const sm=toCanvas(img,0,0,iw,ih,1600),k=iw/sm.width,r=detectTarget(sm.getContext('2d').getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height,faceW(),faceH()/faceW(),{red:canDetect()});
     if(r.corners&&r.foundRed){const xs=r.corners.map(p=>p[0]*k),ys=r.corners.map(p=>p[1]*k),fw=Math.max(...xs)-Math.min(...xs),m=0.6*fw;srcFace=fw;
@@ -762,19 +763,22 @@ async function openCam(){if(!navigator.mediaDevices||!navigator.mediaDevices.get
   camRes();
   $('#camT').hidden=!cap.torch;CAM.torch=false}
 /* warn when the cropped frame would be too coarse to see arrow holes */
-function camRes(){const v=$('#camV');if(!CAM.stream)return;if(!v.videoWidth){clearTimeout(CAM.rt);CAM.rt=setTimeout(camRes,300);return}const px=Math.min(v.videoWidth,v.videoHeight)/(CAM.dz||1);CAM.lowRes=px<900;
+function camRes(){const v=$('#camV');if(!CAM.stream)return;if(!v.videoWidth){clearTimeout(CAM.rt);CAM.rt=setTimeout(camRes,300);return}const px=Math.min(v.videoWidth,v.videoHeight)/(CAM.dz||1);CAM.lowRes=px<900;$('#camPx').textContent='Live view captures '+Math.round(v.videoWidth/(CAM.dz||1))+' × '+Math.round(v.videoHeight/(CAM.dz||1))+' pixels'+(window.ImageCapture?'':'. The phone camera takes about '+(px<1200?'10':'4')+'× more');
   if(CAM.lowRes)$('#camMsg').textContent='Not enough detail at '+CAM.dz+'×. Step closer, or take it in the Camera app with its 2× or 3× lens and use Choose photo.'}
 function closeCam(){removeEventListener('devicemotion',camMotion);if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=CAM.track=null;$('#camV').srcObject=null;$('#cam').hidden=true}
 function sharp(cv){const w=cv.width,h=cv.height,s=Math.min(w,h)*0.5,k=Math.min(1,360/s),t=document.createElement('canvas');t.width=t.height=Math.round(s*k);const x=t.getContext('2d',{willReadFrequently:true});
   x.drawImage(cv,(w-s)/2,(h-s)/2,s,s,0,0,t.width,t.height);const d=x.getImageData(0,0,t.width,t.height).data,n=t.width;let sum=0,sq=0,c=0;
   for(let y=1;y<n-1;y++)for(let i=1;i<n-1;i++){const p=(y*n+i)*4,L=q=>d[q]*0.3+d[q+1]*0.59+d[q+2]*0.11,l=4*L(p)-L(p-4)-L(p+4)-L(p-4*n)-L(p+4*n);sum+=l;sq+=l*l;c++}return sq/c-(sum/c)**2}
-let camShot=false;
+let camShot=false,capNative=false;
 $('#camShoot').onclick=async()=>{const v=$('#camV'),b=$('#camShoot');if(!v.videoWidth)return;b.disabled=true;$('#camMsg').textContent='Hold still…';let best=null,bs=-1;
+  if(window.ImageCapture&&CAM.track){try{let bl=await Promise.race([new ImageCapture(CAM.track).takePhoto(),new Promise((_,j)=>setTimeout(()=>j(0),4000))]);
+      if(bl&&bl.size){const z=CAM.dz||1;if(z>1){const im=await decode(bl),iw=im.width,ih=im.height,c=toCanvas(im,(iw-iw/z)/2,(ih-ih/z)/2,iw/z,ih/z,1e5);if(im.close)im.close();bl=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92))}
+        b.disabled=false;closeCam();camShot=true;loadPhoto(new File([bl],'target.jpg',{type:'image/jpeg',lastModified:Date.now()}));return}}catch{}}
   const dz=CAM.dz||1,cw=Math.round(v.videoWidth/dz),ch=Math.round(v.videoHeight/dz),cx=Math.round((v.videoWidth-cw)/2),cy=Math.round((v.videoHeight-ch)/2);
   const mk=()=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;return c};let tmp=mk(); /* two frames in memory, not six */
   for(let i=0;i<6;i++){tmp.getContext('2d').drawImage(v,cx,cy,cw,ch,0,0,cw,ch);const q=sharp(tmp);if(q>bs){bs=q;const o=best;best=tmp;tmp=o||mk()}await new Promise(r=>setTimeout(r,110))}
   const blob=await new Promise(r=>best.toBlob(r,'image/jpeg',0.92));b.disabled=false;closeCam();if(blob){camShot=true;loadPhoto(new File([blob],'target.jpg',{type:'image/jpeg',lastModified:Date.now()}))}};
-$('#camBtn').onclick=openCam;$('#camX').onclick=closeCam;$('#camT').onclick=()=>{CAM.torch=!CAM.torch;CAM.track&&CAM.track.applyConstraints({advanced:[{torch:CAM.torch}]}).catch(()=>{});$('#camT').setAttribute('aria-pressed',CAM.torch)};
+$('#camNative').onclick=()=>{closeCam();capNative=true;$('#capIn').click()};$('#camBtn').onclick=openCam;$('#camX').onclick=closeCam;$('#camT').onclick=()=>{CAM.torch=!CAM.torch;CAM.track&&CAM.track.applyConstraints({advanced:[{torch:CAM.torch}]}).catch(()=>{});$('#camT').setAttribute('aria-pressed',CAM.torch)};
 addEventListener('resize',()=>{if(!$('#cam').hidden)camGuide()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&CAM.stream)closeCam()});
 /* compass: hold the phone flat with its top pointed at the target */
 $('#compassBtn').onclick=async()=>{const m=$('#compassMsg');try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch{}
@@ -807,8 +811,8 @@ function autoDetect(manual,useCorners){if(!cur.work||cur.measure)return;const fo
   const byHand=four&&(useCorners||!canDetect());let r;try{r=detectTarget(cur.px.data,cur.W,cur.H,faceW(),faceH()/faceW(),Object.assign({colors:buildColors(),n:SHOT},byHand?{corners:cur.corners,red:canDetect()}:{red:canDetect()}))}catch(e){r={note:'error',corners:null,arrows:[],cands:[]}}
   if(!r.corners){setMode('corners');$('#hint').textContent='Couldn’t find the '+(canDetect()?'red block':'target face')+' in this photo. Tap the 4 corners of the face and the arrows are found after that.';return}
   cur.lastHand=byHand;if(manual)snap();if(!byHand)cur.corners=r.corners;cur.cands=r.cands;cur.autoAll=r.arrows;cur.autoMode=true;cur.arrows=pickArrows();if(r.aim&&!(byHand&&cur.aim)&&!cur.camAim)cur.aim=r.aim;cur.sel=null;setMode(cur.aim?'arrows':'aim');update();if(!byHand)zoomTo(r.corners,6);
-  const n=cur.arrows.length,far=cur.srcFace>0&&cur.srcFace<260;
-  $('#hint').textContent=(far?'The target is small in this photo, so detail is limited. Next time use 2× or 3× zoom when you take it. ':'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. '+(cur.arrows.some(q=>q.guess)?'Dashed yellow marks are on the fletching (no shaft found): drag each to its hole. ':'')+'Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
+  const n=cur.arrows.length,ppi=faceSpan()/faceW(),far=ppi>0&&ppi<45;if(cur.srcInfo)cur.srcInfo.ppi=Math.round(ppi);
+  $('#hint').textContent=(far?'Low detail: about '+Math.round(ppi)+' pixels per inch of target, so shafts look soft. '+(cur.srcInfo&&cur.srcInfo.from==='live'?'The live camera is limited. For a sharper photo tap Camera, then Use phone camera, with its 2× or 3× lens. ':'Fill more of the frame with the target, or use the 2× or 3× lens. '):'')+(byHand?(n?'Found '+n+' possible arrow'+(n===1?'':'s'):'No arrows found automatically'):'Found the face'+(n?' and '+n+' possible arrow'+(n===1?'':'s'):', but no arrows'))+'. '+(cur.arrows.some(q=>q.guess)?'Dashed yellow marks are on the fletching (no shaft found): drag each to its hole. ':'')+'Check each mark: tap it to select, then drag, nudge or delete it. Tap empty foam to add a missed arrow.'+(r.cands.length?' To change the aim point, switch to Aim point and tap the dot you aimed at.':'')}
 function resetZoom(){Z=1;applyZ()}
 function zoomGroup(){const q=[...cur.arrows,...(cur.aim?[cur.aim]:[])];if(!q.length){const[w,h]=[VW,VH];zoomAt(Z*2,w/2,h/2);return}zoomTo(q,40,faceSpan()*0.25)}
 $('#zin').onclick=()=>zoomAt(Z*1.6,VW/2,VH/2);$('#zout').onclick=()=>zoomAt(Z/1.6,VW/2,VH/2);
@@ -995,7 +999,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
   const doc={ts,dist:num('#f-dist'),tgtId:t.id,target:t.name,faceW:t.w,faceH:t.h||t.w,face:t.pips?+$('#f-face').value:null,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
     pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
-    shotCount:SHOT||null,train:$('#f-train').checked?(tKindV()==='shot'?'shot':true):undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
+    shotCount:SHOT||null,src:cur.work?cur.srcInfo||null:(E&&E.src||null),train:$('#f-train').checked?(tKindV()==='shot'?'shot':true):undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
     thumb:cur.work?rc.toDataURL('image/jpeg',.72):(E?E.thumb:''),
     marks:cur.work?{W:cur.W,H:cur.H,corners:cur.corners.map(RP),aim:cur.aim?RP(cur.aim):null,arrows:cur.arrows.map(RP),nock:cur.arrows.some(q=>q[3]!=null)?cur.arrows.map(q=>q[3]!=null?RP([q[3],q[4]]):null):null,auto:cur.autoAll?cur.autoAll.slice(0,20).map(a=>RP([a.x,a.y])):(E&&E.marks&&E.marks.auto||null)}:(E?E.marks||null:null),hasPhoto:cur.work?true:!!(E&&E.hasPhoto)};
   {const nm=id=>{if(!id)return 'No arrow build';const a=S.arrows.find(x=>x.id===id);return a?a.name:'Deleted arrow build'};
@@ -1876,7 +1880,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-51',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-52',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
