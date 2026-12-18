@@ -66,7 +66,7 @@ button:disabled{opacity:.45;cursor:default}
 .list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .calw,.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calw span{text-align:center;font-size:12px;color:var(--mut);padding-bottom:4px}
 .cals{transition:height .2s;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:flex-start}.cals::-webkit-scrollbar{display:none}.calm{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:normal;padding:0 1px}.calmt{font-weight:700;font-size:17px;padding:2px 2px 8px;text-align:center}
-.lsum{padding:10px 14px}.lsum:empty{display:none}.lsum table{width:100%;border-collapse:collapse}.lsum th,.lsum td{border:0;vertical-align:baseline}.lsum th{text-align:left;font-weight:400;color:var(--mut);font-size:14px;padding:3px 10px 3px 0;white-space:nowrap;width:1%}.lsum td{font-size:15px;padding:3px 0}.lsum td b{font-size:17px}.lsum .lnote{font-size:12px;color:var(--mut);margin-top:4px}
+.lsum{padding:8px 12px;font-size:clamp(13px,3.9vw,15px);line-height:1.45}.lsum:empty{display:none}.lsum div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lsum span{color:var(--mut);display:inline-block;min-width:2.6em}.lsum i{font-style:normal;color:var(--mut);font-size:13px}
 .daybox{max-width:640px;max-height:94dvh;padding-top:0}.daybox .list{gap:10px}.daybox .gcard2{margin:0}.dayhd{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 10px;margin-bottom:4px}.dayhd h3{margin:0;text-align:left;font-size:17px}.dayhd button{min-width:48px;min-height:44px;font-size:20px;padding:0;flex:none}
 .calg button{min-height:46px;padding:4px 0 10px;border-radius:10px;background:none;border:1.5px solid transparent;color:var(--ink);font-size:16px;position:relative;font-weight:400}
 .calg button:disabled{color:var(--mut);opacity:.55}.calg button.has{font-weight:700;background:var(--bg)}.calg button.today{border-color:var(--line)}.calg button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card))}
@@ -1613,7 +1613,7 @@ function renderLog(){const el=$('#logList'),by={};S.groups.forEach(g=>{(by[isoDa
    const real=S.groups.filter(g=>g.train!==true),arrows=real.reduce((n,g)=>n+(g.shots||[]).length,0),days=new Set(real.map(g=>isoDay(g.ts))).size;
    const t0=real.reduce((m,g)=>Math.min(m,g.ts||Infinity),Infinity),span=Math.max(1,(Date.now()-t0)/864e5),fmt=v=>v>=100?Math.round(v).toLocaleString():v>=10?Math.round(v):v.toFixed(1);
    const staged=S.groups.length-real.length;
-   $('#logTiles').innerHTML=real.length?`<table><tr><th>Arrows shot</th><td><b>${arrows.toLocaleString()}</b> total, over <b>${days}</b> day${days===1?'':'s'} of shooting</td></tr><tr><th>Average</th><td><b>${fmt(arrows/days)}</b> per shooting day · <b>${fmt(arrows/Math.max(span,30.44)*30.44)}</b> a month · <b>${fmt(arrows/Math.max(span,365)*365)}</b> a year</td></tr></table>${staged?`<div class="lnote">${staged} staged training photo${staged===1?'':'s'} not counted.</div>`:''}`:'';}
+   $('#logTiles').innerHTML=real.length?`<div><span>Shot</span> <b>${arrows.toLocaleString()}</b> arrows · <b>${days}</b> day${days===1?'':'s'}${staged?` <i>· ${staged} staged skipped</i>`:''}</div><div><span>Avg</span> <b>${fmt(arrows/days)}</b> a day · <b>${fmt(arrows/Math.max(span,30.44)*30.44)}</b> a month · <b>${fmt(arrows/Math.max(span,365)*365)}</b> a year</div>`:'';}
   if(CAL.day&&!by[CAL.day])CAL.day='';calDraw(by);const dayGs=by[CAL.day]||[];
   $('#logHint').textContent=S.groups.length?'Tap a day with a dot to see its groups.':'No groups saved yet. Shoot one on the New group tab.';
   const sh=$('#daySheet');if(!CAL.day||!dayGs.length||!CAL.open){sh.hidden=true;CAL.open=false;document.documentElement.style.overflow='';if(!CAL.day||!dayGs.length)return}else{sh.hidden=false;document.documentElement.style.overflow='hidden'}
@@ -1900,7 +1900,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-56',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-57',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
