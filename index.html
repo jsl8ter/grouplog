@@ -69,6 +69,12 @@ button:disabled{opacity:.45;cursor:default}
 .calg button{min-height:46px;padding:4px 0 10px;border-radius:10px;background:none;border:1.5px solid transparent;color:var(--ink);font-size:16px;position:relative;font-weight:400}
 .calg button:disabled{color:var(--mut);opacity:.55}.calg button.has{font-weight:700;background:var(--bg)}.calg button.today{border-color:var(--line)}.calg button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card))}
 .calg .dots{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px}.calg .dots i{width:7px;height:7px;border-radius:50%}
+.gcard2{padding:10px}.gph{position:relative;overflow:hidden;border-radius:10px;background:#000;width:100%}.gph.canz{cursor:zoom-in}.gph.z{cursor:zoom-out}
+.gin{position:absolute;inset:0;transform-origin:0 0;transition:transform .25s}.gph.z .gin{transform:scale(var(--z)) translate(var(--tx),var(--ty))}.gin img,.gin svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gin .zs,.gph.z .gin .ns{display:none}.gph.z .gin .zs{display:block}
+.gz{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;font-size:12px;border-radius:8px;padding:2px 8px;pointer-events:none}
+.gl1{margin-top:8px;font-size:16px;display:flex;gap:10px;align-items:center;justify-content:space-between}.gl1 button{flex:none;min-height:40px;padding:4px 14px}.gl2{font-size:14px;color:var(--mut)}.gd summary{font-size:14px;color:var(--mut);min-height:36px;display:flex;align-items:center;cursor:pointer}.gd .meta{font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.gin{transition:none}}
 .gcard{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
 .gcard img{width:110px;height:110px;border-radius:8px;object-fit:cover}
 .gcard .meta{font-size:14px;color:var(--mut)}
@@ -240,7 +246,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </section>
 
 <section id="v-log" hidden>
-  <div class="row" style="justify-content:space-between"><h2>Log</h2><div class="row"><button id="csv">Export CSV</button><button id="bak">Back up</button><button id="train">Training photos</button><span class="btn pick">Restore<input id="rest" type="file" accept=".json,application/json" aria-label="Restore backup"></span></div></div>
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Log</h2><button type="button" id="logMoreB" aria-expanded="false">More</button></div>
+  <div class="row" id="logTools" hidden style="margin-top:8px"><button id="csv">Export CSV</button><button id="bak">Back up</button><button id="train">Training photos</button><span class="btn pick">Restore<input id="rest" type="file" accept=".json,application/json" aria-label="Restore backup"></span></div>
   <p class="status" id="csvMsg"></p>
   <div class="card cal"><div class="calh"><button type="button" id="calP" aria-label="Previous month">‹</button><b id="calT"></b><button type="button" id="calN" aria-label="Next month">›</button></div>
     <div class="calg" id="calG"></div>
@@ -1561,25 +1568,41 @@ const joinD=parts=>parts.filter(p=>p[0]).map(p=>esc(p[0])+p[1]).join(' · ')||'�
 const CAL={y:0,m:0,day:''};
 function calDraw(by){const first=new Date(CAL.y,CAL.m,1),n=new Date(CAL.y,CAL.m+1,0).getDate(),today=isoDay(Date.now());
   $('#calT').textContent=first.toLocaleDateString([], {month:'long',year:'numeric'});
-  let h=['S','M','T','W','T','F','S'].map(d=>`<span>${d}</span>`).join('')+'<i style="grid-column:span '+first.getDay()+'"></i>'.repeat(first.getDay()?1:0);
+  let h=['S','M','T','W','T','F','S'].map(d=>`<span>${d}</span>`).join('')+(first.getDay()?'<i style="grid-column:span '+first.getDay()+'"></i>':'');
   for(let d=1;d<=n;d++){const k=isoDay(new Date(CAL.y,CAL.m,d).getTime()),g=by[k]||[],sh=g.some(x=>!x.train||x.train==='shot'),tr=g.some(x=>x.train);
     h+=`<button type="button" data-day="${k}" class="${g.length?'has':''}${k===today?' today':''}" aria-pressed="${k===CAL.day}"${g.length?` aria-label="${d}, ${g.length} group${g.length===1?'':'s'}"`:' disabled'}>${d}<span class="dots">${sh?'<i style="background:var(--red)"></i>':''}${tr?'<i style="background:var(--c-blue)"></i>':''}</span></button>`}
   $('#calG').innerHTML=h;$('#calG').querySelectorAll('button[data-day]').forEach(b=>b.onclick=()=>{CAL.day=b.dataset.day;renderLog()})}
 const calGo=d=>{const t=new Date(CAL.y,CAL.m+d,1);CAL.y=t.getFullYear();CAL.m=t.getMonth();const by={};S.groups.forEach(g=>{(by[isoDay(g.ts)]=by[isoDay(g.ts)]||[]).push(g)});
   const pre=`${CAL.y}-${String(CAL.m+1).padStart(2,'0')}-`,days=Object.keys(by).filter(k=>k.startsWith(pre)).sort();if(days.length)CAL.day=days[days.length-1];renderLog()};
 $('#calP').onclick=()=>calGo(-1);$('#calN').onclick=()=>calGo(1);
+$('#logMoreB').onclick=()=>{const t=$('#logTools');t.hidden=!t.hidden;$('#logMoreB').setAttribute('aria-expanded',!t.hidden);$('#logMoreB').textContent=t.hidden?'More':'Less'};
+{/* swipe the calendar left or right to change month */let sx=0,sy=0,on=false;const c=$('#calG');
+ c.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;on=true}},{passive:true});
+ c.addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)){CAL.slide=dx<0?1:-1;calGo(dx<0?1:-1)}},{passive:true})}
+/* bold, sharp marks over the straightened photo: aim crosshair, arrows, group center and mean-radius ring */
+function markSVG(g,s,zk,cls){const w=+g.faceW,h=+g.faceH||w,a=g.aim;if(!(w>0)||!Array.isArray(a)||!s)return'';const u=Math.max(w,h)/100/(zk||1),X=x=>(a[0]+x).toFixed(2),Y=y=>(a[1]-y).toFixed(2);
+  const two=(d,c,sw)=>`<path d="${d}" stroke="#000" stroke-width="${(sw+1.1)*u}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${c}" stroke-width="${sw*u}" fill="none" stroke-linecap="round"/>`;
+  const ch=`M${X(-4*u)} ${Y(0)}H${X(4*u)}M${X(0)} ${Y(-4*u)}V${Y(4*u)}`,cx=+X(s.cx),cy=+Y(s.cy),k=2.6*u,xx=`M${cx-k} ${cy-k}L${cx+k} ${cy+k}M${cx+k} ${cy-k}L${cx-k} ${cy+k}`;
+  return`<svg class="${cls||'ns'}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${two(ch,'#ffc62e',1)}${s.n>1?`<circle cx="${cx}" cy="${cy}" r="${Math.max(s.mr,u)}" fill="none" stroke="#000" stroke-width="${1.6*u}"/><circle cx="${cx}" cy="${cy}" r="${Math.max(s.mr,u)}" fill="none" stroke="#fff" stroke-width="${.8*u}" stroke-dasharray="${2.4*u} ${1.8*u}"/>`:''}${g.shots.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${1.9*u}" fill="#1ec8ff" stroke="#000" stroke-width="${.6*u}"/>`).join('')}${s.n>1?two(xx,'#fff',.9):''}</svg>`}
+/* tap a photo to zoom in on the group, tap again for the whole face */
+function zoomCSS(g,s){const w=+g.faceW,h=+g.faceH||w,a=g.aim;if(!(w>0)||!Array.isArray(a)||!s)return'';const xs=[a[0],...g.shots.map(p=>a[0]+p[0])],ys=[a[1],...g.shots.map(p=>a[1]-p[1])];
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sp=Math.max(x1-x0,(y1-y0)*w/h,w*.18)*1.5,z=Math.min(3.5,Math.max(1,w/sp));if(z<1.25)return'';
+  const cx=Math.min(w-w/z/2,Math.max(w/z/2,(x0+x1)/2)),cy=Math.min(h-h/z/2,Math.max(h/z/2,(y0+y1)/2));
+  return`--z:${z.toFixed(2)};--tx:${((.5-cx/w*z)*100/z).toFixed(2)}%;--ty:${((.5-cy/h*z)*100/z).toFixed(2)}%`}
 function renderLog(){const el=$('#logList'),by={};S.groups.forEach(g=>{(by[isoDay(g.ts)]=by[isoDay(g.ts)]||[]).push(g)});
   if(!CAL.day||(!by[CAL.day]&&!CAL.keep)){const last=S.groups.length?S.groups[0].ts:Date.now();CAL.day=isoDay(last);const d=new Date(last);CAL.y=d.getFullYear();CAL.m=d.getMonth()}CAL.keep=false;
   calDraw(by);const dayGs=by[CAL.day]||[],dd=new Date(dayStart(CAL.day));
   $('#dayT').textContent=dd.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})+(dayGs.length?' · '+dayGs.length+' group'+(dayGs.length===1?'':'s'):'');
   if(!S.groups.length){el.innerHTML='<p class="status">No groups saved yet. Shoot one on the New group tab.</p>';return}
   if(!dayGs.length){el.innerHTML='<p class="status">No groups on this day. Days with dots have groups.</p>';return}
-  el.innerHTML=dayGs.map(g=>{const s=gstats(g.shots||[]);const thumb=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/')?`<img alt="Straightened target" loading="lazy" decoding="async" src="${esc(g.thumb)}">`:'<div></div>';
-    return`<div class="card gcard">${thumb}<div><b>${esc(new Date(g.ts).toLocaleTimeString([], {timeStyle:'short'}))}</b>${g.train?` <span class="ttag">${tLabel(g.train)}</span>`:''}
-    <div class="meta">${esc(g.arrowName||'No arrow set')} · ${esc(g.bowName||'No bow set')}<br>${g.dist!=null?esc(g.dist)+' yd · ':''}${esc(g.target||'')}${g.face?' (face '+esc(g.face)+')':''} · ${esc(g.pos)}</div>
-    ${s?`<div style="margin-top:4px"><span class="tag">${s.n} arrows</span><span class="tag">ES ${f1(s.es)}″</span><span class="tag">MR ${f1(s.mr)}″</span><span class="tag">POI ${esc(poi(s.cx,s.cy))}</span></div>`:''}
-    <div class="meta" style="margin-top:4px">${joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[windLabel(g.wdir),''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']])}${g.notes?'<br>'+esc(g.notes):''}</div>
-    <div class="row" style="margin-top:6px"><button data-edit="${esc(g.id)}">Edit</button><button data-del="${esc(g.id)}">Delete</button></div></div></div>`}).join('');
+  el.innerHTML=dayGs.map(g=>{const s=gstats(g.shots||[]),has=typeof g.thumb==='string'&&g.thumb.startsWith('data:image/'),zc=has?zoomCSS(g,s):'';
+    const wx=joinD([[g.temp!=null?g.temp:'','°F'],[g.wind!=null?g.wind:'',' mph'+(g.gust!=null?' (gust '+esc(g.gust)+')':'')+(g.wcomp?' from '+esc(g.wcomp):'')],[windLabel(g.wdir),''],[g.hum!=null?g.hum:'','% RH'],[g.pres!=null?g.pres:'',' inHg'],[g.sky,'']]);
+    return`<div class="card gcard2">${has?`<div class="gph${zc?' canz':''}" style="aspect-ratio:${+g.faceW>0?g.faceW+'/'+(+g.faceH||g.faceW):'1'};${zc}"><div class="gin"><img alt="Straightened target with marks" loading="lazy" decoding="async" src="${esc(g.thumb)}">${markSVG(g,s)}${zc?markSVG(g,s,parseFloat(zc.slice(4))*.8,'zs'):''}</div>${zc?'<span class="gz">Tap to zoom</span>':''}</div>`:''}
+    <div class="gl1"><span><b>${esc(new Date(g.ts).toLocaleTimeString([], {timeStyle:'short'}))}</b>${g.dist!=null?' · '+esc(g.dist)+' yd':''} · ${esc(g.arrowName||'No arrow set')}${g.train?` <span class="ttag">${tLabel(g.train)}</span>`:''}</span><button data-edit="${esc(g.id)}">Edit</button></div>
+    ${s?`<div class="gl2">${s.n} arrows · group ${f1(s.es)}″ · mean radius ${f1(s.mr)}″ · ${esc(poi(s.cx,s.cy))}</div>`:''}
+    <details class="gd"><summary>Details</summary><div class="meta">${esc(g.bowName||'No bow set')} · ${esc(g.target||'')}${g.face?' (face '+esc(g.face)+')':''} · ${esc(g.pos||'')}${wx?'<br>'+wx:''}${g.notes?'<br>'+esc(g.notes):''}</div>
+    <div class="row" style="margin-top:8px"><button data-del="${esc(g.id)}">Delete</button></div></details></div>`}).join('');
+  el.querySelectorAll('.gph.canz').forEach(d=>d.onclick=()=>{const z=d.classList.toggle('z');d.querySelector('.gz').textContent=z?'Tap for whole face':'Tap to zoom'});
   el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editGroup(b.dataset.edit));
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap to confirm';return}
     try{if(idb){await tx('groups','readwrite',st=>st.delete(b.dataset.del));try{await tx('photos','readwrite',st=>st.delete(b.dataset.del))}catch{}}if(cur.editId===b.dataset.del)exitEdit();S.groups=S.groups.filter(g=>g.id!==b.dataset.del);renderAll()}catch{alertMsg('Couldn’t delete that group.')}})}
@@ -1853,7 +1876,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-50',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-51',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
