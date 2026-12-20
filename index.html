@@ -97,6 +97,7 @@ a{color:var(--blue)}
 .herr{position:absolute;top:5px;height:8px;background:var(--ink);opacity:.45;border-radius:4px}
 .hval{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:20px;text-align:right;white-space:nowrap}.hval small{display:block;font:400 12px Barlow,sans-serif;color:var(--mut)}
 td small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
+.hb{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:6px 10px;align-items:center;margin:6px 0 12px}.hbl{font-size:14px;line-height:1.2}.hbl small{display:block;color:var(--mut);font-size:12px}.hbt{position:relative;height:16px;background:var(--bg);border-radius:4px}.hbt i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;min-width:2px}.hbt i.h2{top:50%}.hbt i.h1{bottom:50%}.hbt u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.6}.hbv{text-align:right;font-weight:600;font-size:14px;white-space:nowrap}.hb.dim-ok .dim{opacity:.45}.xh{font-size:14px;font-weight:700;margin:10px 0 0}
 .wstrip{display:grid;gap:10px;margin:8px 0 12px}.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}.wl{grid-column:1/-1}
 .wl{font-size:14px;line-height:1.2}.wl small{color:var(--mut);font-size:12px;margin-left:6px}.wv{text-align:right;font-weight:600;white-space:nowrap;font-size:15px}
 .wtrack{position:relative;height:22px;background:var(--bg);border-radius:11px}.wmid{position:absolute;left:50%;top:3px;bottom:3px;width:2px;background:var(--line)}
@@ -283,6 +284,13 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <p class="note" id="ovlNote"></p></div>
   <div class="card"><h3>Progress over time</h3><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
       <p class="note">Each dot is one group, sized in MOA so different distances compare fairly. Lower is tighter.</p></div>
+  <details class="card sx"><summary><h3>Effective range</h3></summary>
+    <div class="aopt" style="margin-bottom:8px"><span>Circle</span><div class="seg bseg" id="erSeg" role="group" aria-label="Circle size"><button type="button" data-d="3">3″</button><button type="button" data-d="4">4″</button><button type="button" data-d="6">6″</button><button type="button" data-d="8">8″</button></div></div><div id="erOut"></div></details>
+  <details class="card sx"><summary><h3>Up-down vs left-right</h3></summary><div id="sdOut"></div></details>
+  <details class="card sx"><summary><h3>Mixed quiver: do builds hit together?</h3></summary><div id="mxOut"></div></details>
+  <details class="card sx"><summary><h3>First group and fatigue</h3></summary><div id="ftOut"></div></details>
+  <details class="card sx"><summary><h3>Flyers</h3></summary><div id="flOut"></div></details>
+  <details class="card sx"><summary><h3>Conditions</h3></summary><div id="cdOut"></div></details>
   <details class="card sx"><summary><h3>Compare two setups</h3></summary>
     <div class="grid"><label>Compare<select id="h-kind"><option value="arrow">Arrow builds</option><option value="bow">Bows</option></select></label><label>A<select id="h-a"></select></label><label>B<select id="h-b"></select></label></div>
     <div id="h-out" style="margin-top:12px"></div></details>
@@ -1709,7 +1717,7 @@ function renderStats(){
   const gs=atDist(base()),P=pool(gs);
   const tu=v=>String(v).replace(' MOA','<span class="tu"> MOA</span>');
   $('#tiles').innerHTML=gs.length?tile(P.groups,'groups · '+P.n+' arrows')+tile(tu(fu(P.es)),'avg group size')+tile(isFinite(P.px)?tu(fu(Math.hypot(P.px,P.py))):'—',isFinite(P.px)?'avg impact, '+poiU(P.px,P.py):'avg impact from aim'):'';
-  renderH2H();renderAim(gs);drawTrend(base('arrow'));renderSight();renderWind(gs);renderBins()}
+  renderH2H();renderAim(gs);drawTrend(base('arrow'));renderSight();renderWind(gs);renderBins();renderMore()}
 /* ----- head to head ----- */
 function h2h0(){const kind=$('#h-kind').value,key=kind==='arrow'?'arrowId':'bowId',nk=kind==='arrow'?'arrowName':'bowName',col=kind==='arrow'?arrowColor:bowColor;
   const gs=atDist(base(kind)),items={};gs.forEach(g=>{const id=g[key]||'';(items[id]=items[id]||{id,name:g[nk]||(kind==='arrow'?'No arrow set':'No bow set'),gs:[],n:0}).gs.push(g);items[id].n+=g.shots.length});
@@ -1819,11 +1827,65 @@ function wind0(gs){const el=$('#windOut'),rows=[];
   if(xs.length>=5&&withX.length>=3){const n=xs.length,mx2=xs.reduce((s,c)=>s+c.cross,0)/n,my=xs.reduce((s,c)=>s+c.x,0)/n;let sxy=0,sxx=0;xs.forEach(c=>{sxy+=(c.cross-mx2)*(c.x-my);sxx+=(c.cross-mx2)**2});const slope=sxx?sxy/sxx:0;
     h+=`<p class="verdict">Each 5 mph of full crosswind moves your groups about <b>${f1(Math.abs(slope*5))}${UN()}</b>${slope*5<0?' (against the wind?)':' downwind'}.</p>`}
   else h+='<p class="note">Log a few more groups in a crosswind to estimate drift per mph.</p>';
-  const wb=[['Calm (0–4 mph)',0,4],['Light (4–9 mph)',4,10],['Moderate (10–14 mph)',10,15],['Strong (15+ mph)',15,1e9]];
-  const wr=wb.map(([l,a,b])=>[l,pool(gs.filter(g=>g.wind!=null&&g.wind>=a&&g.wind<b))]).filter(x=>x[1].groups);
-  if(wr.length)h+='<div class="scroll"><table><thead><tr><th>Wind speed</th><th class="n">Groups</th><th class="n">Mean radius</th></tr></thead><tbody>'+wr.map(([l,q])=>`<tr><td>${l}</td><td class="n">${q.groups}</td><td class="n">${fu(q.mr)}</td></tr>`).join('')+'</tbody></table></div>';
   el.innerHTML=h}
 const renderWind=fairly(wind0);
+/* ----- more stats: effective range, spread direction, mixed-quiver shift, first group and fatigue, flyers, conditions ----- */
+const b10=d=>Math.floor(+d/10)*10,b10L=lo=>`${lo}–${lo+9} yd`,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,nG=n=>`${n} group${n===1?'':'s'}`;
+const gMoa=g=>{const st=gstats(g.shots);return st&&st.n>=2&&+g.dist>0?st.es*k2m(+g.dist):NaN}; /* group size in MOA */
+const hrows=rows=>{const mx=Math.max(1e-9,...rows.map(r=>r.v).filter(isFinite));return'<div class="hb dim-ok">'+rows.map(r=>`<div class="hbl${r.dim?' dim':''}">${r.l}<small>${r.n}</small></div><div class="hbt${r.dim?' dim':''}"><i style="width:${isFinite(r.v)?(r.v/mx*100).toFixed(1):0}%;background:${r.c||'var(--red)'}"></i></div><div class="hbv${r.dim?' dim':''}">${r.t}</div>`).join('')+'</div>'};
+const KF=n=>({4:4.9,5:4,6:3.6,7:3.4,8:3.3})[n]||3.1,SHR=n=>({4:38,5:29,6:25,7:22,8:20})[n]||16;
+let erD=+(localStorage.getItem('grouplog-er')||6);if(![3,4,6,8].includes(erD))erD=6;
+document.querySelectorAll('#erSeg button').forEach(b=>b.onclick=()=>{erD=+b.dataset.d;try{localStorage.setItem('grouplog-er',erD)}catch{};renderMore()});
+function renderMore(){const gs=base().filter(g=>g.dist!=null&&+g.dist>0),need='<p class="status">';
+  document.querySelectorAll('#erSeg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===erD));
+  const byBin=f=>{const o={};gs.forEach(g=>{const v=f(g);if(v!=null)(o[b10(g.dist)]=o[b10(g.dist)]||[]).push(v)});return Object.keys(o).map(Number).sort((a,b)=>a-b).map(lo=>({lo,a:o[lo]}))};
+  /* 1. effective range: farthest range where 90% of arrows land inside the circle around the aim point */
+  {const bins=byBin(g=>g).map(({lo,a})=>{const pts=a.flatMap(g=>g.shots),n=pts.length,k=pts.filter(q=>Math.hypot(q[0],q[1])<=erD/2).length;return{lo,n,pct:n?k/n*100:NaN,ok:n>=6}});
+    let far=null,fail=null;for(const b of bins){if(!b.ok)continue;if(b.pct>=90)far=b.lo+9;else{fail=b;break}}
+    const judged=bins.filter(b=>b.ok).length;
+    $('#erOut').innerHTML=!bins.length?need+'Log some shooting groups to see your effective range.</p>':
+      `<p class="verdict">${!judged?'Needs at least 6 arrows at a range to judge it.':far!=null?`Effective range: about <b>${far} yd</b>. Out to there, 90% or more of your arrows land inside a ${erD}″ circle around your aim point.`:`Not yet inside a ${erD}″ circle 90% of the time at any range logged.`}${fail&&far!=null?` It drops to ${Math.round(fail.pct)}% at ${b10L(fail.lo)}.`:''}</p>`
+      +'<div class="hb dim-ok">'+bins.map(b=>`<div class="hbl${b.ok?'':' dim'}">${b10L(b.lo)}<small>${b.n} arrow${b.n===1?'':'s'}</small></div><div class="hbt${b.ok?'':' dim'}"><i style="width:${b.pct.toFixed(1)}%;background:${b.pct>=90?'#2a9d8f':'#888'}"></i><u style="left:90%"></u></div><div class="hbv${b.ok?'':' dim'}">${Math.round(b.pct)}%</div>`).join('')+'</div>'
+      +'<p class="note">The line marks 90%. Measured from where you aimed, so a sight that’s off counts against you just like a loose group. Faded rows have fewer than 6 arrows.</p>'}
+  /* 2. spread direction, in MOA so distances compare */
+  {const bins=byBin(g=>{const st=gstats(g.shots);return st.n>=3?[st.sdy*k2m(+g.dist),st.sdx*k2m(+g.dist)]:null}).map(({lo,a})=>({lo,n:a.length,v:avg(a.map(x=>x[0])),h:avg(a.map(x=>x[1]))}));
+    const mx=Math.max(1e-9,...bins.flatMap(b=>[b.v,b.h])),all=bins.flatMap(b=>Array(b.n).fill(b)),V=avg(all.map(b=>b.v)),H=avg(all.map(b=>b.h));
+    let t='';if(bins.length){const r=V/H;t=r>1.25?`Your groups are about <b>${r.toFixed(1)}× taller than wide</b>. Up-down spread usually comes from arrow speed differences, release or holding high and low.`:r<0.8?`Your groups are about <b>${(1/r).toFixed(1)}× wider than tall</b>. Left-right spread usually comes from wind, grip torque or tuning.`:'Your groups are about as tall as they are wide.';
+      const q=bins.filter(b=>b.n>=2);if(q.length>=3){const a=q[0],z=q[q.length-1],gv=z.v/a.v,gh=z.h/a.h;if(gv>1.3&&gv>gh*1.25)t+=` From ${b10L(a.lo)} to ${b10L(z.lo)}, up-down spread grows ${Math.round((gv-1)*100)}% while left-right ${gh>1.1?'grows '+Math.round((gh-1)*100)+'%':'holds'}: a sign that speed loss and drag are starting to matter.`;else if(gh>1.3&&gh>gv*1.25)t+=` From ${b10L(a.lo)} to ${b10L(z.lo)}, left-right spread grows ${Math.round((gh-1)*100)}% while up-down ${gv>1.1?'grows '+Math.round((gv-1)*100)+'%':'holds'}: look at wind and tuning before drag.`}}
+    $('#sdOut').innerHTML=!bins.length?need+'Needs groups of 3 or more arrows.</p>':`<p class="verdict">${t}</p><div class="legend" style="margin-bottom:4px"><span><i style="background:#2459a8"></i>Up-down</span><span><i style="background:#d99a00"></i>Left-right</span></div><div class="hb">`
+      +bins.map(b=>`<div class="hbl">${b10L(b.lo)}<small>${nG(b.n)}</small></div><div class="hbt" style="height:22px"><i class="h1" style="width:${(b.v/mx*100).toFixed(1)}%;background:#2459a8"></i><i class="h2" style="width:${(b.h/mx*100).toFixed(1)}%;background:#d99a00"></i></div><div class="hbv">${b.v.toFixed(1)} · ${b.h.toFixed(1)}</div>`).join('')+'</div><p class="note">Typical spread in each direction, in MOA so near and far compare fairly. Numbers are up-down · left-right.</p>'}
+  /* 3. mixed quiver: where one build lands relative to another, same group, same day, same wind */
+  {const bw=$('#s-bow').value,ps=$('#s-pos').value,[t0,t1]=whenRange(),ord=id=>{const i=S.arrows.findIndex(a=>a.id===id);return i<0?99:i},nm=id=>{const a=S.arrows.find(x=>x.id===id);return a?a.name:'Deleted build'},P={};
+    S.groups.filter(g=>okG(g)&&g.mix&&g.mix.length===g.shots.length&&+g.dist>0&&g.ts>=t0&&g.ts<t1&&(!bw||g.bowId===bw)&&(!ps||g.pos===ps)).forEach(g=>{
+      const ids=[...new Set(g.mix)].filter(Boolean).sort((a,b)=>ord(a)-ord(b)),c={};ids.forEach(id=>{c[id]=gstats(g.shots.filter((_,i)=>g.mix[i]===id))});
+      for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const A=ids[i],B=ids[j];(P[A+'|'+B]=P[A+'|'+B]||{A,B,r:[]}).r.push({d:+g.dist,x:c[B].cx-c[A].cx,y:c[B].cy-c[A].cy})}});
+    const dir=(x,y)=>[Math.abs(y)>=.25?f1(Math.abs(y))+'″ '+(y<0?'low':'high'):'',Math.abs(x)>=.25?f1(Math.abs(x))+'″ '+(x<0?'left':'right'):''].filter(Boolean).join(', ')||'same spot';
+    const pairs=Object.values(P);
+    $('#mxOut').innerHTML=!pairs.length?need+'Shoot a mixed quiver (two builds in the same group, like broadheads and field points) to see whether they hit together.</p>':pairs.map(p=>{const x=avg(p.r.map(r=>r.x)),y=avg(p.r.map(r=>r.y)),off=Math.hypot(x,y),o={};p.r.forEach(r=>(o[b10(r.d)]=o[b10(r.d)]||[]).push(r));
+      const rows=Object.keys(o).map(Number).sort((a,b)=>a-b).map(lo=>{const bx=avg(o[lo].map(r=>r.x)),by=avg(o[lo].map(r=>r.y));return{l:b10L(lo),n:nG(o[lo].length),v:Math.hypot(bx,by),t:dir(bx,by),c:off>=1?'var(--red)':'#2a9d8f'}});
+      return`<p class="verdict"><b>${esc(nm(p.B))}</b> ${off<1?`hits with <b>${esc(nm(p.A))}</b> (within ${f1(off)}″ on average).`:`lands <b>${dir(x,y)}</b> of <b>${esc(nm(p.A))}</b> on average.`}${rows.length>1&&rows[rows.length-1].v>rows[0].v+1?' The gap widens with distance.':''}</p>`+hrows(rows)}).join('')+'<p class="note">Compares each build’s average impact within the same group, so the shooter, wind and sight are the same for both. Under 1″ counts as hitting together.</p>'}
+  /* 4. first group of the day, and fatigue */
+  {const days={};gs.forEach(g=>{if(isFinite(gMoa(g)))(days[isoDay(g.ts)]=days[isoDay(g.ts)]||[]).push(g)});const B=[[],[],[],[],[]],L=['1st group','2nd','3rd','4th','5th and later'];
+    Object.values(days).forEach(a=>{const ts=[...new Set(a.map(g=>g.ts))].sort((x,y)=>x-y);a.forEach(g=>B[Math.min(4,ts.indexOf(g.ts))].push(gMoa(g)))});
+    const first=B[0],later=B.slice(1).flat(),mid=B.slice(1,4).flat(),late=B[4];let t='';
+    if(first.length>=3&&later.length>=3){const a=avg(first),b=avg(later),ch=(a/b-1)*100;t=Math.abs(ch)<10?'Your first group of the day is about as tight as the rest. Your cold shot is trustworthy.':ch>0?`Your first group of the day runs <b>${Math.round(ch)}% bigger</b> than later ones. That first, cold group is the closest thing to a hunting shot.`:`Your first group of the day is <b>${Math.round(-ch)}% tighter</b> than later ones.`;
+      if(mid.length>=3&&late.length>=3){const f=(avg(late)/avg(mid)-1)*100;t+=f>15?` After your 4th group, groups open up about <b>${Math.round(f)}%</b>: a sign of fatigue.`:' No sign of fatigue late in a session.'}}
+    else t='Needs at least 3 shooting days with two or more groups each.';
+    $('#ftOut').innerHTML=!first.length?need+'Log some shooting groups to see this.</p>':`<p class="verdict">${t}</p>`+hrows(B.map((a,i)=>({l:L[i],n:nG(a.length),v:avg(a),t:a.length?avg(a).toFixed(1)+' MOA':'—',dim:a.length<3})))+'<p class="note">Average group size by its order in the day, in MOA. Faded rows have fewer than 3 groups.</p>'}
+  /* 5. flyers: one arrow well outside the rest. Cutoffs and normal shrink come from simulating evenly scattered groups (90th percentile). */
+  {const ck=gs.filter(g=>g.shots.length>=4).map(g=>{const p=g.shots;let worst=0,wd=-1;p.forEach((q,i)=>{const o=p.filter((_,j)=>j!==i),st=gstats(o),d=Math.hypot(q[0]-st.cx,q[1]-st.cy);if(d>wd){wd=d;worst=i}});
+      const o=p.filter((_,j)=>j!==worst),st=gstats(o);return{g,fly:wd>KF(p.length)*st.mr&&wd>.75,es:gstats(p).es,es2:st.es,exp:SHR(p.length)}});
+    const n=ck.length,nf=ck.filter(c=>c.fly).length,shr=n?(1-avg(ck.map(c=>c.es2/c.es)))*100:0,exp=avg(ck.map(c=>c.exp)),o={};ck.forEach(c=>(o[b10(c.g.dist)]=o[b10(c.g.dist)]||[]).push(c));
+    const rate=nf/n*100;
+    $('#flOut').innerHTML=!n?need+'Needs groups of 4 or more arrows.</p>':`<p class="verdict"><b>${nf} of ${n}</b> groups (${Math.round(rate)}%) have a flyer: one arrow well outside the rest. Pure random scatter would show about 10%. ${n<8?'That’s too few groups to read much into yet.':rate>=25?'That’s well above chance, so strays are a real part of your group size. Look for a shot-execution slip or one bad arrow before changing gear.':'That’s in line with chance: your spread is even across arrows, not caused by strays.'} Without your worst arrow, groups would be ${Math.round(shr)}% smaller (about ${Math.round(exp)}% is normal for this many arrows).</p>`
+      +hrows(Object.keys(o).map(Number).sort((a,b)=>a-b).map(lo=>{const a=o[lo],k=a.filter(c=>c.fly).length;return{l:b10L(lo),n:nG(a.length),v:k/a.length*100,t:Math.round(k/a.length*100)+'% with a flyer',dim:a.length<3}}))
+      +'<p class="note">A flyer is an arrow much farther from the others’ center than they are from it on average. The cutoff depends on arrow count (about 4× for a 5-arrow group) and is set so that evenly scattered shooting trips it only 1 time in 10. It must also be at least ¾″ out.</p>'}
+  /* 6. conditions */
+  {const sec=(title,bk)=>{const rows=bk.map(([l,f])=>{const a=gs.filter(f).map(gMoa).filter(isFinite);return{l,n:nG(a.length),v:avg(a),t:a.length?avg(a).toFixed(1)+' MOA':'—',dim:a.length<3,k:a.length}}).filter(r=>r.k);return rows.length?`<div class="xh">${title}</div>`+hrows(rows):''};
+    const h=sec('Wind',[['Calm, 0–3 mph',g=>g.wind!=null&&g.wind<4],['Light, 4–9',g=>g.wind>=4&&g.wind<10],['Moderate, 10–14',g=>g.wind>=10&&g.wind<15],['Strong, 15+',g=>g.wind>=15]])
+      +sec('Temperature',[['Under 40°F',g=>g.temp!=null&&g.temp<40],['40–59°F',g=>g.temp>=40&&g.temp<60],['60–79°F',g=>g.temp>=60&&g.temp<80],['80°F and up',g=>g.temp>=80]])
+      +sec('Position',[...new Set(gs.map(g=>g.pos).filter(Boolean))].map(q=>[esc(q),g=>g.pos===q]));
+    $('#cdOut').innerHTML=h?h+'<p class="note" style="margin-top:0">Average group size in MOA. Faded rows have fewer than 3 groups, so don’t read much into them.</p>':need+'Log groups with weather and position to see how conditions change your groups.</p>'}}
 /* ----- group size by distance, binned ----- */
 let binW=+(localStorage.getItem('grouplog-binw')||10);if(![5,10,20].includes(binW))binW=10;let binGs=[];const binsEl=$('#bins');
 let KN=[];let binM=localStorage.getItem('grouplog-binu')==='moa';
@@ -1911,7 +1973,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-62',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-63',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
