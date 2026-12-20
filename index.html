@@ -86,7 +86,8 @@ button:disabled{opacity:.45;cursor:default}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 td.n,th.n{text-align:right;white-space:nowrap}
 .fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.sq{max-width:460px;margin:0 auto}.sq svg{width:100%;aspect-ratio:1;display:block}
+.sqw{position:relative;max-width:460px;margin:8px auto 0}.sq{max-width:460px;margin:0 auto}.chipseg{position:absolute;top:8px;font-size:13px;border-radius:8px;background:var(--card)}.chipseg button{min-height:32px;padding:2px 9px;font-size:13px}.chipseg.cl{left:8px}.chipseg.cr{right:8px}.aimsel{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.aimsel label{margin:0}
+.sq svg{width:100%;aspect-ratio:1;display:block}
 .status{font-size:14px;color:var(--mut)}
 .note{font-size:14px;color:var(--mut);margin-top:8px}
 a{color:var(--blue)}
@@ -274,15 +275,11 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <p class="verdict" id="binOut" style="white-space:pre-line" hidden></p><div class="scroll"><div class="fig" id="bins" style="min-height:240px"></div></div><div class="legend" id="lg4"></div>
     <p class="note" id="binNote"></p></div>
   <div class="card" id="aimCard"><h3>Where arrows hit</h3>
-    <div class="grid"><label>Distance<select id="s-dist"></select></label><label>Arrow build<select id="s-arrow"></select></label></div>
-    <div class="aopts">
-      <div class="aopt"><span>Show</span><div class="seg bseg" id="aShow"><button type="button" data-v="all">Every arrow</button><button type="button" data-v="walk">By distance</button></div></div>
-      <div class="aopt"><span>Bins</span><div class="seg bseg" id="aBin"><button type="button" data-v="5">5 yd</button><button type="button" data-v="10">10 yd</button><button type="button" data-v="20">20 yd</button></div></div>
-      <div class="aopt"><span>Color</span><div class="seg bseg" id="aCol"><button type="button" data-v="arrow">Arrow build</button><button type="button" data-v="dist">Distance</button></div></div>
-      <div class="aopt"><span>Units</span><div class="seg bseg" id="aUnit"><button type="button" data-v="in">Inches</button><button type="button" data-v="moa">MOA</button></div></div>
-    </div>
+    <div class="grid aimsel"><label>View<select id="s-view" aria-label="Distance and view"></select></label><label>Arrow build<select id="s-arrow"></select></label></div><select id="s-dist" hidden aria-hidden="true" tabindex="-1"></select>
     <p class="verdict" id="aimOut" style="white-space:pre-line" hidden></p>
-    <div class="sq" id="ovl"></div><div class="legend" id="lg1"></div>
+    <div class="sqw"><div class="sq" id="ovl"></div>
+      <div class="seg chipseg cl" id="aUnit" role="group" aria-label="Units"><button type="button" data-v="in">in</button><button type="button" data-v="moa">MOA</button></div>
+      <div class="seg chipseg cr" id="aCol" role="group" aria-label="Color dots by"><button type="button" data-v="arrow">Build</button><button type="button" data-v="dist">Yards</button></div></div><div class="legend" id="lg1"></div>
     <div class="grid tiles3" id="tiles" style="margin:14px 0 0"></div>
     <p class="note" id="ovlNote"></p></div>
   <details class="card sx" open><summary><h3>Progress over time</h3></summary><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
@@ -1711,8 +1708,8 @@ function pT(t,df){t=Math.abs(t);if(!isFinite(t)||!isFinite(df)||df<1)return 1;co
   const Phi=x=>{const k=1/(1+0.2316419*x),d=0.3989423*Math.exp(-x*x/2);return 1-d*k*(0.3193815+k*(-0.3565638+k*(1.781478+k*(-1.821256+k*1.330274))))};return 2*(1-Phi(z))}
 const AO=(()=>{try{return Object.assign({show:'all',bin:5,col:'arrow',unit:'in'},JSON.parse(localStorage.getItem('grouplog-aim')||'{}'))}catch{return{show:'all',bin:5,col:'arrow',unit:'in'}}})();
 const aoSave=()=>{try{localStorage.setItem('grouplog-aim',JSON.stringify(AO))}catch{}};
-const aoUI=()=>[['#aShow','show'],['#aBin','bin'],['#aCol','col'],['#aUnit','unit']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',String(AO[k])===b.dataset.v)));
-[['#aShow','show'],['#aBin','bin'],['#aCol','col'],['#aUnit','unit']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=e=>{e.stopPropagation();AO[k]=k==='bin'?+b.dataset.v:b.dataset.v;aoSave();renderStats()}));
+const aoUI=()=>[['#aCol','col'],['#aUnit','unit']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',String(AO[k])===b.dataset.v)));
+[['#aCol','col'],['#aUnit','unit']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=e=>{e.stopPropagation();AO[k]=k==='bin'?+b.dataset.v:b.dataset.v;aoSave();renderStats()}));
 const binLo=d=>Math.floor(+d/AO.bin)*AO.bin;
 function renderStats(){
   opts($('#s-bow'),S.bows.map(b=>[b.id,b.name]),'bows');opts($('#s-arrow'),S.arrows.map(a=>[a.id,a.name]),'arrows');opts($('#s-pos'),[...new Set(S.groups.map(g=>g.pos))].filter(Boolean).map(p=>[p,p]),'positions');
@@ -1722,6 +1719,11 @@ function renderStats(){
   const los=Object.keys(cnt).map(Number).sort((a,b)=>a-b),dSel=$('#s-dist'),prev=dSel.value;
   dSel.innerHTML='<option value="all">All distances</option>'+los.map(lo=>`<option value="${lo}">${AO.bin===1?lo:lo+'–'+(lo+AO.bin-1)} yd · ${cnt[lo]} group${cnt[lo]===1?'':'s'}</option>`).join('');
   if([...dSel.options].some(o=>o.value===prev))dSel.value=prev;else if(prev&&prev!=='all'){const n=binLo(+prev);dSel.value=los.includes(n)?String(n):'all'}else dSel.value='all';
+  /* one View menu: every arrow, the impact walk at a bin size, or one distance range */
+  {const vs=$('#s-view'),rg=dSel.value!=='all',lab=lo=>`${lo}–${lo+AO.bin-1} yd`;
+   vs.innerHTML='<option value="all">Every arrow</option><optgroup label="Average impact by distance">'+[5,10,20].map(b=>`<option value="w${b}">Walk, every ${b} yd</option>`).join('')+'</optgroup>'
+     +(los.length?`<optgroup label="One range (${AO.bin} yd)">`+los.map(lo=>`<option value="r${lo}">${lab(lo)} · ${cnt[lo]} group${cnt[lo]===1?'':'s'}</option>`).join('')+'</optgroup>':'');
+   vs.value=rg?'r'+dSel.value:AO.show==='walk'?'w'+AO.bin:'all'}
   const gs=atDist(base()),P=pool(gs);
   const tu=v=>String(v).replace(' MOA','<span class="tu"> MOA</span>');
   $('#tiles').innerHTML=gs.length?tile(P.groups,'groups · '+P.n+' arrows')+tile(tu(fu(P.es)),'avg group size')+tile(isFinite(P.px)?tu(fu(Math.hypot(P.px,P.py))):'—',isFinite(P.px)?'avg impact, '+poiU(P.px,P.py):'avg impact from aim'):'';
@@ -1955,7 +1957,8 @@ function drawBins(gs){binGs=gs;const el=binsEl,w=binW;
   $('#binNote').textContent=(binM?'Bars show average group size in MOA, so every distance is on equal footing: 1 MOA ≈ 1″ at 100 yd, 0.5″ at 50 yd, 0.2″ at 20 yd. Flat bars mean equal accuracy at every range; lower is better.'+(!multi&&KN[0]&&!KN[0].few?' The dashed line is your close-range accuracy; the yellow line marks where it drops off.':''):'Bars show average group size in inches (widest spread between two arrows).')+' The number under each bar is how many groups. Distances in yards.'}
 const mro=new ResizeObserver(()=>{if(!$('#v-stats').hidden){drawTrend(trendGs)}});mro.observe(trendEl);
 const bro=new ResizeObserver(()=>{if(!$('#v-stats').hidden)drawBins(binGs)});bro.observe(binsEl.parentElement);
-$('#s-dist').onchange=renderStats;['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
+$('#s-dist').onchange=renderStats;$('#s-view').onchange=e=>{const v=e.target.value,d=$('#s-dist');
+  if(v[0]==='w'){AO.show='walk';AO.bin=+v.slice(1);d.value='all'}else if(v[0]==='r'){AO.show='all';d.value=v.slice(1)}else{AO.show='all';d.value='all'}aoSave();renderStats()};['#s-bow','#s-arrow','#s-pos'].forEach(s=>$(s).onchange=renderStats);
 const w8save=()=>{try{localStorage.setItem('grouplog-when',JSON.stringify(W8))}catch{}};
 document.querySelectorAll('#s-when button').forEach(b=>b.onclick=()=>{W8.when=b.dataset.v;w8save();renderStats()});[['#s-day','day'],['#s-from','from'],['#s-to','to']].forEach(([id,k])=>$(id).onchange=e=>{W8[k]=e.target.value;w8save();renderStats()});
 
@@ -1997,7 +2000,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-64',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-65',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
