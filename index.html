@@ -97,6 +97,8 @@ a{color:var(--blue)}
 .herr{position:absolute;top:5px;height:8px;background:var(--ink);opacity:.45;border-radius:4px}
 .hval{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:20px;text-align:right;white-space:nowrap}.hval small{display:block;font:400 12px Barlow,sans-serif;color:var(--mut)}
 td small{display:block;color:var(--mut);font-size:12px;white-space:nowrap}
+.custrow{display:flex;justify-content:flex-end;margin:-6px 0 10px}.custrow button{min-height:40px;padding:4px 14px;font-size:15px}#v-stats>[hidden]{display:none}
+.crw{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.crw label{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-height:44px;font-size:16px;margin:0;text-align:left}.crw input{flex:none;width:22px;height:22px;margin:0}.crw button{min-width:44px;min-height:40px;padding:0;font-size:15px;flex:none}.crw.off label{color:var(--mut)}
 .hb{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:6px 10px;align-items:center;margin:6px 0 12px}.hbl{font-size:14px;line-height:1.2}.hbl small{display:block;color:var(--mut);font-size:12px}.hbt{position:relative;height:16px;background:var(--bg);border-radius:4px}.hbt i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;min-width:2px}.hbt i.h2{top:50%}.hbt i.h1{bottom:50%}.hbt u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.6}.hbv{text-align:right;font-weight:600;font-size:14px;white-space:nowrap}.hb.dim-ok .dim{opacity:.45}.xh{font-size:14px;font-weight:700;margin:10px 0 0}
 .wstrip{display:grid;gap:10px;margin:8px 0 12px}.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}.wl{grid-column:1/-1}
 .wl{font-size:14px;line-height:1.2}.wl small{color:var(--mut);font-size:12px;margin-left:6px}.wv{text-align:right;font-weight:600;white-space:nowrap;font-size:15px}
@@ -267,6 +269,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 
 <section id="v-stats" hidden>
   <div class="card sfil" id="sFil"><div class="wchips" id="s-when" role="radiogroup" aria-label="Dates"><button type="button" role="radio" data-v="all" aria-label="All time">All</button><button type="button" role="radio" data-v="365">Year</button><button type="button" role="radio" data-v="30">Month</button><button type="button" role="radio" data-v="14" aria-label="2 weeks">2 wk</button><button type="button" role="radio" data-v="7">Week</button><button type="button" role="radio" data-v="day">Day</button><button type="button" role="radio" data-v="range">Range</button></div><div class="grid"><label id="sDayL" hidden>Day<input type="date" id="s-day"></label><label id="sFromL" hidden>From<input type="date" id="s-from"></label><label id="sToL" hidden>To<input type="date" id="s-to"></label><label id="sBowL">Bow<select id="s-bow"></select></label><label id="sPosL">Position<select id="s-pos"></select></label></div></div>
+  <div class="custrow"><button type="button" id="custB">Customize</button></div>
   <div class="card"><div class="bhead"><h3>Group size by distance</h3><div class="seg bseg" id="binSeg" role="group" aria-label="Distance bin size"><button type="button" data-b="5">5 yd</button><button type="button" data-b="10">10 yd</button><button type="button" data-b="20">20 yd</button></div><div class="seg bseg" id="binU" role="group" aria-label="Units"><button type="button" data-u="in">Inches</button><button type="button" data-u="moa">MOA</button></div></div>
     <p class="verdict" id="binOut" style="white-space:pre-line" hidden></p><div class="scroll"><div class="fig" id="bins" style="min-height:240px"></div></div><div class="legend" id="lg4"></div>
     <p class="note" id="binNote"></p></div>
@@ -282,8 +285,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <div class="sq" id="ovl"></div><div class="legend" id="lg1"></div>
     <div class="grid tiles3" id="tiles" style="margin:14px 0 0"></div>
     <p class="note" id="ovlNote"></p></div>
-  <div class="card"><h3>Progress over time</h3><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
-      <p class="note">Each dot is one group, sized in MOA so different distances compare fairly. Lower is tighter.</p></div>
+  <details class="card sx" open><summary><h3>Progress over time</h3></summary><p class="verdict" id="trendOut"></p><div class="fig" id="trend" style="min-height:240px"></div><div class="legend" id="lg3"></div>
+      <p class="note">Each dot is one group, sized in MOA so different distances compare fairly. Lower is tighter.</p></details>
   <details class="card sx"><summary><h3>Effective range</h3></summary>
     <div class="aopt" style="margin-bottom:8px"><span>Circle</span><div class="seg bseg" id="erSeg" role="group" aria-label="Circle size"><button type="button" data-d="3">3″</button><button type="button" data-d="4">4″</button><button type="button" data-d="6">6″</button><button type="button" data-d="8">8″</button></div></div><div id="erOut"></div></details>
   <details class="card sx"><summary><h3>Up-down vs left-right</h3></summary><div id="sdOut"></div></details>
@@ -298,6 +301,11 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
     <p class="note">Follow the arrow: if arrows hit low, move the pin down; if they hit right, move the sight right. A fix shows only when the miss is over half an inch and more than random scatter.</p></details>
   <details class="card sx"><summary><h3>Wind drift</h3></summary><div id="windOut"></div></details>
 </section>
+
+<div id="custSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="custT"><div class="sheetbox daybox">
+  <div class="dayhd"><h3 id="custT">Customize Stats</h3><button type="button" id="custX" aria-label="Close">✕</button></div>
+  <p class="note" style="margin-top:0">Untick a section to hide it. Use the arrows to change the order.</p>
+  <div id="custList"></div><div class="row" style="margin-top:12px;justify-content:space-between"><button type="button" id="custReset">Reset</button><button type="button" class="pri" id="custDone">Done</button></div></div></div>
 
 <section id="v-gear" hidden>
   <div class="two">
@@ -1829,6 +1837,22 @@ function wind0(gs){const el=$('#windOut'),rows=[];
   else h+='<p class="note">Log a few more groups in a crosswind to estimate drift per mph.</p>';
   el.innerHTML=h}
 const renderWind=fairly(wind0);
+/* ----- customize: which Stats sections show, their order, and which are folded open ----- */
+const SECS=[['bins','Group size by distance','#bins'],['aim','Where arrows hit','#ovl'],['trend','Progress over time','#trend'],['er','Effective range','#erOut'],['sd','Up-down vs left-right','#sdOut'],['mx','Mixed quiver','#mxOut'],['ft','First group and fatigue','#ftOut'],['fl','Flyers','#flOut'],['cd','Conditions','#cdOut'],['h2h','Compare two setups','#h-out'],['sight','Sight check','#sight'],['wind','Wind drift','#windOut']]
+  .map(([k,t,q])=>({k,t,el:$(q).closest('#v-stats>*')}));
+const SCF={order:SECS.map(x=>x.k),off:[],open:{}};try{const j=JSON.parse(localStorage.getItem('grouplog-secs')||'{}');if(Array.isArray(j.order))SCF.order=j.order.filter(k=>SECS.some(x=>x.k===k));if(Array.isArray(j.off))SCF.off=j.off;if(j.open)SCF.open=j.open}catch{}
+SECS.forEach(x=>{if(!SCF.order.includes(x.k))SCF.order.push(x.k)});
+const scSave=()=>{try{localStorage.setItem('grouplog-secs',JSON.stringify(SCF))}catch{}};
+function secApply(){const host=$('#v-stats');SCF.order.forEach(k=>{const x=SECS.find(y=>y.k===k);host.appendChild(x.el);x.el.hidden=SCF.off.includes(k)})}
+SECS.forEach(x=>{if(x.el.tagName==='DETAILS'){if(x.k in SCF.open)x.el.open=SCF.open[x.k];x.el.addEventListener('toggle',()=>{SCF.open[x.k]=x.el.open;scSave();if(x.k==='trend'&&x.el.open)drawTrend(trendGs)})}});secApply();
+function custDraw(){$('#custList').innerHTML=SCF.order.map((k,i)=>{const x=SECS.find(y=>y.k===k),on=!SCF.off.includes(k);return`<div class="crw${on?'':' off'}"><label><input type="checkbox" data-k="${k}"${on?' checked':''}>${x.t}</label><button type="button" data-up="${i}" aria-label="Move ${x.t} up"${i?'':' disabled'}>▲</button><button type="button" data-dn="${i}" aria-label="Move ${x.t} down"${i<SCF.order.length-1?'':' disabled'}>▼</button></div>`}).join('');
+  const mv=(i,d)=>{const o=SCF.order;[o[i],o[i+d]]=[o[i+d],o[i]];scSave();secApply();custDraw()};
+  $('#custList').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>mv(+b.dataset.up,-1));$('#custList').querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,1));
+  $('#custList').querySelectorAll('input').forEach(c=>c.onchange=()=>{const k=c.dataset.k;SCF.off=SCF.off.filter(v=>v!==k);if(!c.checked)SCF.off.push(k);scSave();secApply();custDraw()})}
+const custClose=()=>{$('#custSheet').hidden=true;document.documentElement.style.overflow='';renderStats()};
+$('#custB').onclick=()=>{custDraw();$('#custSheet').hidden=false;document.documentElement.style.overflow='hidden'};$('#custX').onclick=$('#custDone').onclick=custClose;
+$('#custSheet').addEventListener('click',e=>{if(e.target.id==='custSheet')custClose()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#custSheet').hidden)custClose()});
+$('#custReset').onclick=()=>{SCF.order=SECS.map(x=>x.k);SCF.off=[];scSave();secApply();custDraw()};
 /* ----- more stats: effective range, spread direction, mixed-quiver shift, first group and fatigue, flyers, conditions ----- */
 const b10=d=>Math.floor(+d/10)*10,b10L=lo=>`${lo}–${lo+9} yd`,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,nG=n=>`${n} group${n===1?'':'s'}`;
 const gMoa=g=>{const st=gstats(g.shots);return st&&st.n>=2&&+g.dist>0?st.es*k2m(+g.dist):NaN}; /* group size in MOA */
@@ -1973,7 +1997,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-63',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-64',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
