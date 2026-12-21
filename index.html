@@ -119,6 +119,7 @@ select{text-overflow:ellipsis}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:50;pointer-events:none}
 .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--red)}
 .found{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.found h4{margin:0 0 6px;font:700 17px 'Barlow Condensed',Barlow,sans-serif}.found p{margin:6px 0}
+.yd[hidden]{display:none}
 .tkind{margin:6px 0 0 30px;display:grid;gap:2px}.tkind .chk{min-height:40px}.tkind input{flex:none}
 .ttag{display:inline-block;font:600 12px Barlow,sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;padding:1px 7px;vertical-align:2px}#markTitle .ttag{font-size:13px;vertical-align:4px}.setup{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:10px}.setup label{margin:0}#f-face-l[hidden]{display:none}.setup:has(#f-face-l[hidden]){grid-template-columns:1fr}
 .yd{margin:0 0 14px}.ydh{display:flex;align-items:baseline;gap:6px;font-weight:600;color:var(--mut)}.ydh b{font-size:30px;color:var(--ink);min-width:2ch;text-align:right}
@@ -245,7 +246,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
         <p class="note" id="wxInfo" hidden>Hourly values for your area from <a href="https://open-meteo.com/">Open-Meteo</a>. Wind is measured in the open at 10 m, so it often reads higher than what you feel at the target. Overwrite any field if you have a meter.</p>
         </details>
         <label class="chk trainchk" style="margin-top:12px"><input type="checkbox" id="f-train"> Training photo</label>
-        <div id="tKind" class="tkind" hidden><label class="chk"><input type="radio" name="tkind" value="shot" checked> Shot: also counts in stats</label><label class="chk"><input type="radio" name="tkind" value="staged"> Staged (arrows pushed in by hand): left out of stats</label></div>
+        <div id="tKind" class="tkind" hidden><label class="chk"><input type="radio" name="tkind" value="shot" checked> Shot: also counts in stats</label><label class="chk"><input type="radio" name="tkind" value="staged"> Staged (arrows pushed in by hand): left out of stats, no distance</label></div>
         <label style="margin-top:12px">Notes<textarea id="f-notes" rows="2" placeholder="Form, release, sight changes…"></textarea></label>
       </div>
     </div>
@@ -817,7 +818,8 @@ $('#compassBtn').onclick=async()=>{const m=$('#compassMsg');try{if(window.Device
 /* training mode stays on between groups until turned off. train: 'shot' = training + stats; true = staged, training only */
 const tKindV=()=>(document.querySelector('input[name=tkind]:checked')||{}).value||'shot';const setTKind=v=>{const r=document.querySelector(`input[name=tkind][value=${v}]`);if(r)r.checked=true};
 const tLabel=t=>t==='shot'?'Training · shot':t?'Training · staged':'';
-function trainUI(){const on=$('#f-train').checked;$('#tKind').hidden=!on;$('#flBtn').hidden=!on;if(!on&&cur.mode==='fl')setMode('arrows');$('#markTitle').innerHTML=(cur.editId?'Edit group':'Mark the group')+(on?` <span class="ttag">${tLabel(tKindV()==='shot'?'shot':true)}</span>`:'')}
+const isStaged=()=>$('#f-train').checked&&tKindV()==='staged';
+function trainUI(){const on=$('#f-train').checked;$('#tKind').hidden=!on;document.querySelector('.yd').hidden=on&&tKindV()==='staged'; /* staged photos have no real yardage */$('#flBtn').hidden=!on;if(!on&&cur.mode==='fl')setMode('arrows');$('#markTitle').innerHTML=(cur.editId?'Edit group':'Mark the group')+(on?` <span class="ttag">${tLabel(tKindV()==='shot'?'shot':true)}</span>`:'')}
 try{$('#f-train').checked=!cur.editId&&localStorage.getItem('grouplog-train')==='1';setTKind(localStorage.getItem('grouplog-tkind')||'shot')}catch{}trainUI();
 document.querySelectorAll('input[name=tkind]').forEach(r=>r.addEventListener('change',()=>{if(!cur.editId)try{localStorage.setItem('grouplog-tkind',tKindV())}catch{}trainUI()}));
 $('#f-train').addEventListener('change',()=>{if(!cur.editId)try{localStorage.setItem('grouplog-train',$('#f-train').checked?'1':'0')}catch{}trainUI()});
@@ -1022,7 +1024,7 @@ $('#save').onclick=async()=>{const s=shotsRel(),g=s&&gstats(s.pts);if(!g)return;
   const num=id=>{const v=$(id).value;return v===''?null:+v};
   const ts=new Date($('#f-ts').value||Date.now()).getTime();
   const R3=v=>+(+v).toFixed(1),RP=p=>[R3(p[0]),R3(p[1])];
-  const doc={ts,dist:num('#f-dist'),tgtId:t.id,target:t.name,faceW:t.w,faceH:t.h||t.w,face:t.pips?+$('#f-face').value:null,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
+  const doc={ts,dist:isStaged()?null:num('#f-dist'),tgtId:t.id,target:t.name,faceW:t.w,faceH:t.h||t.w,face:t.pips?+$('#f-face').value:null,bowId:bow?bow.id:'',bowName:bow?bow.name:(E&&E.bowId===$('#f-bow').value?E.bowName||'':''),arrowId:arr?arr.id:'',arrowName:arr?arr.name:(E&&E.arrowId===$('#f-arrow').value?E.arrowName||'':''),
     pos:$('#f-pos').value,temp:num('#f-temp'),wind:num('#f-wind'),gust:num('#f-gust'),wcomp:$('#f-wcomp').value,facing:$('#f-facing').value,wdir:$('#f-wdir').value,hum:num('#f-hum'),pres:num('#f-pres'),sky:$('#f-sky').value,wxSrc:WX.src,
     lat:E&&!WX.fetched?E.lat??null:WX.loc?WX.loc.lat:null,lon:E&&!WX.fetched?E.lon??null:WX.loc?WX.loc.lon:null,notes:$('#f-notes').value.trim(),
     shotCount:SHOT||null,src:cur.work?cur.srcInfo||null:(E&&E.src||null),train:$('#f-train').checked?(tKindV()==='shot'?'shot':true):undefined,aim:s.aim.map(v=>+(+v).toFixed(3)),shots:s.pts.map(p=>[+(+p[0]).toFixed(3),+(+p[1]).toFixed(3)]),
@@ -2012,7 +2014,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest('#vp')))e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* version light: green = this is the newest version; yellow = a newer one is on the site, tap to load it; gray = offline, can't check */
-const APP_V='gl-app-67',VER_N=APP_V.replace(/\D+/g,'');
+const APP_V='gl-app-68',VER_N=APP_V.replace(/\D+/g,'');
 async function verCheck(){const b=$('#ver'),t=b.querySelector('span');try{const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/V='([^']+)'/);
   if(m&&m[1]===APP_V){b.className='ver ok';t.textContent='v'+VER_N+' · latest';b.title='You have the newest version'}else{b.className='ver old';t.textContent='Update ready · tap';b.title='A newer version is on the site'}}
   catch{b.className='ver';t.textContent='v'+VER_N+' · offline';b.title='Offline, so the version can’t be checked'}}
